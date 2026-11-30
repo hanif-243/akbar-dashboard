@@ -22572,6 +22572,8 @@ if (b) b.onchange = () => { M.f.branch = b.value; reloadData(); };
 let t = null; if (q) q.oninput = () => { clearTimeout(t); t = setTimeout(() => { M.f.search = q.value.trim(); reloadData(); }, 450); };
 }
 function tagSelect(c) { return `<select data-ma-tag="${esc(c.id)}" data-name="${esc(c.name)}" aria-label="Branch for ${esc(c.name)}">${opts([['', 'Untagged']].concat(branches().map(b => [b, b])), c.branch === 'Untagged' ? '' : c.branch)}</select>`; }
+
+function setTagSelect(s) { const inh = !s.ownTag && s.branch && s.branch !== 'Untagged' ? s.branch : ''; return `<select class="ma-settag" data-ma-tag="${esc(s.id)}" data-name="${esc(s.name)}" aria-label="Branch for ad set ${esc(s.name)}">${opts([['', inh ? 'Same as campaign (' + inh + ')' : 'Untagged']].concat(branches().map(b => [b, b])), s.ownTag ? s.branch : '')}</select>`; }
 function campaignTable(list, withTag) {
 if (!list.length) return empty('No campaigns for these filters.');
 return `<div class="sx-table-wrap"><table class="sx-table ma-table"><thead><tr><th>Campaign</th><th>Branch</th><th>Status</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">CPL</th><th class="num">Impressions</th><th class="num">CTR</th><th class="num">Reach</th><th class="num">Freq.</th><th></th></tr></thead><tbody>
@@ -22661,7 +22663,7 @@ pb.innerHTML = `<div class="ma-filters">${filterBar(d)}${colPicker()}<button cla
 } else if (M.ptab === 'adsets') {
 const camps = (d.campaigns || []).map(c => [c.id, c.name]);
 const list = (d.adSets || []).filter(s => !M.setsCampaign || s.campaignId === M.setsCampaign);
-pb.innerHTML = `<div class="ma-filters">${filterBar(d)}<select id="maSetsCamp" aria-label="Campaign">${opts(camps, M.setsCampaign, 'All campaigns')}</select>${colPicker()}<button class="um-btn" id="maCsv">⬇ Export CSV</button><span class="sx-sub">${list.length} ad sets · last synced range ${esc(d.adsRange || '')}</span></div><div class="sx-card">${sortTable('adsets', list)}</div>`;
+pb.innerHTML = `<div class="ma-filters">${filterBar(d)}<select id="maSetsCamp" aria-label="Campaign">${opts(camps, M.setsCampaign, 'All campaigns')}</select>${colPicker()}<button class="um-btn" id="maCsv">⬇ Export CSV</button><span class="sx-sub">${list.length} ad sets · last synced range ${esc(d.adsRange || '')}</span></div><div class="ma-tip" style="margin:0 0 8px;">Pick a branch in the Branch column to tag one ad set, e.g. when one campaign runs for Kochi and Calicut. "Same as campaign" follows the campaign's tag. The weekly Meta email uses these tags too.</div><div class="sx-card">${sortTable('adsets', list)}</div>`;
 const sc = $('maSetsCamp'); if (sc) sc.onchange = () => { M.setsCampaign = sc.value; renderMetaAdPerformance(d); };
 } else if (M.ptab === 'ads') {
 const k = M.sort.ads[0];
@@ -22692,6 +22694,7 @@ const fb = $('maFBranch'); if (fb) fb.onchange = () => { M.f.branch = fb.value; 
 return;
 }
 wireFilters(); wireSort(d);
+document.querySelectorAll('#maPBody [data-ma-tag]').forEach(sel => { sel.onclick = e => e.stopPropagation(); sel.onchange = () => { sel.disabled = true; saveTag(sel.dataset.maTag, sel.dataset.name, sel.value); }; });
 const csv = $('maCsv'); if (csv) csv.onclick = () => exportCsv(d);
 const cp = document.querySelector('.ma-colpick');
 if (cp) { cp.querySelector('button').onclick = e => { e.stopPropagation(); cp.classList.toggle('open'); }; cp.querySelectorAll('input[data-col]').forEach(i => i.onchange = () => { M.cols[i.dataset.col] = i.checked ? 1 : 0; renderMetaAdPerformance(d); }); document.addEventListener('click', e => { if (!cp.contains(e.target)) cp.classList.remove('open'); }, { once: true }); }
@@ -22706,7 +22709,7 @@ list = list.slice().sort((a, b) => { const va = val(a), vb = val(b); return type
 const cols = PCOLS.filter(c => M.cols[c[0]] && !(kind === 'adsets' && (c[0] === 'objective')));
 const numCol = c => !['status', 'branch', 'objective', 'quality'].includes(c);
 return `<div class="sx-table-wrap"><table class="sx-table ma-table"><thead><tr><th class="sort" data-ma-sort="name">${kind === 'adsets' ? 'Ad set' : 'Campaign'}${k === 'name' ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>${cols.map(c => `<th class="sort ${numCol(c[0]) ? 'num' : ''}" data-ma-sort="${c[0]}">${c[1]}${k === c[0] ? (dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>
-${list.map(x => `<tr><td class="nm"><b>${esc(x.name)}</b>${kind === 'adsets' ? `<div class="sx-sub">${esc(x.campaignName || '')}</div>` : ''}</td>${cols.map(c => `<td class="${numCol(c[0]) ? 'num' : ''}">${cellOf(c[0], x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+${list.map(x => `<tr><td class="nm"><b>${esc(x.name)}</b>${kind === 'adsets' ? `<div class="sx-sub">${esc(x.campaignName || '')}</div>` : ''}</td>${cols.map(c => `<td class="${numCol(c[0]) ? 'num' : ''}">${kind === 'adsets' && c[0] === 'branch' ? setTagSelect(x) : cellOf(c[0], x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function wireSort(d) { const kind = M.ptab; document.querySelectorAll('[data-ma-sort]').forEach(th => th.onclick = () => { const k = th.dataset.maSort, s = M.sort[kind]; M.sort[kind] = [k, s[0] === k ? -s[1] : (k === 'cpl' || k === 'name' || k === 'cpc' || k === 'cpm' ? 1 : -1)]; renderMetaAdPerformance(d); }); }
 function exportCsv(d) {
