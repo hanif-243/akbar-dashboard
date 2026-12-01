@@ -5021,10 +5021,6 @@ Log out
 <div class="bulk-bar" id="bulkBar">
 <span class="bulk-count" id="bulkCount">0 selected</span>
 <div class="bulk-actions" id="bulkActions">
-<button class="bulk-btn" data-bulk-status="Hot">Hot</button>
-<button class="bulk-btn" data-bulk-status="Warm">Warm</button>
-<button class="bulk-btn" data-bulk-status="Cold">Cold</button>
-<button class="bulk-btn" data-bulk-status="Junk">Junk</button>
 <button class="bulk-btn" id="bulkWhatsAppBtn">💬 WhatsApp</button>
 <button class="bulk-btn" id="bulkEmailBtn">📧 Email</button>
 <select class="bulk-assign" id="bulkAssign" aria-label="Assign selected leads to a counsellor" style="display:none;"><option value="">Assign to…</option></select>
@@ -5420,13 +5416,9 @@ return `
           ${dup ? `<div class="dup-note">This phone number appears in: ${escapeHtml((dup.duplicateBranches || []).join(', '))}</div>` : ''}
 
           <div class="status-actions">
-            <span class="label">Set status:</span>
-            ${statuses.map(s => {
-const isCurrent = s === currentStatus;
-return `<button class="status-btn ${isCurrent ? 'current ' + s.toLowerCase() : ''}"
-data-lead-id="${r.leadId}" data-branch="${r.branch}" data-status="${s}"
-${isCurrent ? 'disabled' : ''}>${s}</button>`;
-}).join('')}
+            <span class="label">Status:</span>
+            <button class="status-btn ${statuses.indexOf(currentPill.label) !== -1 ? 'current ' + String(currentPill.label).toLowerCase() : ''}" disabled>${escapeHtml((currentPill.label || 'New') + (currentPill.auto ? ' (auto)' : ''))}</button>
+            <span class="label" style="font-weight:400;">set by the call result below</span>
           </div>
           ${typeof window.akCallOutcomeHtml === 'function' ? window.akCallOutcomeHtml(r) : ''}
 
@@ -23934,7 +23926,7 @@ ${C.result === 'Interested' ? `<div class="cq-box"><div class="cq-two"><div><lab
 ${C.ho === 'mgr' || (C.ho && C.ho !== 'pick') ? `<div class="cq-mtg"><div class="cq-two"><div><label for="cqMD">📅 Book a meeting (optional) — who is free on</label><input type="date" id="cqMD" min="${today()}" value="${esc(C.mDate || today())}"></div><div class="cq-two"><div><label for="cqMC">Counsellor</label><select id="cqMC"><option value="">No meeting</option>${(C.ho === 'mgr' ? C.setup.counsellors : [C.ho]).map(n => `<option ${n === C.mC ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div><label for="cqMT">Time</label><input type="time" id="cqMT" value="${esc(C.mTime || '')}"></div></div></div><div id="cqAv" class="cq-av"><span class="sx-sub">Checking who is free…</span></div></div>` : ''}
 <div class="sx-sub" style="margin-top:6px;">${C.ho === 'pick' ? 'Choose who gets this lead.' : C.ho === 'mgr' ? 'The branch manager gets a notification and an email to assign a counsellor.' + (C.mC ? ' The meeting goes on ' + esc(C.mC) + '’s calendar.' : '') : C.ho ? 'The lead moves to ' + esc(C.ho) + '’s list and they get a notification and an email from you.' + (C.mC && C.mTime ? ' The meeting goes on their calendar.' : '') : 'The lead stays in the calling queue with you.'}</div></div>` : ''}
 ${cqWaBox()}
-<label class="f" for="cqNotes" style="font-size:12px;font-weight:700;color:var(--muted);">Notes</label><textarea id="cqNotes" placeholder="What did they say?">${esc(C.notes || '')}</textarea>
+<label class="f" for="cqNotes" style="font-size:12px;font-weight:700;color:var(--muted);">Remark (required)</label><textarea id="cqNotes" required placeholder="What did they say?">${esc(C.notes || '')}</textarea>
 <div class="cq-actions"><button class="um-btn primary" id="cqSave" ${C.result ? '' : 'disabled'}>${res && res.result === 'Interested' && C.ho === 'mgr' ? '📞 Send to manager & next' : res && res.result === 'Interested' && C.ho && C.ho !== 'pick' ? 'Hand over & next' : '✓ Save & next'}</button><button class="um-btn" id="cqSkip" title="Skip this lead for now — it stays in the queue">Skip</button><button class="um-btn" id="cqStop">Save & stop</button></div>
 <div class="sx-sub" style="margin-top:8px;">${res ? (res.status ? 'Lead becomes <b>' + esc(res.status) + '</b>.' : res.connected ? '' : 'The lead comes back to the queue in 3 hours (up to 4 tries).') : ''}</div>
 </div>${scriptCard()}</div>`;
@@ -24030,7 +24022,9 @@ function send(p) {
 }
 function save(goNext) {
   if (C.busy || !C.lead || !C.result) return;
-  keep(); stopTimer();
+  keep();
+  if (String(C.notes || '').trim().length < 3) { toast('Write a remark about the call first', 'error'); const n = $('cqNotes'); if (n) n.focus(); return; }
+  stopTimer();
   const res = C.setup.results.find(r => r.result === C.result);
   const p = { branch: C.branch, leadId: C.lead.leadId, leadName: C.lead.name, phone: C.lead.phone, result: C.result, talkSec: res && res.connected ? C.timerSec : 0, notes: C.notes || '' };
   if (C.result === 'Call back later') { if (!C.cbDate) { toast('Pick the call-back date', 'error'); return; } p.callBack = { date: C.cbDate, time: C.cbTime || '' }; }
@@ -24659,7 +24653,7 @@ window.akCallOutcomeHtml = function (r) {
   if (document.body.classList.contains('tc-staff')) return '';
   const id = esc(r.leadId), br = esc(r.branch);
   return `<div class="co-row" data-co-lead="${id}" data-co-branch="${br}"><span class="label">Call result:</span>${OUTCOMES.map(o => `<button class="co-btn" data-co="${esc(o[0])}">${esc(o[0])}</button>`).join('')}</div>
-<div class="co-form" data-co-form="${id}"><input type="text" data-co-note placeholder="What did they say? (optional)"><span data-co-cb style="display:none;"><input type="date" data-co-date> <input type="time" data-co-time></span><button class="note-save-btn" data-co-save>Save</button><button class="um-btn" data-co-cancel>Cancel</button><span class="co-msg" data-co-msg></span></div>`;
+<div class="co-form" data-co-form="${id}"><input type="text" data-co-note required placeholder="Remark (required): what did they say?"><span data-co-cb style="display:none;"><input type="date" data-co-date> <input type="time" data-co-time></span><button class="note-save-btn" data-co-save>Save</button><button class="um-btn" data-co-cancel>Cancel</button><span class="co-msg" data-co-msg></span></div>`;
 };
 window.akFixLeadBtn = function (r) { return isCoun() ? `<button class="um-btn" data-fix-lead="${esc(r.leadId)}" data-branch="${esc(r.branch)}">✏️ Request correction</button>` : ''; };
 const CO = {}, CO_BUSY = {};
@@ -24669,6 +24663,7 @@ function saveOutcome(leadId, branch, outcome) {
   const note = form ? form.querySelector('[data-co-note]').value.trim() : '';
   const date = form ? form.querySelector('[data-co-date]').value : '', time = form ? form.querySelector('[data-co-time]').value : '';
   if (outcome === 'Call back later' && !date) { const m = form && form.querySelector('[data-co-msg]'); if (m) m.textContent = 'Pick the call-back date.'; return; }
+  if (note.length < 3) { const m = form && form.querySelector('[data-co-msg]'); if (m) m.textContent = 'Write a remark about the call first.'; const i = form && form.querySelector('[data-co-note]'); if (i) i.focus(); return; }
   if (CO_BUSY[leadId]) { toast('Still saving the last call result…'); return; }
   CO_BUSY[leadId] = 1;
   const idx = rowsAll().findIndex(r => r.leadId === leadId && r.branch === branch), before = idx !== -1 ? allRows[idx] : null;
@@ -24701,7 +24696,6 @@ document.addEventListener('click', e => {
   if (b) {
     e.stopPropagation();
     const row = b.closest('[data-co-lead]'), leadId = row.dataset.coLead, branch = row.dataset.coBranch, outcome = b.dataset.co;
-    if (QUICK[outcome]) { saveOutcome(leadId, branch, outcome); return; }
     CO[leadId] = { outcome: outcome };
     row.querySelectorAll('.co-btn').forEach(x => x.classList.toggle('on', x === b));
     const form = document.querySelector(`[data-co-form="${CSS.escape(leadId)}"]`); if (!form) return;
@@ -25529,7 +25523,7 @@ setInterval(() => { const br = branchNow(); paint(); if (br !== lastBr) { lastBr
 (function () {
   var S = null, rows = {}, opening = null, lastPull = 0, pulling = false, since = null;
   var dash = {}, dashSince = null, dashBusy = null;
-  var SAVE = { setLeadStatus: 'status', setLeadNote: 'remark', setLeadCounselor: 'counselor' };
+  var SAVE = { setLeadNote: 'remark', setLeadCounselor: 'counselor' };
   function live() { return S && !S.off && S.exp > Date.now() + 60000; }
   function H() { return { apikey: S.key, Authorization: 'Bearer ' + S.at, 'Content-Type': 'application/json' }; }
   function open() {
