@@ -269,7 +269,7 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
         if (typeof k !== 'string') return undefined;
         return function () {
           var args = Array.prototype.slice.call(arguments);
-          if (window.akDbHook && !st.__db) { var hk = window.akDbHook(st, k, args, function () { runner(Object.assign({}, st, { __db: 1 }))[k].apply(null, args); }); if (hk === true) return; if (hk) { runner(Object.assign(hk, { __db: 1 }))[k].apply(null, args); return; } }
+          if (window.akDbHook && !st.__db) { var hk = window.akDbHook(st, k, args, function (st2) { runner(Object.assign({}, st2 || st, { __db: 1 }))[k].apply(null, args); }); if (hk === true) return; if (hk) { runner(Object.assign(hk, { __db: 1 }))[k].apply(null, args); return; } }
           if (k === 'getDashboardData') { dashCall(st, args); return; }
           if (!BATCH[k] && /^get/.test(k) && !NOMEM[k]) { memCall(st, k, args); return; }
           if (!BATCH[k]) { if (!/^(get|startSessionTracking|updateSessionHeartbeat|prefetchRun|loginWith|verifyLogin|trustThisDevice)/.test(k)) { pre = {}; mem = {}; memOrder = []; markWrite(); } callReal(st.s ? Object.assign({}, st, { s: function (v, u) { try { if (v && v.__notice && typeof window.akStudentNotice === 'function') window.akStudentNotice(v.__notice); } catch (e) {   } st.s(v, u); } }) : st, k, args); return; }
@@ -24662,13 +24662,15 @@ window.akCallOutcomeHtml = function (r) {
 <div class="co-form" data-co-form="${id}"><input type="text" data-co-note placeholder="What did they say? (optional)"><span data-co-cb style="display:none;"><input type="date" data-co-date> <input type="time" data-co-time></span><button class="note-save-btn" data-co-save>Save</button><button class="um-btn" data-co-cancel>Cancel</button><span class="co-msg" data-co-msg></span></div>`;
 };
 window.akFixLeadBtn = function (r) { return isCoun() ? `<button class="um-btn" data-fix-lead="${esc(r.leadId)}" data-branch="${esc(r.branch)}">✏️ Request correction</button>` : ''; };
-const CO = {};
+const CO = {}, CO_BUSY = {};
 function saveOutcome(leadId, branch, outcome) {
   const form = document.querySelector(`[data-co-form="${CSS.escape(leadId)}"]`);
   const st = CO[leadId] || {};
   const note = form ? form.querySelector('[data-co-note]').value.trim() : '';
   const date = form ? form.querySelector('[data-co-date]').value : '', time = form ? form.querySelector('[data-co-time]').value : '';
   if (outcome === 'Call back later' && !date) { const m = form && form.querySelector('[data-co-msg]'); if (m) m.textContent = 'Pick the call-back date.'; return; }
+  if (CO_BUSY[leadId]) { toast('Still saving the last call result…'); return; }
+  CO_BUSY[leadId] = 1;
   const idx = rowsAll().findIndex(r => r.leadId === leadId && r.branch === branch), before = idx !== -1 ? allRows[idx] : null;
   const o = OUTCOMES.find(x => x[0] === outcome);
   if (before) {
@@ -24680,12 +24682,15 @@ function saveOutcome(leadId, branch, outcome) {
   delete CO[leadId];
   toast('📞 ' + outcome + ' — saving…');
   run('saveLeadCallOutcome', { branch: branch, leadId: leadId, outcome: outcome, note: note, callBack: outcome === 'Call back later' ? { date: date, time: time } : null }).then(r => {
+    delete CO_BUSY[leadId];
+    if (r.row && window.akNoteSaved) window.akNoteSaved(r.row);
     const i = rowsAll().findIndex(x => x.leadId === leadId && x.branch === branch);
     if (i !== -1 && r.row) allRows[i] = r.row;
     if (typeof forceRender === 'function') forceRender();
     if (outcome === 'Call back later' && typeof window.akReloadFollowUps === 'function') window.akReloadFollowUps();
     D.callsAt = 0; toast('✓ Saved: ' + outcome + (r.status ? ' · status ' + r.status : ''));
   }).catch(e => {
+    delete CO_BUSY[leadId];
     const i = rowsAll().findIndex(x => x.leadId === leadId && x.branch === branch);
     if (i !== -1 && before) { allRows[i] = before; if (typeof forceRender === 'function') forceRender(); }
     toast('Call result not saved: ' + errMsg(e), 'error');
@@ -25544,6 +25549,20 @@ setInterval(() => { const br = branchNow(); paint(); if (br !== lastBr) { lastBr
   }
   function keep(l) { rows[l.branch + '|' + l.lead_key] = l; }
   function fresh(d) { return d && d.updated_by && d.updated_by !== 'import' && d.updated_by !== 'sync'; }
+
+  var RECENT = {};
+  window.akNoteSaved = function (v) {
+    if (!v || !v.branch || !v.leadId) return;
+    RECENT[v.branch + '|' + v.leadId] = { remark: String(v.remark || ''), status: v.status, counselor: v.counselor, at: Date.now() };
+  };
+  function recent(k, o) {
+    var rc = RECENT[k]; if (!rc) return;
+    var age = Date.now() - rc.at; if (age > 1200000) { delete RECENT[k]; return; }
+    var top = rc.remark.split('\n\n')[0];
+    if (top && String(o.remark || '').indexOf(top) === -1) o.remark = rc.remark;
+    if (rc.status && o.status !== rc.status && !((Date.parse(o.statusSetAt) || 0) > rc.at)) o.status = rc.status;
+    if (age < 600000 && rc.counselor !== undefined && cn(o.counselor) !== cn(rc.counselor)) o.counselor = rc.counselor;
+  }
   function patch(list) {
     var n = 0;
     (list || []).forEach(function (r) {
@@ -25584,6 +25603,8 @@ setInterval(() => { const br = branchNow(); paint(); if (br !== lastBr) { lastBr
   window.akDbHook = function (st, k, args, fallback) {
     var field = SAVE[k]; if (!field) return null;
     var branch = args[1], leadId = args[2], t0 = performance.now();
+    var s0 = st.s; st = Object.assign({}, st, { s: function (v, u) { try { window.akNoteSaved(v); } catch (e) { } if (s0) s0(v, u); } });
+    var fb = fallback; fallback = fb ? function () { fb(st); } : null;
     if (!live() || S.branches.indexOf(branch) === -1) {
       if (!live()) return null;
       return Object.assign({}, st, { s: function (v, u) { timing(branch, 'sheets', field, performance.now() - t0); if (st.s) st.s(v, u); } });
@@ -25644,6 +25665,7 @@ setInterval(() => { const br = branchNow(); paint(); if (br !== lastBr) { lastBr
           var r = dash[k]; if (need.indexOf(r.branch) === -1) return;
           var d = rows[k], o = Object.assign({}, r);
           if (fresh(d)) { o.status = d.status; o.counselor = d.counselor; o.remark = d.remark; if (d.status_set_at) o.statusSetAt = d.status_set_at; }
+          recent(k, o);
           if (me && cn(o.counselor) !== me) return;
           if (!base.isSuperAdmin && o.dupLoser) return;
           if (!base.isSuperAdmin) { delete o.isDuplicate; delete o.duplicateInfo; delete o.duplicateBranches; }
