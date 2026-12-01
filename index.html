@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<script>window.AK_PAGE_ID = "c798bab3590c";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -26069,6 +26070,42 @@ document.addEventListener('click', e => {
   }).catch(e => { if (/Not allowed|is not a function|getServerBuild/i.test(errText(e))) showOld('Apps Script is older than this page (' + page + '). Paste the new Code.gs, then Deploy → Manage deployments → ✏️ → New version — otherwise new buttons will fail.'); });
   function showOld(msg) { if ($('akServerOld')) return; const d = document.createElement('div'); d.id = 'akServerOld'; d.setAttribute('role', 'alert'); d.innerHTML = '<span>⚠️ ' + esc(msg) + '</span><button type="button">Hide</button>'; d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d); }
 })();
+})();
+</script>
+
+<style>
+#akUpd { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100000; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 12px; background: #1E1B24; color: #fff; font: 500 13.5px/1.4 'IBM Plex Sans', system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: calc(100vw - 32px); }
+#akUpd button { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 8px; background: #fff; color: #1E1B24; font-weight: 600; white-space: nowrap; }
+#akUpd button:focus-visible { outline: 2px solid #E3262F; outline-offset: 2px; }
+</style>
+<script>
+(function () {
+  if (!/\.github\.io$/i.test(location.hostname)) return;
+  var mine = window.AK_PAGE_ID || null, fresh = false, last = Date.now();
+  ['pointerdown', 'keydown', 'input', 'wheel'].forEach(function (e) { addEventListener(e, function () { last = Date.now(); }, true); });
+  function typing() {
+    var a = document.activeElement;
+    if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|search|tel|email|number|date|time)?$/i.test(a.type || '')))) return true;
+    try { if (typeof remarkDrafts === 'object' && remarkDrafts && Object.keys(remarkDrafts).some(function (k) { return String(remarkDrafts[k] || '').trim(); })) return true; } catch (e) { }
+    return Array.prototype.some.call(document.querySelectorAll('textarea, [data-co-note], .note-input'), function (x) { return x.offsetParent && String(x.value || '').trim(); });
+  }
+  function bar() {
+    if (document.getElementById('akUpd')) return;
+    var d = document.createElement('div'); d.id = 'akUpd'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>Lead Ops has been updated. Reload to use the latest version.</span><button type="button">Reload now</button>';
+    d.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(d);
+  }
+  function check() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.v) return;
+      if (mine === null) { mine = j.v; return; }
+      if (j.v !== mine) { fresh = true; bar(); }
+    }).catch(function () { });
+  }
+  setInterval(function () { if (fresh && Date.now() - last > 60000 && !typing() && document.visibilityState === 'visible') location.reload(); }, 15000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { check(); if (fresh && !typing()) location.reload(); } });
+  check(); setInterval(check, 180000);
 })();
 </script>
 
