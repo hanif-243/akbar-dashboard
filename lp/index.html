@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=optional">
 <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com"><link rel="preconnect" href="https://akbar-lp.akbarstudy.workers.dev" crossorigin>
+<script>(function () { var q = new URLSearchParams(location.search), p = q.get('p') || ''; if (window.fetch && !q.get('preview') && /^[a-z0-9-]{3,60}$/.test(p)) window.LP_PRE = fetch('../lp/' + p + '/config.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }); })();</script>
 <style>
 :root { --navy: #101B32; --navy2: #182746; --ivory: #F8F6F0; --ivory2: #F1EDE3; --gold: #C5A46D; --gold2: #9C7C45; --ink: #101B32; --muted: #59627A; --line: #E7E1D3; --card: #fff; --ok: #1E7F55; --err: #B4232F; --r: 16px;
   --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Serif', serif; --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; }
@@ -572,7 +574,7 @@ var spotQ = (new URLSearchParams(location.search)).get('utm_content') || '', cam
 function fresh(c) { setTimeout(function () { call('lpPing', [slug, spotQ, campQ]).then(function (r) { if (!r || !r.u) return; if (!r.live) { closed('This offer has ended.'); return; } if (r.u !== c.u && S.step === 0 && !Object.keys(S.a).some(function (k) { return k !== 'country'; })) call('getLandingPage', [slug, '', '', '']).then(render).catch(function () { }); }).catch(function () { }); }, 1500); }
 if (window.LP_CONFIG) { render(window.LP_CONFIG); if (!preview) fresh(window.LP_CONFIG); }
 else if (!slug) closed('This page link is not complete.');
-else if (!preview && window.fetch && /^[a-z0-9-]{3,60}$/.test(slug)) fetch(ROOT + '/lp/' + slug + '/config.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (c) { if (!c || c.slug !== slug || c.status !== 'Live') throw 0; render(c); fresh(c); })
+else if (!preview && window.fetch && /^[a-z0-9-]{3,60}$/.test(slug)) (window.LP_PRE || fetch(ROOT + '/lp/' + slug + '/config.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })).then(function (c) { if (!c || c.slug !== slug || c.status !== 'Live') throw 0; render(c); fresh(c); })
   .catch(function () { call('getLandingPage', [slug, preview, spotQ, campQ]).then(render).catch(function (e) { closed(e.message); }); });
 else call('getLandingPage', [slug, preview, spotQ, campQ]).then(render).catch(function (e) { closed(e.message); });
 })();
