@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "9e6502d00001";</script>
+<script>window.AK_PAGE_ID = "1faed9903539";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -11924,7 +11924,9 @@ return `
 list.querySelectorAll('.notif-item[data-lead-id]').forEach(function(el) {
 el.addEventListener('click', function() {
 const leadId = el.dataset.leadId;
-if (leadId && leadId.indexOf('visa:') === 0) {
+if (leadId && leadId.indexOf('chat:') === 0) {
+if (typeof window.akOpenChat === 'function') window.akOpenChat(leadId.slice(5));
+} else if (leadId && leadId.indexOf('visa:') === 0) {
 if (typeof window.openVisaDesk === 'function' && (window._isSuperAdmin || (viewerBranch && !viewerCounselor))) window.openVisaDesk({ caseId: leadId.slice(5) });
 } else if (leadId && leadId.indexOf('app:') === 0) {
 if (typeof window.openAppTeam === 'function') { window.openAppTeam({ tab: 'requests' }); const aid = leadId.slice(4); setTimeout(() => { if (typeof window.atOpenAppDetail === 'function') window.atOpenAppDetail(aid); }, 600); }
@@ -25908,6 +25910,19 @@ body:has(#finView .xl-tabs) #akChatBtn { bottom: 150px; }
 #akChat .ch-send:disabled { opacity: .5; cursor: default; }
 #akChat .ch-ro { font-size: 12.5px; color: var(--muted, #667085); text-align: center; padding: 6px; }
 #akChat .ch-pick { max-height: 220px; overflow-y: auto; border: 1px solid var(--border, #e4e7ee); border-radius: 10px; margin-bottom: 8px; }
+#akChatCards { position: fixed; right: 24px; bottom: 90px; z-index: 1150; display: flex; flex-direction: column; gap: 8px; width: 320px; max-width: calc(100vw - 32px); }
+body.fin-ok #akChatCards { bottom: 158px; }
+#akChatCards .cc-card { background: var(--card, #fff); color: var(--ink, #14161f); border: 1px solid var(--border, #e4e7ee); border-left: 4px solid #f22f3d; border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 30px -12px rgba(0,0,0,.35); }
+#akChatCards .cc-top { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+#akChatCards .cc-top b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#akChatCards .cc-top span { font-size: 11px; color: var(--muted, #667085); }
+#akChatCards .cc-x { border: 0; background: none; cursor: pointer; color: var(--muted, #667085); font-size: 12px; width: 24px; height: 24px; border-radius: 6px; }
+#akChatCards .cc-txt { font-size: 13px; line-height: 1.4; margin: 4px 0 8px; color: var(--ink, #14161f); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+#akChatCards .cc-act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#akChatCards .cc-open { border: 0; border-radius: 8px; padding: 6px 12px; background: #f22f3d; color: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+#akChatCards .cc-ask { border: 0; background: none; padding: 0; color: var(--muted, #667085); font-size: 12px; text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) { #akChatCards { right: 16px; bottom: 80px; } }
+#akChat .ch-retry { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
 #akChat .ch-empty { padding: 30px 20px; text-align: center; color: var(--muted, #667085); font-size: 13px; }
 @media (max-width: 600px) { #akChat { width: 100vw; } #akChatBtn { right: 16px; bottom: 16px; } }
 .mfu-acts { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -25925,7 +25940,11 @@ const tok = () => window._authToken || (function () { try { return localStorage.
 const call = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](tok(), ...a));
 const toast = (m, t) => { if (typeof showToast === 'function') showToast(m, t || 'success'); };
 const errText = e => String((e && e.message) || e || 'Something went wrong').replace(/^Error:\s*/, '');
-const C = { state: null, ver: '', open: false, view: 'list', ch: null, msgs: [], more: false, lead: null, q: '', timer: null, busy: false };
+const C = { state: null, ver: '', open: false, view: 'list', ch: null, msgs: [], more: false, lead: null, q: '', timer: null, busy: false, seen: null, cache: {} };
+
+const CK = () => 'ak_chat_c_' + ((C.state && C.state.me && C.state.me.username) || 'x');
+try { const raw = sessionStorage.getItem('ak_chat_cache'); if (raw) { const o = JSON.parse(raw); if (o && o.k) C.cache = o.c || {}, C.cacheKey = o.k; } } catch (e) {   }
+function saveCache() { try { const keys = Object.keys(C.cache); if (keys.length > 25) keys.slice(0, keys.length - 25).forEach(k => { delete C.cache[k]; }); sessionStorage.setItem('ak_chat_cache', JSON.stringify({ k: CK(), c: C.cache })); } catch (e) {   } }
 const initials = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const hue = s => { let h = 0; String(s).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 360; }); return 'hsl(' + h + ',45%,48%)'; };
 const tm = iso => { if (!iso) return ''; const d = new Date(iso), now = new Date(); const same = d.toDateString() === now.toDateString(); return same ? d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
@@ -25938,18 +25957,66 @@ function badge() {
 }
 function poll(force) {
   if (!tok() || C.busy) return Promise.resolve();
-  if (document.hidden && !force) return Promise.resolve();
+  if (document.hidden && !force && !deskOk()) return Promise.resolve();
   C.busy = true;
   return call('getChatState', force ? '' : C.ver).then(s => {
     C.busy = false;
     document.body.classList.add('ak-chat-on');
-    if (s.same) return;
+    if (s.same) {
+
+      const sn = C.seen;
+      if (C.open && C.view === 'chat' && C.ch && sn && (C.ch.kind === 'dm' ? !sn.seen : (sn.seenBy || []).length < (sn.members || 0))) loadChat(C.ch.id, true);
+      return;
+    }
     const changed = C.ver && C.ver !== s.ver;
-    C.ver = s.ver; C.state = s; badge(); announce();
+    C.ver = s.ver; C.state = s;
+    if (C.cacheKey && C.cacheKey !== CK()) { C.cache = {}; } C.cacheKey = CK();
+    badge(); announce(); notifyNew();
     if (C.open && C.view === 'list') drawList();
     if (C.open && C.view === 'chat' && C.ch && changed) loadChat(C.ch.id, true);
   }).catch(() => { C.busy = false; });
 }
+
+const deskOk = () => { try { return 'Notification' in window && Notification.permission === 'granted'; } catch (e) { return false; } };
+function askDesk() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(() => drawCards()); } catch (e) {   } }
+let noted = {}; try { noted = JSON.parse(localStorage.getItem('ak_chat_noted') || '{}') || {}; } catch (e) { noted = {}; }
+const cards = [];
+function notifyNew() {
+  const s = C.state; if (!s) return;
+  const fresh = s.channels.filter(c => c.id !== 'all' && c.unread > 0 && c.last && !c.last.mine && String(c.last.at || '') > String(noted[c.id] || '')
+    && !(C.open && C.view === 'chat' && C.ch && C.ch.id === c.id && !document.hidden));
+  if (!fresh.length) return;
+  fresh.forEach(c => { noted[c.id] = String(c.last.at); });
+  try { localStorage.setItem('ak_chat_noted', JSON.stringify(noted)); } catch (e) {   }
+  fresh.slice(0, 4).forEach(c => {
+    const who = c.kind === 'dm' ? c.name : (c.last.fromName + ' in ' + c.name);
+    const text = c.last.text || 'New message';
+    const i = cards.findIndex(x => x.id === c.id); if (i !== -1) cards.splice(i, 1);
+    cards.unshift({ id: c.id, who: who, text: text, n: c.unread });
+    if (deskOk() && (document.hidden || !document.hasFocus())) {
+      try {
+        const n = new Notification('Lead Ops chat · ' + who, { body: text.length > 160 ? text.slice(0, 157) + '...' : text, tag: 'akchat-' + c.id, renotify: true });
+        n.onclick = () => { try { window.focus(); } catch (e) {   } n.close(); openFromCard(c.id); };
+      } catch (e) {   }
+    }
+  });
+  cards.splice(3);
+  drawCards();
+}
+function openFromCard(id) { const i = cards.findIndex(x => x.id === id); if (i !== -1) cards.splice(i, 1); drawCards(); openPanel(); loadChat(id); }
+function drawCards() {
+  let box = $('akChatCards');
+  if (!box) { box = document.createElement('div'); box.id = 'akChatCards'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+  const ask = 'Notification' in window && Notification.permission === 'default';
+  box.innerHTML = cards.map(c => '<div class="cc-card"><div class="cc-top"><b>' + esc(c.who) + '</b>' + (c.n > 1 ? '<span>' + c.n + ' new</span>' : '') + '<button class="cc-x" data-cc-x="' + esc(c.id) + '" aria-label="Dismiss">✕</button></div>' +
+    '<div class="cc-txt">' + esc(c.text) + '</div><div class="cc-act"><button class="cc-open" data-cc-open="' + esc(c.id) + '">Open chat</button>' +
+    (ask ? '<button class="cc-ask" data-cc-ask>Alert me on this computer</button>' : '') + '</div></div>').join('');
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-cc-open]'); if (o) { askDesk(); openFromCard(o.dataset.ccOpen); return; }
+  const x = e.target.closest('[data-cc-x]'); if (x) { const i = cards.findIndex(c => c.id === x.dataset.ccX); if (i !== -1) cards.splice(i, 1); drawCards(); return; }
+  if (e.target.closest('[data-cc-ask]')) askDesk();
+});
 
 let annBusy = false;
 function announce() {
@@ -25996,12 +26063,31 @@ function drawList() {
   const qi = $('akChatQ'); qi.oninput = () => { C.q = qi.value; const pos = qi.selectionStart; drawList(); const n = $('akChatQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {   } };
 }
 function loadChat(id, quiet) {
-  if (!quiet) { C.view = 'chat'; C.ch = { id: id, name: (C.state && (C.state.channels.find(c => c.id === id) || C.state.people.find(p => p.dm === id) || {}).name) || 'Chat' }; C.msgs = []; C.lead = null; drawChat(true); }
+  if (!quiet) {
+    C.view = 'chat'; C.lead = null;
+    const hit = C.cacheKey === CK() && C.cache[id];
+    if (hit) { C.ch = hit.ch; C.msgs = hit.msgs.slice(); C.more = hit.more; C.seen = hit.seen || null; drawChat(false); }
+    else { C.ch = { id: id, name: (C.state && (C.state.channels.find(c => c.id === id) || C.state.people.find(p => p.dm === id) || {}).name) || 'Chat' }; C.msgs = []; C.seen = null; drawChat(true); }
+  }
   return call('getChatMessages', id).then(r => {
     if (!C.ch || C.ch.id !== id) return;
-    C.ch = r.channel; C.msgs = r.messages; C.more = r.more; drawChat(false);
+    const pend = C.msgs.filter(m => m.pending || m.failed);
+    C.ch = r.channel; C.msgs = r.messages.concat(pend); C.more = r.more; C.seen = r.seen || null;
+    { const ci = cards.findIndex(x => x.id === id); if (ci !== -1) { cards.splice(ci, 1); drawCards(); } }
+    C.cache[id] = { ch: r.channel, msgs: r.messages.slice(-40), more: r.more || r.messages.length > 40, seen: C.seen }; saveCache();
+    const b0 = $('akChatBody'), atEnd = !b0 || b0.scrollHeight - b0.scrollTop - b0.clientHeight < 60;
+    drawChat(false, !atEnd);
     if (C.state) { const c = C.state.channels.find(x => x.id === id); if (c && c.unread) { C.state.unread -= c.unread; c.unread = 0; badge(); } }
   }).catch(e => { if (!quiet) { toast(errText(e), 'error'); C.view = 'list'; drawList(); } });
+}
+function seenLine(m) {
+  if (m.failed) return '<span class="t" style="color:var(--red,#e5383b);">Not sent · <button class="ch-retry" data-ch-retry="' + esc(m.id) + '">Try again</button></span>';
+  if (m.pending) return '<span class="t">Sending…</span>';
+  const s = C.seen; if (!s || s.id !== m.id) return '';
+  if (C.ch.kind === 'dm') return '<span class="t">' + (s.seen ? 'Seen' : 'Sent · not seen yet') + '</span>';
+  if (!s.seenBy || !s.seenBy.length) return '<span class="t">Sent · not seen yet</span>';
+  const n = s.seenBy.length, names = s.seenBy.slice(0, 3).join(', ') + (n > 3 ? ' +' + (n - 3) : '');
+  return '<span class="t" title="' + esc(s.seenBy.join(', ')) + '">Seen by ' + esc(names) + (s.members ? ' (' + n + ' of ' + s.members + ')' : '') + '</span>';
 }
 function msgsHtml() {
   let lastDay = '';
@@ -26012,11 +26098,11 @@ function msgsHtml() {
       return sep + '<div class="ch-m' + (m.mine ? ' me' : '') + (m.deleted ? ' del' : '') + '">' + (!m.mine && C.ch.kind === 'group' ? '<span class="who">' + esc(m.fromName) + '</span>' : '') +
         (m.deleted ? 'message removed' : esc(m.text)) +
         (m.lead ? '<div class="ch-lead" data-ch-lead="' + esc(m.lead.id) + '" data-ch-branch="' + esc(m.lead.branch) + '" title="Open this lead">📎 <b>' + esc(m.lead.name || m.lead.id) + '</b><span style="color:var(--muted,#667085);">' + esc(m.lead.branch) + ' · ' + esc(m.lead.id) + '</span></div>' : '') +
-        '<span class="t">' + esc(new Date(m.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })) + '</span>' +
-        (canDel ? '<button class="x" data-ch-del="' + esc(m.id) + '" title="Remove message" aria-label="Remove message">✕</button>' : '') + '</div>';
+        '<span class="t">' + esc(new Date(m.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })) + '</span>' + (m.mine ? seenLine(m) : '') +
+        (canDel && !m.pending && !m.failed ? '<button class="x" data-ch-del="' + esc(m.id) + '" title="Remove message" aria-label="Remove message">✕</button>' : '') + '</div>';
     }).join('') : '<div class="ch-empty">No messages yet — say hello 👋</div>');
 }
-function drawChat(loading) {
+function drawChat(loading, keepScroll) {
   const ch = C.ch, root = $('akChat'), draft = $('akChatTxt') ? $('akChatTxt').value : '';
   const sub = ch.kind === 'dm' ? [ch.withRole, ch.withBranch].filter(Boolean).join(' · ') : ch.id === 'all' ? 'Everyone on the dashboard' : ch.id === 'mgr' ? 'Branch managers + Super Admins' : ch.id === 'hq' ? 'Head office team + Super Admins' : 'Branch team + Super Admins';
   const canLead = typeof allRows !== 'undefined' && Array.isArray(allRows) && allRows.length;
@@ -26026,18 +26112,37 @@ function drawChat(loading) {
       '<div id="akChatPick"></div>' + (C.lead ? '<div class="ch-att">📎 <b>' + esc(C.lead.name) + '</b> · ' + esc(C.lead.branch) + ' <button class="ch-ib" style="width:24px;height:24px;font-size:13px;" data-ch-unlead aria-label="Remove lead">✕</button></div>' : '') +
       '<div class="ch-comp">' + (canLead ? '<button class="ch-ib" data-ch-attach title="Attach a lead" aria-label="Attach a lead">📎</button>' : '') + '<textarea id="akChatTxt" rows="1" maxlength="1000" placeholder="Message ' + esc(ch.name) + '…" aria-label="Message"></textarea><button class="ch-send" id="akChatSend">Send</button></div>') + '</div>';
   const t = $('akChatTxt'); if (t) { t.value = draft; t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }; t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }; if (!loading) t.focus(); }
-  const b = $('akChatBody'); if (b) b.scrollTop = b.scrollHeight;
+  const b = $('akChatBody'); if (b && !keepScroll) b.scrollTop = b.scrollHeight;
 }
+
+let tmpN = 0;
 function send() {
-  const t = $('akChatTxt'), btn = $('akChatSend'); if (!t || !C.ch) return;
+  const t = $('akChatTxt'); if (!t || !C.ch) return;
   const text = t.value.trim(); if (!text && !C.lead) return;
-  btn.disabled = true;
-  const lead = C.lead, chId = C.ch.id;
-  call('sendChatMessage', { channel: chId, text: text, lead: lead }).then(r => {
-    btn.disabled = false; t.value = ''; C.lead = null; C.ver = r.ver;
-    if (C.ch && C.ch.id === chId) { C.msgs.push(r.message); drawChat(false); }
-    poll(true);
-  }).catch(e => { btn.disabled = false; toast(errText(e), 'error'); });
+  if (text.length > 1000) { toast('Keep a message under 1000 characters.', 'error'); return; }
+  const m = { id: 'tmp-' + (++tmpN), channel: C.ch.id, mine: true, pending: true, text: text, lead: C.lead ? { id: C.lead.id, name: C.lead.name, branch: C.lead.branch } : null, at: new Date().toISOString(), fromName: 'You' };
+  t.value = ''; t.style.height = ''; C.lead = null;
+  C.msgs.push(m); drawChat(false);
+  deliver(m);
+}
+function deliver(m) {
+  m.pending = true; m.failed = false;
+  call('sendChatMessage', { channel: m.channel, text: m.text, lead: m.lead }).then(r => {
+    C.ver = r.ver;
+    const hit = C.cache[m.channel];
+    if (hit) { hit.msgs.push(r.message); hit.seen = null; saveCache(); }
+    if (C.ch && C.ch.id === m.channel) {
+      const i = C.msgs.indexOf(m); if (i !== -1) C.msgs[i] = r.message; else C.msgs.push(r.message);
+      C.seen = { id: r.message.id, seen: false, seenBy: [], members: C.seen && C.seen.members };
+      drawChat(false, true);
+    }
+    const c = C.state && C.state.channels.find(x => x.id === m.channel);
+    if (c) c.last = { text: m.text || (m.lead ? m.lead.name : ''), fromName: 'You', mine: true, at: r.message.at };
+  }).catch(e => {
+    m.pending = false; m.failed = true;
+    if (C.ch && C.ch.id === m.channel) drawChat(false, true);
+    toast(errText(e), 'error');
+  });
 }
 function pickLead() {
   const box = $('akChatPick'); if (!box) return;
@@ -26060,13 +26165,14 @@ function openLead(id) {
 }
 
 document.addEventListener('click', e => {
-  if (e.target.closest('#akChatBtn')) { if (C.open) closePanel(); else openPanel(); return; }
+  if (e.target.closest('#akChatBtn')) { askDesk(); if (C.open) closePanel(); else openPanel(); return; }
   const root = e.target.closest('#akChat'); if (!root) return;
   const t = e.target;
   if (t.closest('[data-ch-close]')) { closePanel(); return; }
   if (t.closest('[data-ch-back]')) { C.view = 'list'; C.ch = null; drawList(); poll(true); return; }
   const o = t.closest('[data-ch-open]'); if (o) { loadChat(o.dataset.chOpen); return; }
   if (t.closest('#akChatSend')) { send(); return; }
+  const rt = t.closest('[data-ch-retry]'); if (rt) { const m = C.msgs.find(x => x.id === rt.dataset.chRetry); if (m) { deliver(m); drawChat(false, true); } return; }
   if (t.closest('[data-ch-attach]')) { pickLead(); return; }
   if (t.closest('[data-ch-unlead]')) { C.lead = null; drawChat(false); return; }
   const pk = t.closest('[data-ch-pick]'); if (pk) { const r = findRowByLeadId(pk.dataset.chPick) || {}; C.lead = { id: pk.dataset.chPick, name: r.name || pk.dataset.chPick, branch: r.branch || '' }; drawChat(false); return; }
