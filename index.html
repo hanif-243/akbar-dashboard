@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "c8ba59915408";</script>
+<script>window.AK_PAGE_ID = "58dea02be3dd";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -154,7 +154,7 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
       clearTimeout(chipT); if (ms) chipT = setTimeout(function () { el.style.display = 'none'; }, ms);
     }
     function ago(at) { var m = Math.round((Date.now() - at) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
-    var reopenT = null;
+    var reopenT = null, reopenedAt = {};
     function alive(el) { return !!el && (typeof el === 'function' || document.body.contains(el)); }
     function reopen(el) { clearTimeout(reopenT); reopenT = setTimeout(function () { if (alive(el)) { navAt = Date.now(); lastNavEl = el; if (typeof el === 'function') el(); else el.click(); } }, 250); }
     window.akNavNow = function (re) { navAt = Date.now(); if (re) lastNavEl = re; };
@@ -185,7 +185,9 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
           var same = false; try { same = JSON.stringify(v) === old; } catch (e) {   }
           if (same) { if (noisy) chip('✓ Up to date', '', 1200); return; }
           var idle = userAt <= servedAt + 60 && !document.querySelector('.cmdk-backdrop.open') && alive(el);
-          if (idle) { chip('✓ Updated', '', 1500); reopen(el); }
+          var again = Date.now() - (reopenedAt[key] || 0) < 120000;
+          if (idle && !again) { reopenedAt[key] = Date.now(); chip('✓ Updated', '', 1500); reopen(el); }
+          else if (again) {   }
           else chip('↻ New data ready — tap to show', 'act', 0, function () { reopen(el); });
         }, f: function () { if (noisy) chip('Couldn’t refresh — showing the saved copy', 'bad', 5000); } }, k, args);
       });
@@ -273,7 +275,7 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
           if (window.akDbHook && !st.__db) { var hk = window.akDbHook(st, k, args, function (st2) { runner(Object.assign({}, st2 || st, { __db: 1 }))[k].apply(null, args); }); if (hk === true) return; if (hk) { runner(Object.assign(hk, { __db: 1 }))[k].apply(null, args); return; } }
           if (k === 'getDashboardData') { dashCall(st, args); return; }
           if (!BATCH[k] && /^get/.test(k) && !NOMEM[k]) { memCall(st, k, args); return; }
-          if (!BATCH[k]) { if (!/^(get|startSessionTracking|updateSessionHeartbeat|prefetchRun|loginWith|verifyLogin|trustThisDevice)/.test(k)) { pre = {}; mem = {}; memOrder = []; markWrite(); } callReal(st.s ? Object.assign({}, st, { s: function (v, u) { try { if (v && v.__notice && typeof window.akStudentNotice === 'function') window.akStudentNotice(v.__notice); } catch (e) {   } st.s(v, u); } }) : st, k, args); return; }
+          if (!BATCH[k]) { if (!/^(get|startSessionTracking|updateSessionHeartbeat|prefetchRun|loginWith|verifyLogin|trustThisDevice)/.test(k) && !(k === 'metaAutoReport' && args[0] === 'status')) { pre = {}; mem = {}; memOrder = []; markWrite(); } callReal(st.s ? Object.assign({}, st, { s: function (v, u) { try { if (v && v.__notice && typeof window.akStudentNotice === 'function') window.akStudentNotice(v.__notice); } catch (e) {   } st.s(v, u); } }) : st, k, args); return; }
           var hit = pre[keyOf(k, args)];
           if (hit && Date.now() - hit.at < 10000) { hit.wait.push(function (res) { deliver(st, res, function () { callReal(st, k, args); }); }); if (hit.done) hit.flushWaits(); return; }
           queue.push({ st: st, fn: k, args: args });
