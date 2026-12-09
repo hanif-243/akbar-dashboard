@@ -51,7 +51,7 @@ label { display: block; font-weight: 600; font-size: 13px; margin: 0 0 6px; }
 .sub { color: rgba(255,255,255,.7); font-size: 14px; margin-top: 16px; text-align: center; }
 .foot { color: rgba(255,255,255,.5); font-size: 12px; margin-top: 22px; text-align: center; }
 /* PREMIUM LOADING (30 Oct 2026) */
-body { background: radial-gradient(70% 50% at 80% 0%, rgba(242,47,61,.35), transparent 70%), radial-gradient(60% 40% at 0% 100%, rgba(245,165,36,.16), transparent 70%), linear-gradient(170deg, #1A1830, #241F38 55%, #2E1C33); background-attachment: fixed; }
+body { background: linear-gradient(180deg, #1E1C30, #262338); background-attachment: fixed; }
 .ld { width: 100%; max-width: 380px; text-align: center; animation: ldIn .5s ease both; }
 @keyframes ldIn { from { opacity: 0; transform: translateY(10px); } }
 /* Split-flap departure board (v157) */
@@ -74,7 +74,7 @@ body { background: radial-gradient(70% 50% at 80% 0%, rgba(242,47,61,.35), trans
 .ld-bar i { position: absolute; inset: 0; width: 45%; border-radius: 3px; background: linear-gradient(90deg, transparent, #F6C77A, transparent); animation: ldBar 1.5s ease-in-out infinite; }
 @keyframes ldBar { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
 .ld-tip { margin: 22px auto 0; max-width: 340px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.85); text-align: left; min-height: 64px; transition: opacity .35s; }
-.ld-tip b { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #F6C77A; margin-bottom: 3px; }
+.ld-tip b { display: block; font-size: 12.5px; font-weight: 600; color: #F6C77A; margin-bottom: 3px; }
 @media (max-width: 370px) { .fb-c { width: 19px; height: 28px; font-size: 16px; line-height: 28px; } .fb-r small { width: 30px; } }
 @media (prefers-reduced-motion: reduce) { .fb-c.f, .ld-bar i, .fb-h i { animation: none; } .fb-pass { animation: none; clip-path: none; } }
 /* GUEST HOME + UNIVERSITY FINDER (v159) */
@@ -83,13 +83,13 @@ body { background: radial-gradient(70% 50% at 80% 0%, rgba(242,47,61,.35), trans
 .shell:has(.gh) { padding-top: 0; }
 #view:has(.gh), #view:has(.uf) { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; }
 .gh { position: relative; overflow: hidden; isolation: isolate; width: calc(100% + 40px); margin: 0 -20px; min-height: 430px; padding: max(22px, env(safe-area-inset-top)) 24px 70px; border-radius: 0 0 36px 36px;
-  background: radial-gradient(70% 60% at 100% 0%, rgba(242,47,61,.55), transparent 70%), radial-gradient(60% 60% at 0% 100%, rgba(62,107,214,.25), transparent 70%), linear-gradient(160deg, #1A1830 0%, #2E2440 55%, #4A1E33 100%); }
+  background: linear-gradient(180deg, #1E1C30, #262338); }
 .gh-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.gh-plane { position: absolute; right: -40px; top: 78px; width: 190px; height: 190px; transform: rotate(-24deg); z-index: -1; filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); animation: ghFly 7s ease-in-out infinite alternate; }
+.gh-plane { position: absolute; right: -22px; top: 6px; width: 118px; height: 118px; transform: rotate(-24deg); z-index: -1; filter: drop-shadow(0 12px 16px rgba(0,0,0,.4)); }
 @keyframes ghFly { to { transform: rotate(-21deg) translate(-6px, -8px); } }
 .gh-in { position: relative; text-align: left; }
 .gh-logo { height: 36px; display: block; margin-bottom: 44px; }
-.gh-eb { font-size: 10.5px; letter-spacing: .18em; font-weight: 700; color: #F6C77A; }
+.gh-eb { font-size: 13px; font-weight: 600; color: #F6C77A; }
 .gh h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 38px; line-height: 1.04; margin: 10px 0 0; max-width: 260px; }
 .gh p { color: rgba(255,255,255,.78); font-size: 15px; line-height: 1.45; margin: 12px 0 0; max-width: 270px; }
 .gh-go { margin-top: 22px; border: 0; border-radius: 14px; background: #fff; color: #302D40; font: inherit; font-weight: 700; font-size: 16px; padding: 14px 20px; cursor: pointer; min-height: 50px; box-shadow: 0 16px 30px -14px rgba(0,0,0,.6); }
@@ -130,7 +130,7 @@ body { background: radial-gradient(70% 50% at 80% 0%, rgba(242,47,61,.35), trans
 .uf-heart { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; color: #F22F3D; font-size: 20px; cursor: pointer; flex-shrink: 0; }
 .uf-heart.on { background: #FDECEE; border-color: #F9C5CA; }
 .uf-fig { display: flex; gap: 18px; margin-top: 12px; flex-wrap: wrap; }
-.uf-fig small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.uf-fig small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); font-weight: 600; }
 .uf-fig b { display: block; font-size: 15px; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .uf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .uf-tags span { font-size: 12px; padding: 4px 9px; border-radius: 99px; background: #F2F1F7; color: #302D40; font-weight: 500; }
@@ -246,7 +246,7 @@ var silverDefs = '<defs><linearGradient id="ghSilver" x1="0" y1="0" x2="1" y2="1
 function guestHero() {
   return '<div class="gh">' + dotMap('110 -40 240 220', '#FFB7BE', '.26') +
     '<svg class="gh-plane" viewBox="0 0 48 48" aria-hidden="true">' + silverDefs + '<path d="' + JET + '" fill="url(#ghSilver)"/></svg>' +
-    '<div class="gh-in"><img src="logo.webp" alt="Akbar Study Abroad" class="gh-logo"><div class="gh-eb">STUDY ABROAD, MADE CLEAR</div>' +
+    '<div class="gh-in"><img src="logo.webp" alt="Akbar Study Abroad" class="gh-logo"><div class="gh-eb">Study abroad, made clear</div>' +
     '<h1>Your future<br>starts here</h1><p>Find universities that fit your marks and budget in about 2 minutes.</p>' +
     '<button class="gh-go" id="ufGo" type="button">Find my university <span aria-hidden="true">→</span></button><div class="gh-fine">Free · no sign-up to start</div></div></div>';
 }
