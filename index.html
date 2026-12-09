@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "5c2045e0fd1d";</script>
+<script>window.AK_PAGE_ID = "c8ba59915408";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -849,6 +849,12 @@ font-weight: 700;
 .pill.junk { color: var(--junk); background: var(--junk-bg); }
 .pill.created { color: var(--created); background: var(--created-bg); }
 .pill.tried { color: var(--warm); background: var(--warm-bg); white-space: nowrap; }
+.note-res-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 6px; font-size: 12.5px; }
+.note-res-row label { color: var(--muted); width: 100%; }
+.note-res-row label b { font-weight: 500; color: var(--warm); }
+.note-res-row select, .note-res-row input { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12.5px; background: var(--card); color: var(--ink); }
+.note-res-row .note-res { min-width: 220px; }
+#qrPop .note-res-row { margin: 6px 0; }
 
 .notif-badge {
 display: inline-flex;
@@ -5171,6 +5177,42 @@ if (t.last === 'cb' || (!t.spoke && t.cb)) return { cls: 'tried', label: 'Call b
 if (t.last === 'spoke' || t.spoke) return { cls: 'tried', label: 'Spoke · set status', tried: true, title: 'A conversation is noted in the remarks but no call result was picked, so the status is still New. Open the lead and pick a call result.' };
 return { cls: 'tried', label: 'No answer ×' + t.tries, tried: true, title: t.tries + ' call attempt' + (t.tries === 1 ? '' : 's') + ' without an answer' };
 }
+
+const NOTE_OUTCOMES = ['No answer', 'Busy', 'Switched off / not reachable', 'Call back later', 'Interested', 'Very interested', 'Not interested', 'Already applied elsewhere', 'Junk'];
+const NOTE_JUNK = ['Wrong number', 'Did not fill the form', 'Not looking to study abroad', 'Looking for a job or work visa', 'No budget', 'Not eligible (marks or qualification)', 'Fake or test details', 'Already with us (duplicate)', 'Other'];
+function noteNeedsResult(r) { return !!r && statusPill(r.status).label === 'New' && typeof window.akCoSave === 'function'; }
+function noteResultHtml(r) {
+if (!noteNeedsResult(r)) return '';
+const tom = new Date(Date.now() + 864e5 + 330 * 60000).toISOString().slice(0, 10);
+return `<div class="note-res-row" data-note-res-for="${escapeHtml(r.leadId)}"><label>What happened on the call? <b>(needed while the lead is New)</b></label>
+<select class="note-res" aria-label="Call result"><option value="">Choose the call result…</option>${NOTE_OUTCOMES.map(o => `<option>${o}</option>`).join('')}</select>
+<input type="date" class="note-cb" value="${tom}" aria-label="Call back on" style="display:none;">
+<select class="note-jr" aria-label="Why is it junk?" style="display:none;"><option value="">Why is it junk?</option>${NOTE_JUNK.map(o => `<option>${o}</option>`).join('')}</select></div>`;
+}
+
+function noteResultRead(box) {
+const row = box && box.querySelector('.note-res-row'); if (!row) return null;
+const outcome = row.querySelector('.note-res').value, date = row.querySelector('.note-cb').value, junkReason = row.querySelector('.note-jr').value;
+if (!outcome) return { error: 'Choose what happened on the call first. A New lead needs a call result with the remark, otherwise its status never changes.', focus: row.querySelector('.note-res') };
+if (outcome === 'Call back later' && !date) return { error: 'Pick the call-back date.', focus: row.querySelector('.note-cb') };
+if (outcome === 'Junk' && !junkReason) return { error: 'Choose why this lead is junk.', focus: row.querySelector('.note-jr') };
+return { outcome: outcome, date: outcome === 'Call back later' ? date : '', junkReason: outcome === 'Junk' ? junkReason : '' };
+}
+document.addEventListener('change', e => {
+const sel = e.target.closest && e.target.closest('.note-res'); if (!sel) return;
+const row = sel.closest('.note-res-row');
+row.querySelector('.note-cb').style.display = sel.value === 'Call back later' ? '' : 'none';
+row.querySelector('.note-jr').style.display = sel.value === 'Junk' ? '' : 'none';
+sel.dataset.picked = '1';
+});
+
+document.addEventListener('input', e => {
+const ta = e.target.closest && e.target.closest('.note-input, #qrText'); if (!ta) return;
+const box = ta.closest('.note-wrap, #qrPop'); const sel = box && box.querySelector('.note-res'); if (!sel || sel.dataset.picked) return;
+const t = ta.value;
+const g = TRY_CB_RE.test(t) ? 'Call back later' : /switch(ed)? ?off|not reachable|unreachable|out of (coverage|service)|not in service/i.test(t) ? 'Switched off / not reachable' : /\bbusy\b|vyast/i.test(t) ? 'Busy' : TRY_FAIL_RE.test(t) ? 'No answer' : '';
+if (sel.value !== g) { sel.value = g; sel.dispatchEvent(new Event('change', { bubbles: true })); delete sel.dataset.picked; }
+});
 function leadIsTried(r) { return statusPill(r.status).label === 'New' && !!leadTries(r); }
 
 function timeAgo(iso) {
@@ -5520,11 +5562,11 @@ ${['Mumbai','Calicut','Kochi','Delhi'].filter(b => b !== r.branch).map(b => `<op
             <div class="remark-history-title">Remark history</div>
             <div class="remark-history-body">${r.remark ? formatRemarkHistory(r.remark) : '<span class="remark-empty">No remarks added yet.</span>'}</div>
           </div>
-          <div class="note-row">
+          <div class="note-wrap">${noteResultHtml(r)}<div class="note-row">
             <textarea class="note-input" data-lead-id="${r.leadId}" data-branch="${r.branch}"
               placeholder="Add a new remark — callback time, objection, next step…"></textarea>
-            <button class="note-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">Add remark</button>
-          </div>
+            <button class="note-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">${noteNeedsResult(r) ? 'Save call + remark' : 'Add remark'}</button>
+          </div></div>
           <div class="note-status" data-note-status-for="${r.leadId}"></div>
 
           </div>
@@ -5572,6 +5614,15 @@ const textarea = document.querySelector(`.note-input[data-lead-id="${leadId}"]`)
 const noteStatusEl = document.querySelector(`[data-note-status-for="${leadId}"]`);
 
 if (!textarea || !textarea.value.trim()) { if (noteStatusEl) noteStatusEl.textContent = 'Type a remark first.'; if (textarea) textarea.focus(); return; }
+{
+const res = noteResultRead(textarea.closest('.note-wrap'));
+if (res && res.error) { if (noteStatusEl) { noteStatusEl.textContent = res.error; noteStatusEl.style.color = 'var(--red)'; } if (res.focus) res.focus.focus(); return; }
+if (res && res.outcome) {
+if (textarea.value.trim().length < 3) { if (noteStatusEl) noteStatusEl.textContent = 'Write a little more in the remark.'; textarea.focus(); return; }
+if (window.akCoSave(leadId, branch, res.outcome, textarea.value.trim(), res.date, '', res.junkReason)) { delete remarkDrafts[leadId]; textarea.value = ''; if (noteStatusEl) { noteStatusEl.textContent = ''; noteStatusEl.style.color = ''; } }
+return;
+}
+}
 
 const typed = textarea.value, label = btn.textContent;
 const idxR = allRows.findIndex(r => r.leadId === leadId), beforeR = idxR !== -1 ? allRows[idxR] : null;
@@ -6863,7 +6914,7 @@ e.preventDefault(); e.stopPropagation();
 if (pop) pop.remove();
 const r = allRows.find(x => x.leadId === b.dataset.quickRemark); if (!r) return;
 const p = document.createElement('div'); p.id = 'qrPop'; p.className = 'qr-pop';
-p.innerHTML = `<b>Remark for ${escapeHtml(r.name || 'this lead')}</b><textarea id="qrText" maxlength="1000" placeholder="Called, next step, objection…"></textarea><div class="qr-act"><button type="button" class="um-btn" id="qrCancel">Cancel</button><button type="button" class="um-btn primary" id="qrSave">Save remark</button></div>`;
+p.innerHTML = `<b>Remark for ${escapeHtml(r.name || 'this lead')}</b>${noteResultHtml(r)}<textarea id="qrText" maxlength="1000" placeholder="Called, next step, objection…"></textarea><div class="qr-act"><button type="button" class="um-btn" id="qrCancel">Cancel</button><button type="button" class="um-btn primary" id="qrSave">Save remark</button></div>`;
 document.body.appendChild(p);
 const rect = b.getBoundingClientRect();
 p.style.left = Math.max(8, Math.min(window.innerWidth - 316, rect.left)) + 'px';
@@ -6872,6 +6923,9 @@ const ta = p.querySelector('#qrText'); ta.focus();
 p.querySelector('#qrCancel').onclick = () => p.remove();
 p.querySelector('#qrSave').onclick = () => {
 const text = ta.value.trim(); if (!text) { ta.focus(); return; }
+const res = noteResultRead(p);
+if (res && res.error) { showToast(res.error, 'error'); if (res.focus) res.focus.focus(); return; }
+if (res && res.outcome) { if (text.length < 3) { ta.focus(); return; } if (window.akCoSave(r.leadId, r.branch, res.outcome, text, res.date, '', res.junkReason)) p.remove(); return; }
 const save = p.querySelector('#qrSave'); save.disabled = true; save.textContent = 'Saving…';
 google.script.run.withSuccessHandler(up => {
 const i = allRows.findIndex(x => x.leadId === r.leadId);
@@ -24752,7 +24806,11 @@ function saveOutcome(leadId, branch, outcome) {
   const junkReason = outcome === 'Junk' && form ? form.querySelector('[data-co-jr]').value : '';
   if (outcome === 'Junk' && !junkReason) { const m = form && form.querySelector('[data-co-msg]'); if (m) m.textContent = 'Choose why this lead is junk.'; const j = form && form.querySelector('[data-co-jr]'); if (j) j.focus(); return; }
   if (note.length < 3) { const m = form && form.querySelector('[data-co-msg]'); if (m) m.textContent = 'Write a remark about the call first.'; const i = form && form.querySelector('[data-co-note]'); if (i) i.focus(); return; }
-  if (CO_BUSY[leadId]) { toast('Still saving the last call result…'); return; }
+  coSave(leadId, branch, outcome, note, date, time, junkReason);
+}
+
+function coSave(leadId, branch, outcome, note, date, time, junkReason) {
+  if (CO_BUSY[leadId]) { toast('Still saving the last call result…'); return false; }
   CO_BUSY[leadId] = 1;
   const idx = rowsAll().findIndex(r => r.leadId === leadId && r.branch === branch), before = idx !== -1 ? allRows[idx] : null;
   const o = OUTCOMES.find(x => x[0] === outcome);
@@ -24778,7 +24836,9 @@ function saveOutcome(leadId, branch, outcome) {
     if (i !== -1 && before) { allRows[i] = before; if (typeof forceRender === 'function') forceRender(); }
     toast('Call result not saved: ' + errMsg(e), 'error');
   });
+  return true;
 }
+window.akCoSave = coSave;
 document.addEventListener('click', e => {
   const b = e.target.closest('.co-btn[data-co]');
   if (b) {
@@ -26317,6 +26377,7 @@ document.addEventListener('click', e => {
 #weekBoard .wk-st.hot { background: #FDE8E7; color: #B42318; }
 #weekBoard .wk-st.warm { background: #FEF3E2; color: #9A5B00; }
 #weekBoard .wk-st.new { background: #EAF0FF; color: #2952CC; }
+#weekBoard .wk-st.tried { background: #FEF3E2; color: #9A5B00; white-space: nowrap; }
 #weekBoard .wk-rm { color: var(--muted); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #weekBoard .wk-muted { color: var(--muted); }
 #weekBoard .wk-more { margin-top: 12px; text-align: center; }
@@ -26359,8 +26420,12 @@ document.addEventListener('click', e => {
     var out = { first: first, called: plain || es.length > 0, connected: plain || es.some(function (e) { return !e.res || !NOANS[e.res]; }), junkReason: jr, text: plain ? txt : es.map(function (e) { return e.text; }).join(' \n ') };
     INFO[key] = out; return out;
   }
-  function reached(r) { return status(r) !== 'New' || info(r).connected; }
-  function called(r) { return status(r) !== 'New' || info(r).called; }
+
+  function tries(r) { return typeof leadTries === 'function' ? leadTries(r) : undefined; }
+  function reached(r) { if (status(r) !== 'New') return true; var t = tries(r); return t === undefined ? info(r).connected : !!(t && (t.spoke || t.cb)); }
+  function called(r) { if (status(r) !== 'New') return true; var t = tries(r); return t === undefined ? info(r).called : !!t; }
+  function noStatus(r) { return status(r) === 'New' && typeof leadPill === 'function' && leadPill(r).label === 'Spoke · set status'; }
+  function shown(r) { return status(r) === 'New' && typeof leadPill === 'function' ? leadPill(r).label : status(r); }
   function waitMs(r) { var f = info(r).first, c = new Date(r.createdAt).getTime(); return f !== null && f >= c - 3600e3 ? Math.max(0, f - c) : null; }
   function median(a) { if (!a.length) return null; var b = a.slice().sort(function (x, y) { return x - y; }), k = Math.floor(b.length / 2); return b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; }
   function dur(ms) { if (ms === null || ms === undefined) return '—'; var mi = Math.max(0, Math.round(ms / 60000)); if (mi < 60) return mi + ' min'; var h = Math.floor(mi / 60); if (h < 24) return h + ' h' + (mi % 60 ? ' ' + (mi % 60) + ' min' : ''); return Math.floor(h / 24) + ' d' + (h % 24 ? ' ' + (h % 24) + ' h' : ''); }
@@ -26411,7 +26476,7 @@ document.addEventListener('click', e => {
     return { total: rows.length, reached: rows.filter(reached).length, waiting: rows.filter(function (r) { return !reached(r); }).length,
       notCalled: rows.filter(function (r) { return !called(r); }).length, noAnswer: rows.filter(function (r) { return called(r) && !reached(r); }).length,
       median: median(waits), in1h: waits.filter(function (w) { return w <= 3600e3; }).length, timed: waits.length,
-      hw: rows.filter(hotWarm).length, unassigned: rows.filter(noCounsellor).length, junk: rows.filter(function (r) { return status(r) === 'Junk'; }).length };
+      hw: rows.filter(hotWarm).length, noStatus: rows.filter(noStatus).length, unassigned: rows.filter(noCounsellor).length, junk: rows.filter(function (r) { return status(r) === 'Junk'; }).length };
   }
   function rank(rows, keyFn, max) {
     var m = {}; rows.forEach(function (r) { var k = keyFn(r); m[k] = (m[k] || 0) + 1; });
@@ -26432,6 +26497,7 @@ document.addEventListener('click', e => {
     if (S.filter === 'noanswer' && !(called(r) && !reached(r))) return false;
     if (S.filter.indexOf('jr:') === 0 && (status(r) !== 'Junk' || junkReason(r) !== S.filter.slice(3))) return false;
     if (S.filter === 'reached' && !reached(r)) return false;
+    if (S.filter === 'nostatus' && !noStatus(r)) return false;
     if (S.filter === 'unassigned' && !noCounsellor(r)) return false;
     if (S.filter === 'hw' && !hotWarm(r)) return false;
     if (S.filter.indexOf('st:') === 0 && status(r) !== S.filter.slice(3)) return false;
@@ -26481,6 +26547,7 @@ document.addEventListener('click', e => {
         '<button class="wk-stat" data-wk-filter="all"><div class="l">Leads received</div><div class="v">' + w.total + '</div><div class="c ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : '') + '">' + (diff > 0 ? '+' : '') + diff + ' vs previous 7 days (' + p.total + ')</div>' + tgtLine(w.total, tgtSum('leads', b), 'min', String) + '</button>' +
         '<button class="wk-stat" data-wk-filter="reached"><div class="l">Reached</div><div class="v">' + w.reached + '</div><div class="c">' + pct(w.reached, w.total) + '% of received · previous ' + pct(p.reached, p.total) + '%</div>' + (b ? tgtLine(pct(w.reached, w.total), tgtSum('reachedPct', b), 'min', function (v) { return v + '%'; }) : '') + '</button>' +
         '<button class="wk-stat" data-wk-filter="noanswer"><div class="l">Called, no answer yet</div><div class="v">' + w.noAnswer + '</div><div class="c">no answer, busy or switched off</div></button>' +
+        '<button class="wk-stat" data-wk-filter="nostatus" title="A conversation is written in the remarks but no call result was picked, so the lead is still New"><div class="l">Spoke, no status set</div><div class="v">' + w.noStatus + '</div><div class="c">' + (w.noStatus ? 'open each one and pick the call result' : 'every conversation has a result') + '</div></button>' +
         '<button class="wk-stat" data-wk-filter="notcalled"><div class="l">Not called yet</div><div class="v">' + w.notCalled + '</div><div class="c">still New, no call or remark</div></button>' +
         '<div class="wk-stat" style="cursor:default"><div class="l">Time to first call</div><div class="v">' + esc(dur(w.median)) + '</div><div class="c">median · ' + pct(w.in1h, w.timed) + '% within 1 hour · previous ' + esc(dur(p.median)) + '</div>' + (b && w.median !== null ? tgtLine(Math.round(w.median / 60000), tgtSum('firstCallMin', b), 'max', function (v) { return dur(v * 60000); }) : '') + '</div>' +
         '<button class="wk-stat" data-wk-filter="hw"><div class="l">Qualified (Hot + Warm)</div><div class="v">' + w.hw + ' <span style="font-size:16px;font-weight:500;color:var(--muted)">' + pct(w.hw, w.total) + '%</span></div><div class="c">' + pct(w.hw, w.total) + '% of leads · previous ' + pct(p.hw, p.total) + '% · ' + pct(w.hw, w.reached) + '% of reached</div>' + (b ? tgtLine(pct(w.hw, w.total), tgtSum('qualPct', b), 'min', function (v) { return v + '%'; }) : '') + '</button>' +
@@ -26511,12 +26578,12 @@ document.addEventListener('click', e => {
 
       '<div class="wk-card"><h4>Leads<small>' + list.length + ' of ' + week.length + (S.day ? ' · ' + esc(istLong(S.day)) : '') + '</small></h4>' +
         '<div class="wk-tools"><input type="search" id="wkSearch" placeholder="Search name, phone, counsellor, source, remark" value="' + esc(S.q) + '" aria-label="Search these leads">' +
-          chip('all', 'All', week.length) + chip('unassigned', 'No counsellor', w.unassigned) + chip('notcalled', 'Not called', w.notCalled) + chip('noanswer', 'No answer yet', w.noAnswer) + chip('hw', 'Qualified', w.hw) + custom +
+          chip('all', 'All', week.length) + chip('unassigned', 'No counsellor', w.unassigned) + chip('notcalled', 'Not called', w.notCalled) + chip('noanswer', 'No answer yet', w.noAnswer) + chip('nostatus', 'Spoke, no status', w.noStatus) + chip('hw', 'Qualified', w.hw) + custom +
           (S.day ? '<button class="wk-chip on" data-wk-day="">' + esc(istLong(S.day)) + ' ✕</button>' : '') +
           '<button class="wk-chip" id="wkCsv" title="Download these leads">Export</button></div>' +
         '<div class="wk-scroll"><table><thead><tr><th>Received</th><th>Name</th><th>Phone</th>' + (showBranch ? '<th>Branch</th>' : '') + '<th>Counsellor</th><th>Status</th><th>Source</th><th>Latest remark</th></tr></thead><tbody>' +
           (shown.length ? shown.map(function (r) {
-            var st = status(r), cls = st === 'Hot' ? 'hot' : st === 'Warm' ? 'warm' : st === 'New' ? 'new' : '';
+            var st = shown(r), cls = st === 'Hot' ? 'hot' : st === 'Warm' ? 'warm' : st === 'New' ? 'new' : status(r) === 'New' ? 'tried' : '';
             return '<tr class="click" data-wk-open="' + esc(r.branch + '|' + r.leadId) + '" title="Open this lead"><td class="wk-muted">' + esc(istTime(r.createdAt)) + '</td><td>' + esc(r.name || '—') + '</td><td>' + esc(r.phone || '') + '</td>' + (showBranch ? '<td>' + esc(r.branch) + '</td>' : '') +
               '<td>' + (noCounsellor(r) ? '<span class="wk-muted">Not assigned</span>' : esc(r.counselor)) + '</td><td><span class="wk-st ' + cls + '">' + esc(st) + '</span></td><td>' + esc(src(r)) + '</td><td class="wk-rm" title="' + esc(r.remark || '') + '">' + esc(r.remark || '') + '</td></tr>';
           }).join('') : '<tr><td colspan="8" class="wk-muted">No leads match.</td></tr>') +
@@ -26538,7 +26605,7 @@ document.addEventListener('click', e => {
   function exportCsv(list) {
     var q = function (v) { return '"' + String(v == null ? '' : v).split('"').join('""') + '"'; };
     var head = ['Received', 'Name', 'Phone', 'Email', 'Branch', 'Counsellor', 'Status', 'Source', 'Country', 'Latest remark'];
-    var lines = [head.map(q).join(',')].concat(list.map(function (r) { return [istTime(r.createdAt), r.name, r.phone, r.email, r.branch, r.counselor, status(r), src(r), r.country, r.remark].map(q).join(','); }));
+    var lines = [head.map(q).join(',')].concat(list.map(function (r) { return [istTime(r.createdAt), r.name, r.phone, r.email, r.branch, r.counselor, shown(r), src(r), r.country, r.remark].map(q).join(','); }));
     var url = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
     var a = document.createElement('a'); a.href = url; a.download = 'leads-last-7-days-' + istDay(Date.now()) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
@@ -26646,6 +26713,7 @@ document.addEventListener('click', e => {
     row(['Junk', R.w.junk + ' (' + pct(R.w.junk, R.w.total) + '%)', R.p.junk + ' (' + pct(R.p.junk, R.p.total) + '%)']);
     row(['Called, no answer yet', R.w.noAnswer, R.p.noAnswer]);
     row(['Not called yet', R.w.notCalled, R.p.notCalled]);
+    row(['Spoke, no status set', R.w.noStatus, R.p.noStatus]);
     row(['Time to first call (median)', dur(R.w.median), dur(R.p.median)]);
     row(['Called within 1 hour', pct(R.w.in1h, R.w.timed) + '%', pct(R.p.in1h, R.p.timed) + '%']);
     row(['No counsellor', R.w.unassigned, R.p.unassigned]); row([]);
@@ -26659,7 +26727,7 @@ document.addEventListener('click', e => {
     if (window._isHydra && S.cost && S.cost.rows) { row(['Cost per qualified lead (only you)', 'Branch', 'Spend', 'Leads', 'Cost per lead', 'Qualified', 'Cost per qualified', 'Junk']); S.cost.rows.filter(function (r) { var bb = R.branch; return !bb || r.branch === bb; }).forEach(function (r) { row([r.campaign, r.branch, r.spend, r.leads, r.cpl, r.qualified, r.cpq, r.junk]); }); row([]); }
     row(['All leads']);
     row(['Received', 'Name', 'Phone', 'Email', 'Branch', 'Counsellor', 'Status', 'Source', 'Country', 'Latest remark']);
-    R.week.forEach(function (r) { row([istTime(r.createdAt), r.name, r.phone, r.email, r.branch, r.counselor || 'Not assigned', status(r), src(r), r.country, r.remark]); });
+    R.week.forEach(function (r) { row([istTime(r.createdAt), r.name, r.phone, r.email, r.branch, r.counselor || 'Not assigned', shown(r), src(r), r.country, r.remark]); });
     var url = URL.createObjectURL(new Blob(['\ufeff' + L.join('\n')], { type: 'text/csv;charset=utf-8;' }));
     var a = document.createElement('a'); a.href = url; a.download = 'lead-ops-7-day-report-' + String(R.scope.split(' · ')[0]).replace(/[^A-Za-z0-9]+/g, '-') + '-' + istDay(Date.now()) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
