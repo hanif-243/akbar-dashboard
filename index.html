@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "58dea02be3dd";</script>
+<script>window.AK_PAGE_ID = "ab71070b8952";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -12028,7 +12028,9 @@ return `
 list.querySelectorAll('.notif-item[data-lead-id]').forEach(function(el) {
 el.addEventListener('click', function() {
 const leadId = el.dataset.leadId;
-if (leadId && leadId.indexOf('chat:') === 0) {
+if (leadId && leadId.indexOf('dr:') === 0) {
+if (typeof window.akOpenDailyReport === 'function') window.akOpenDailyReport();
+} else if (leadId && leadId.indexOf('chat:') === 0) {
 if (typeof window.akOpenChat === 'function') window.akOpenChat(leadId.slice(5));
 } else if (leadId && leadId.indexOf('visa:') === 0) {
 if (typeof window.openVisaDesk === 'function' && (window._isSuperAdmin || (viewerBranch && !viewerCounselor))) window.openVisaDesk({ caseId: leadId.slice(5) });
@@ -15715,6 +15717,288 @@ setTimeout(addNav, 900); setInterval(addNav, 3000);
 const sb = document.getElementById('sidebar');
 if (sb) sb.addEventListener('click', e => { const it = e.target.closest('.nav-item, .lead-set-item, [data-branch]'); if (it && !it.hasAttribute('data-dq-view')) close(); }, true);
 window.akOpenDuplicates = open;
+})();
+</script>
+
+<style>
+#drView { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+#drView .dr-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+#drView .dr-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--ink); font: 500 12.5px/1 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+#drView .dr-chip.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+#drView .dr-chip small { font: 500 11px/1 'IBM Plex Mono', monospace; margin-left: 6px; opacity: .75; }
+#drView .dr-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin: 0 0 16px; min-width: 0; }
+#drView .dr-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin: 0 0 16px; }
+#drView .dr-head h3 { margin: 0; font: 600 18px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); }
+#drView .dr-sub { font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); }
+#drView .dr-sub b { color: var(--ink); font-weight: 600; }
+#drView .dr-sub .late { color: #B91C1C; font-weight: 500; }
+#drView h4 { margin: 0 0 14px; font: 600 14px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); }
+#drView h4 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+#drView .dr-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+#drView .dr-stat { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+#drView .dr-stat .l { font: 500 12px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); }
+#drView .dr-stat .v { font: 600 28px/1.15 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); margin-top: 6px; font-variant-numeric: tabular-nums; }
+#drView .dr-stat .c { font: 400 12px/1.3 'IBM Plex Mono', monospace; color: var(--muted); margin-top: 4px; }
+#drView .dr-stat.warn .v { color: #B91C1C; }
+#drView .dr-note { font: 400 12px/1.4 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); margin-top: 12px; }
+#drView .dr-note b { font-family: 'IBM Plex Mono', monospace; font-weight: 500; color: var(--ink); }
+#drView .dr-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 20px; }
+#drView .dr-grid2 > * { min-width: 0; }
+@media (max-width: 900px) { #drView .dr-grid2 { grid-template-columns: 1fr; } }
+#drView .dr-rank { display: grid; gap: 10px; }
+#drView .dr-rank .r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+#drView .dr-rank .k { font: 500 13px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#drView .dr-rank .n { font: 500 12px/1.3 'IBM Plex Mono', monospace; color: var(--muted); font-variant-numeric: tabular-nums; }
+#drView .dr-rank .t { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+#drView .dr-rank .t i { display: block; height: 100%; background: color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 3px; }
+#drView .dr-ans { display: grid; gap: 14px; margin: 0 0 20px; }
+#drView .dr-ans .q { font: 500 12px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); margin-bottom: 4px; }
+#drView .dr-ans .a { font: 400 14px/1.55 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+#drView .dr-scroll { overflow-x: auto; }
+#drView table.dr-t { width: 100%; border-collapse: collapse; font: 400 13px/1.35 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); min-width: 640px; }
+#drView .dr-t th { text-align: left; font: 500 12px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+#drView .dr-t td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+#drView .dr-t td .m { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+#drView .dr-t td .m.mono { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; }
+#drView .dr-t td.rm { max-width: 440px; overflow-wrap: anywhere; }
+#drView .dr-st { display: inline-block; padding: 2px 8px; border-radius: 6px; font: 500 12px/1.4 'IBM Plex Sans', system-ui, sans-serif; background: color-mix(in srgb, var(--ink) 7%, transparent); white-space: nowrap; }
+#drView .dr-st.hot { background: #FDE8E7; color: #B42318; }
+#drView .dr-st.warm { background: #FEF3E2; color: #9A5B00; }
+#drView .dr-st.cold { background: #EDF2F9; color: #3D5A85; }
+#drView .dr-st.new { background: #EAF0FF; color: #2952CC; }
+#drView .dr-st.tried { background: #FEF3E2; color: #9A5B00; }
+#drView .dr-link { border: 0; background: none; color: var(--ink); font: 500 13px/1 'IBM Plex Sans', system-ui, sans-serif; padding: 12px 0 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#drView .dr-form { display: grid; gap: 16px; }
+#drView .dr-form .lbl { display: block; font: 600 13px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); margin-bottom: 6px; }
+#drView .dr-form .lbl small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+#drView .dr-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font: 400 13.5px/1.5 'IBM Plex Sans', system-ui, sans-serif; background: transparent; color: var(--ink); min-height: 76px; resize: vertical; }
+#drView .dr-form textarea:focus { outline: none; border-color: var(--ink); }
+#drView .dr-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+#drView .dr-err { color: #B91C1C; font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; }
+#drView .dr-sent { font: 400 13px/1.4 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); }
+#drView .dr-sent b { color: var(--ink); font-weight: 600; }
+#drView .dr-week { overflow-x: auto; }
+#drView .dr-week table { border-collapse: collapse; }
+#drView .dr-week th { font: 500 11px/1.2 'IBM Plex Mono', monospace; color: var(--muted); padding: 0 6px 8px; text-align: center; white-space: nowrap; }
+#drView .dr-week th.b { font: 500 13px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); text-align: left; padding: 6px 16px 6px 0; }
+#drView .dr-week td { padding: 6px; text-align: center; }
+#drView .dr-week td.sel { background: color-mix(in srgb, var(--ink) 5%, transparent); border-radius: 6px; }
+#drView .dr-week td button { display: block; width: 14px; height: 14px; margin: 0 auto; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); background: transparent; padding: 0; cursor: pointer; }
+#drView .dr-week td button.y { background: var(--ink); border-color: var(--ink); }
+#drView .dr-week .lg { display: flex; gap: 16px; margin-top: 12px; font: 400 12px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); }
+#drView .dr-week .lg span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--ink); }
+#drView .dr-week .lg span.o::before { background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); width: 8px; height: 8px; }
+#drNudge { position: fixed; right: 20px; bottom: 20px; z-index: 9500; width: 330px; max-width: calc(100vw - 40px); background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; font: 400 13px/1.45 'IBM Plex Sans', system-ui, sans-serif; }
+#drNudge b { display: block; font: 600 15px/1.3 'IBM Plex Sans', system-ui, sans-serif; margin-bottom: 6px; }
+#drNudge p { margin: 0 0 14px; color: var(--muted); }
+#drNudge .row { display: flex; gap: 8px; }
+</style>
+<script>
+(function () {
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const run = (fn, ...a) => promisifyRun(fn, window._authToken || '', ...a);
+const msg = e => (e && e.message ? e.message : String(e || 'Something went wrong')).replace(/^Error:\s*/, '');
+const toast = (m, t) => { if (typeof showToast === 'function') showToast(m, t || 'success'); };
+const VIEWS = ['ceoView', 'appTeamView', 'studentExpView', 's10View', 'finView', 'hrView', 'b2bView', 'visaView', 'maView', 'sqView', 'callView', 'cfView', 'hoView', 'olView', 'ccView', 'dqView'];
+const dayTxt = ymd => { const d = new Date(ymd + 'T12:00:00'); return isNaN(d) ? ymd : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); };
+const timeTxt = iso => { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : ''; };
+const whenTxt = iso => { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; };
+const S = { form: null, branch: '', date: '', nums: {}, admin: null, adminDate: '', open: {}, busy: false, quality: '', draft: {} };
+const isSA = () => !!window._isSuperAdmin;
+const maybeMgr = () => !isSA() && typeof viewerBranch !== 'undefined' && !!viewerBranch && !viewerCounselor && !document.body.classList.contains('tc-staff');
+
+function stCls(s) { return s === 'Hot' ? 'hot' : s === 'Warm' ? 'warm' : s === 'Cold' ? 'cold' : s === 'Not called' ? 'new' : s === 'Junk' ? '' : 'tried'; }
+function rank(obj) {
+  const keys = Object.keys(obj || {}).sort((x, y) => obj[y] - obj[x]); if (!keys.length) return '<div class="dr-sub">None</div>';
+  const max = obj[keys[0]] || 1;
+  return '<div class="dr-rank">' + keys.map(k => `<div class="r"><span class="k">${esc(k)}</span><span class="n">${obj[k]}</span><span class="t"><i style="width:${Math.round(obj[k] * 100 / max)}%"></i></span></div>`).join('') + '</div>';
+}
+function numsHtml(N, noSplit) {
+  if (!N) return '<div class="dr-sub">Loading the numbers…</div>';
+  const t = (n, l, c, sub) => `<div class="dr-stat ${c || ''}"><div class="l">${l}</div><div class="v">${n || 0}</div>${sub ? `<div class="c">${sub}</div>` : ''}</div>`;
+  const pct = n => N.received ? Math.round((n || 0) * 100 / N.received) + '%' : '';
+  return `<div class="dr-stats">${t(N.received, 'Leads received', '', (N.calls || 0) + ' calls logged')}${t(N.notCalled, 'Not called yet', N.notCalled ? 'warn' : '', pct(N.notCalled))}${t(N.tried, 'No answer', '', pct(N.tried))}${t(N.spoke, 'Spoke, no status', '', pct(N.spoke))}${t(N.Hot, 'Hot', '', pct(N.Hot))}${t(N.Warm, 'Warm', '', pct(N.Warm))}${t(N.Cold, 'Cold', '', pct(N.Cold))}${t(N.Junk, 'Junk', '', pct(N.Junk))}</div>
+<div class="dr-note"><b>${N.calls || 0}</b> calls and remarks logged on <b>${N.worked || 0}</b> leads this day${N.olderTotal ? `, <b>${N.olderTotal}</b> of them older leads` : ''}.</div>
+${noSplit ? '' : `<div class="dr-grid2"><div><h4>By counsellor <small>leads received</small></h4>${rank(N.byCounsellor)}</div><div><h4>By source</h4>${rank(N.bySource)}</div></div>`}`;
+}
+function leadsHtml(N, key) {
+  if (!N) return '';
+  const rows = (list, older) => list.map(l => `<tr><td>${esc(l.name)}<span class="m">${esc(l.source)}</span>${older || !l.at ? '' : `<span class="m mono">${esc(timeTxt(l.at))}</span>`}</td><td>${esc(l.counsellor)}</td>
+<td><span class="dr-st ${stCls(l.status)}">${esc(l.status)}</span>${l.calls ? `<span class="m mono">${l.calls} call${l.calls === 1 ? '' : 's'} this day</span>` : ''}</td>
+<td class="rm">${l.remark ? esc(l.remark) + `<span class="m">${esc(l.remarkBy)}${l.remarkAt ? ' · ' + esc(whenTxt(l.remarkAt)) : ''}</span>` : '<span class="m">No remark yet</span>'}</td></tr>`).join('');
+  const head = '<tr><th>Lead</th><th>Counsellor</th><th>Status now</th><th>Latest remark</th></tr>';
+  let h = N.leads && N.leads.length ? `<div class="dr-scroll"><table class="dr-t">${head}${rows(N.leads)}</table></div>` : '<div class="dr-sub">No new leads this day.</div>';
+  if (N.leadsTotal > (N.leads || []).length) h += `<div class="dr-note">Showing the newest ${N.leads.length} of ${N.leadsTotal}.</div>`;
+  if (N.older && N.older.length) {
+    h += S.open[key] ? `<h4 style="margin-top:20px;">Older leads worked this day <small>${N.olderTotal}</small></h4><div class="dr-scroll"><table class="dr-t">${head}${rows(N.older, true)}</table></div><button class="dr-link" data-dr-older="${esc(key)}">Hide older leads</button>`
+      : `<button class="dr-link" data-dr-older="${esc(key)}">Show ${N.olderTotal} older lead${N.olderTotal === 1 ? '' : 's'} worked this day</button>`;
+  }
+  return h;
+}
+function answersHtml(R) {
+  const qa = (q, a) => `<div><div class="q">${q}</div><div class="a">${esc(a)}</div></div>`;
+  return `<div class="dr-ans">${qa('What students said', R.feedback)}${R.issues ? qa('Problems or help needed', R.issues) : ''}${R.plan ? qa('Plan for tomorrow', R.plan) : ''}</div>`;
+}
+
+function shell(title, sub) {
+  const app = document.querySelector('.app'); if (app) app.style.display = 'none';
+  VIEWS.forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
+  if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
+  let root = $('drView'); if (!root) { root = document.createElement('div'); root.id = 'drView'; document.body.appendChild(root); }
+  root.style.display = 'block';
+  root.innerHTML = `<div class="sx-wrap"><div class="sx-top"><div><div class="at-eyebrow">Branch report</div><h1 class="sx-title">${title}</h1><div class="sx-sub">${sub}</div></div>
+<button class="um-btn" id="drBack" type="button">Back to dashboard</button></div><div id="drBody"><div class="sx-card sx-empty">Loading…</div></div></div>`;
+  $('drBack').onclick = close;
+  document.querySelectorAll('#sidebar .nav-item').forEach(n => n.classList.toggle('active', n.hasAttribute('data-dr-view')));
+  window.scrollTo(0, 0);
+}
+function open(opt) {
+  hideNudge();
+  if (isSA()) { shell('Daily reports', 'What each branch manager sent, with the day\'s leads, their status and the latest remark on each.'); adminLoad((opt && opt.date) || S.adminDate || ''); return; }
+  shell('Daily report', 'Lead Ops fills in the numbers. Add what students said today and send it before you leave.');
+  run('getDailyReportForm').then(f => {
+    S.form = f;
+    if (!f.manager) { $('drBody').innerHTML = '<div class="sx-card sx-empty">The daily report is for branch managers.</div>'; return; }
+    if (!S.branch || !f.branches.find(b => b.branch === S.branch)) S.branch = (f.branches.find(b => !b.today) || f.branches[0]).branch;
+    if (!S.date) S.date = f.today;
+    if (opt && opt.date === f.yesterday) S.date = f.yesterday;
+    mgrDraw(); mgrNums();
+  }).catch(e => { const b = $('drBody'); if (b) b.innerHTML = `<div class="sx-card sx-empty">${esc(msg(e))}</div>`; });
+}
+function close() {
+  const root = $('drView'); if (!root || root.style.display !== 'block') return;
+  root.style.display = 'none';
+  const app = document.querySelector('.app'); if (app) app.style.display = '';
+  document.querySelectorAll('#sidebar [data-dr-view]').forEach(n => n.classList.remove('active'));
+}
+
+function mgrBr() { return S.form.branches.find(b => b.branch === S.branch); }
+function mgrSent() { const b = mgrBr(); return S.date === S.form.today ? b.today : b.yesterday; }
+function mgrNums(force) {
+  const k = S.branch + '|' + S.date;
+  if (S.nums[k] && !force) return;
+  run('getDailyReportNumbers', S.branch, S.date).then(n => { S.nums[k] = n; if (S.branch + '|' + S.date === k) mgrDraw(); })
+    .catch(e => { S.nums[k] = null; const x = $('drNums'); if (x) x.innerHTML = `<div class="dr-err">${esc(msg(e))}</div>`; });
+}
+function mgrDraw() {
+  const body = $('drBody'); if (!body || !S.form) return;
+  const f = S.form, b = mgrBr(), sent = mgrSent(), k = S.branch + '|' + S.date, N = S.nums[k];
+  const d = S.draft[k] || (sent ? { quality: sent.quality, feedback: sent.feedback, issues: sent.issues, plan: sent.plan } : { quality: '', feedback: '', issues: '', plan: '' });
+  S.draft[k] = d;
+  const chip = (attr, val, on, label, sub) => `<button class="dr-chip ${on ? 'on' : ''}" ${attr}="${esc(val)}">${esc(label)}<small>${sub}</small></button>`;
+  const tools = `<div class="dr-tools">${f.branches.length > 1 ? f.branches.map(x => chip('data-dr-br', x.branch, x.branch === S.branch, x.branch, x.today ? 'sent' : 'to send')).join('') + '<span style="width:12px"></span>' : ''}${chip('data-dr-day', f.today, S.date === f.today, 'Today', b.today ? 'sent' : 'to send')}${chip('data-dr-day', f.yesterday, S.date === f.yesterday, 'Yesterday', b.yesterday ? 'sent' : 'not sent')}</div>`;
+  body.innerHTML = `${tools}
+<div class="dr-card"><div class="dr-head"><h3>${esc(S.branch)} · ${esc(dayTxt(S.date))}</h3><span class="dr-sub">Status as it stands now · main lead sheets</span></div><div id="drNums">${numsHtml(N)}</div></div>
+<div class="dr-card"><div class="dr-head"><h3>Your report</h3>${sent ? `<span class="dr-sent">Sent <b>${esc(whenTxt(sent.at))}</b> · you can correct it and send again</span>` : '<span class="dr-sub">About two minutes</span>'}</div><div class="dr-form">
+<div><span class="lbl">How good were the leads?</span><div class="dr-tools" style="margin:0">${f.quality.map(q => `<button type="button" class="dr-chip ${d.quality === q ? 'on' : ''}" data-dr-q="${q}">${q}</button>`).join('')}</div></div>
+<div><label class="lbl" for="drFb">What did students say?<small>Questions, interest, objections</small></label><textarea id="drFb" maxlength="2000">${esc(d.feedback)}</textarea></div>
+<div><label class="lbl" for="drIs">Problems or help needed<small>Optional</small></label><textarea id="drIs" maxlength="1500">${esc(d.issues)}</textarea></div>
+<div><label class="lbl" for="drPl">Plan for tomorrow<small>Optional</small></label><textarea id="drPl" maxlength="1500">${esc(d.plan)}</textarea></div>
+<div class="dr-acts"><button class="um-btn primary" id="drSend" type="button">${sent ? 'Send correction' : 'Send report'}</button><span class="dr-err" id="drErr"></span></div></div></div>
+<div class="dr-card"><div class="dr-head"><h3>Leads this day</h3><button class="um-btn" id="drRe" type="button">Refresh numbers</button></div>${N ? leadsHtml(N, k) : '<div class="dr-sub">Loading…</div>'}</div>`;
+  body.querySelectorAll('[data-dr-br]').forEach(x => x.onclick = () => { S.branch = x.dataset.drBr; mgrDraw(); mgrNums(); });
+  body.querySelectorAll('[data-dr-day]').forEach(x => x.onclick = () => { S.date = x.dataset.drDay; mgrDraw(); mgrNums(); });
+  body.querySelectorAll('[data-dr-q]').forEach(x => x.onclick = () => { d.quality = x.dataset.drQ; body.querySelectorAll('[data-dr-q]').forEach(y => y.classList.toggle('on', y === x)); });
+  [['drFb', 'feedback'], ['drIs', 'issues'], ['drPl', 'plan']].forEach(p => { const el = $(p[0]); if (el) el.oninput = () => { d[p[1]] = el.value; }; });
+  body.querySelectorAll('[data-dr-older]').forEach(x => x.onclick = () => { S.open[x.dataset.drOlder] = !S.open[x.dataset.drOlder]; mgrDraw(); });
+  $('drRe').onclick = () => { S.nums[k] = null; mgrDraw(); mgrNums(true); };
+  $('drSend').onclick = () => {
+    const err = $('drErr'); err.textContent = '';
+    if (!d.quality) { err.textContent = 'Pick how good the leads were.'; return; }
+    if (String(d.feedback || '').trim().length < 15) { err.textContent = 'Write a few lines on what students said.'; return; }
+    const btn = $('drSend'); btn.disabled = true; btn.textContent = 'Sending…';
+    run('submitDailyReport', { branch: S.branch, date: S.date, quality: d.quality, feedback: d.feedback, issues: d.issues, plan: d.plan }).then(r => {
+      const rec = { date: r.date, branch: r.branch, at: r.at, quality: d.quality, feedback: d.feedback, issues: d.issues, plan: d.plan };
+      if (r.date === S.form.today) b.today = rec; else b.yesterday = rec;
+      S.nums[k] = r.numbers; delete S.draft[k];
+      toast('Report sent for ' + r.branch); mgrDraw(); hideNudge();
+    }).catch(e => { btn.disabled = false; btn.textContent = sent ? 'Send correction' : 'Send report'; err.textContent = msg(e); });
+  };
+}
+
+function adminLoad(date) {
+  const b = $('drBody'); if (b && S.admin) b.style.opacity = '.55';
+  run('getDailyReports', date || '').then(r => {
+    S.admin = r; S.adminDate = r.date;
+    r.branches.forEach(x => { if (x.numbers) S.nums[x.branch + '|' + r.date] = x.numbers; });
+    adminDraw();
+    const week = r.days.slice(-8);
+    r.branches.forEach(x => { const k = x.branch + '|' + r.date; if (!x.report && !S.nums[k] && week.indexOf(r.date) !== -1) run('getDailyReportNumbers', x.branch, r.date).then(n => { S.nums[k] = n; if (S.adminDate === r.date) adminDraw(); }).catch(() => {}); });
+  }).catch(e => { const x = $('drBody'); if (x) { x.style.opacity = ''; x.innerHTML = `<div class="sx-card sx-empty">${esc(msg(e))}</div>`; } });
+}
+function adminDraw() {
+  const body = $('drBody'), r = S.admin; if (!body || !r) return;
+  body.style.opacity = '';
+  const sentN = r.branches.filter(x => x.report).length;
+  const tot = r.branches.reduce((a, x) => { const N = S.nums[x.branch + '|' + r.date]; if (N) ['received', 'notCalled', 'tried', 'spoke', 'Hot', 'Warm', 'Cold', 'Junk', 'calls', 'worked'].forEach(f => { a[f] = (a[f] || 0) + (N[f] || 0); }); return a; }, {});
+  const grid = `<div class="dr-card"><div class="dr-head"><h3>Who sent their report</h3><span class="dr-sub">Last 14 days · pick a day</span></div><div class="dr-week"><table>
+<tr><th class="b"></th>${r.days.map(d => `<th>${esc(dayTxt(d).split(' ').slice(1).join(' '))}</th>`).join('')}</tr>
+${r.branches.map(x => `<tr><th class="b">${esc(x.branch)}</th>${r.days.map((d, i) => `<td class="${d === r.date ? 'sel' : ''}"><button class="${x.sent[i] ? 'y' : ''}" data-dr-date="${d}" aria-label="${esc(x.branch)} ${esc(dayTxt(d))} ${x.sent[i] ? 'sent' : 'not sent'}" title="${esc(x.branch)} · ${esc(dayTxt(d))} · ${x.sent[i] ? 'sent' : 'not sent'}"></button></td>`).join('')}</tr>`).join('')}
+</table><div class="lg"><span>Sent</span><span class="o">Not sent</span></div></div></div>`;
+  const summary = `<div class="dr-card"><div class="dr-head"><h3>All branches · ${esc(dayTxt(r.date))}</h3><span class="dr-sub"><b>${sentN} of ${r.branches.length}</b> reports sent</span></div>${numsHtml(tot, true)}</div>`;
+  const cards = r.branches.map(x => {
+    const k = x.branch + '|' + r.date, N = S.nums[k], R = x.report;
+    const meta = R ? `Sent by <b>${esc(R.manager)}</b> · ${esc(whenTxt(R.at))} · leads <b>${esc(R.quality)}</b>` : '<span class="late">Report not sent</span>';
+    return `<div class="dr-card"><div class="dr-head"><h3>${esc(x.branch)}</h3><span class="dr-sub">${meta}</span></div>${R ? answersHtml(R) : ''}
+${N ? numsHtml(N) : (R ? '' : `<div class="dr-sub">${r.days.slice(-8).indexOf(r.date) !== -1 ? 'Loading the live numbers…' : 'No numbers were saved for this day.'}</div>`)}
+${N ? (S.open['L' + k] ? '<h4 style="margin-top:24px;">Leads this day</h4>' + leadsHtml(N, k) + `<br><button class="dr-link" data-dr-leads="${esc(k)}">Hide leads</button>` : `<button class="dr-link" data-dr-leads="${esc(k)}">Show ${N.leadsTotal || 0} lead${N.leadsTotal === 1 ? '' : 's'} with status and remarks</button>`) : ''}</div>`;
+  }).join('');
+  body.innerHTML = grid + summary + cards;
+  body.querySelectorAll('[data-dr-date]').forEach(x => x.onclick = () => adminLoad(x.dataset.drDate));
+  body.querySelectorAll('[data-dr-leads]').forEach(x => x.onclick = () => { S.open['L' + x.dataset.drLeads] = !S.open['L' + x.dataset.drLeads]; adminDraw(); });
+  body.querySelectorAll('[data-dr-older]').forEach(x => x.onclick = () => { S.open[x.dataset.drOlder] = !S.open[x.dataset.drOlder]; adminDraw(); });
+}
+
+function hideNudge() { const n = $('drNudge'); if (n) n.remove(); }
+function nudge(f) {
+  if (!f || !f.manager || $('drNudge')) return;
+  const view = $('drView'); if (view && view.style.display === 'block') return;
+  let snooze = 0; try { snooze = Number(localStorage.getItem('ak_dr_snooze')) || 0; } catch (e) { snooze = 0; }
+  if (Date.now() < snooze) return;
+  const due = f.hour >= f.dueHour ? f.branches.filter(b => !b.today).map(b => b.branch) : [];
+  const late = f.branches.filter(b => !b.yesterday).map(b => b.branch);
+  if (!due.length && !late.length) return;
+  const el = document.createElement('div'); el.id = 'drNudge'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Daily report');
+  el.innerHTML = due.length ? `<b>Today's report for ${esc(due.join(' and '))}</b><p>The numbers are filled in for you. Add what students said and send it, about two minutes.</p>`
+    : `<b>Yesterday's report was not sent</b><p>${esc(late.join(' and '))}: you can still send it today.</p>`;
+  el.innerHTML += '<div class="row"><button class="um-btn primary" type="button" id="drNow">Fill it now</button><button class="um-btn" type="button" id="drLater">Later</button></div>';
+  document.body.appendChild(el);
+  $('drNow').onclick = () => open(due.length ? null : { date: f.yesterday });
+  $('drLater').onclick = () => { try { localStorage.setItem('ak_dr_snooze', String(Date.now() + 3600e3)); } catch (e) {   } hideNudge(); };
+}
+let checked = false;
+function check() {
+  if (!window._authToken || !maybeMgr()) return;
+  run('getDailyReportForm').then(f => {
+    S.form = f; addNav(f.manager); nudge(f);
+    if (f.manager && f.hour < f.dueHour) {
+      const ms = (f.dueHour - f.hour) * 3600e3 - (new Date().getMinutes() * 60e3) + 60e3;
+      setTimeout(check, Math.max(60e3, ms));
+    }
+  }).catch(() => {});
+}
+
+function addNav(isMgr) {
+  if (!isSA() && !isMgr) return;
+  const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
+  if (!grp || grp.querySelector('[data-dr-view]')) return;
+  const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-dr-view', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0;
+  it.title = isSA() ? 'What each branch manager reported, with the day\'s leads' : 'Send today\'s branch report';
+  it.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 11h6M9 15h4"/></svg><span>' + (isSA() ? 'Daily reports' : 'Daily report') + '</span>';
+  grp.insertBefore(it, grp.firstChild ? grp.firstChild.nextSibling : null);
+  it.addEventListener('click', e => { e.stopPropagation(); open(); });
+  it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+}
+setInterval(() => {
+  if (!window._authToken) return;
+  if (isSA()) addNav(false);
+  else if (S.form && S.form.manager) addNav(true);
+  else if (!checked && maybeMgr()) { checked = true; setTimeout(check, 6000); }
+}, 3000);
+const sb = document.getElementById('sidebar');
+if (sb) sb.addEventListener('click', e => { const it = e.target.closest('.nav-item, .lead-set-item, [data-branch]'); if (it && !it.hasAttribute('data-dr-view')) close(); }, true);
+window.akOpenDailyReport = open;
 })();
 </script>
 
