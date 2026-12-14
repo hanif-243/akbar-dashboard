@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "ab71070b8952";</script>
+<script>window.AK_PAGE_ID = "6d805c239442";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -20185,6 +20185,17 @@ Object.assign(window, { renderEnrollments, renderAccommodation, openFXRates: ope
 .b2b-money { position: relative; display: flex; align-items: center; }
 .b2b-money > span { position: absolute; left: 10px; color: var(--muted); font-weight: 700; font-size: 13px; pointer-events: none; }
 .b2b-money > input { padding-left: 24px !important; }
+#b2bView .b2b-work-box, .b2b-work-box { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.b2b-wsum { margin-bottom: 8px; }
+.b2b-wh { margin: 14px 0 8px; font: 600 13px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); }
+.b2b-wh .sx-sub { font-weight: 400; margin-left: 6px; }
+.b2b-wlog { display: grid; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+.b2b-went { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.b2b-went:last-child { border-bottom: 0; }
+.b2b-wmeta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 400 12px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); margin-bottom: 4px; }
+.b2b-wres { display: inline-block; padding: 1px 7px; border-radius: 6px; font: 500 11.5px/1.5 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.b2b-wtxt { font: 400 13px/1.5 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.b2b-work { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
 .b2b-pill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap; background: rgba(62,107,214,.12); color: #3E6BD6; }
 .b2b-pill.ok { background: rgba(31,157,99,.12); color: var(--ok); }
 .b2b-pill.bad { background: var(--red-dim); color: var(--red); }
@@ -20317,7 +20328,7 @@ root.innerHTML = `<div class="sx-wrap"><div class="sx-top"><div><h1 class="sx-ti
 <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="um-btn primary" id="b2bAddStudent">+ Student</button><button class="um-btn" id="b2bAddCase">+ Visa case</button><button class="um-btn" id="b2bAddAgent">+ Agent</button><button class="um-btn" id="b2bImport" title="Add many students from the agent's Excel / CSV list">⇪ Import students</button><button class="um-btn" data-pb-view="checklists">📘 Playbook</button><button class="um-btn" id="b2bRefresh">↻ Refresh</button><button class="um-btn" id="b2bBack">${B.teamMode ? 'Sign out' : '← Back to dashboard'}</button></div></div>
 <div id="b2bKpis"></div>
 <div class="sx-tabs" role="tablist" style="flex-wrap:nowrap;">${TABS.map(t => `<button class="sx-tab ${t[0] === B.tab ? 'active' : ''}" data-b2b-tab="${t[0]}" role="tab">${t[1]}</button>`).join('')}</div>
-<div class="sx-filters"><input type="text" id="b2bQ" placeholder="Search student, ID, passport, university…" value="${esc(B.q)}" style="min-width:240px;"><select id="b2bAgentF" aria-label="Agent"></select><select id="b2bStageF" aria-label="Visa stage"></select></div>
+<div class="sx-filters"><input type="text" id="b2bQ" placeholder="Search student, ID, passport, university…" value="${esc(B.q)}" style="min-width:240px;"><select id="b2bAgentF" aria-label="Agent"></select><select id="b2bStageF" aria-label="Visa stage"></select><select id="b2bWorkF" aria-label="Lead work"></select></div>
 <div id="b2bBody"><div class="sx-card"><div class="skeleton" style="height:220px;"></div></div></div></div>`;
 $('b2bBack').onclick = () => { if (B.teamMode) { if (typeof logoutApp === 'function') logoutApp(); } else closeB2BDesk(); };
 $('b2bRefresh').onclick = () => load();
@@ -20330,6 +20341,7 @@ let qt = null;
 $('b2bQ').oninput = () => { clearTimeout(qt); qt = setTimeout(() => { B.q = val('b2bQ'); render(); }, 200); };
 $('b2bAgentF').onchange = () => { B.agent = val('b2bAgentF'); render(); };
 $('b2bStageF').onchange = () => { B.stage = val('b2bStageF'); render(); };
+$('b2bWorkF').onchange = () => { B.work = val('b2bWorkF'); render(); };
 window.scrollTo(0, 0);
 if (B.data) render();
 load();
@@ -20360,6 +20372,8 @@ $('b2bKpis').innerHTML = `<div class="sx-kpis">
 <div class="sx-kpi"><div class="sx-sub">Visa fees pending from agents</div><div style="font-size:24px;font-weight:800;" class="${s.pending ? 'sx-bad' : ''}">${inr(s.pending)}</div><div class="sx-sub">${inr(s.received)} received of ${inr(s.fee)}</div>${s.commDue ? `<div class="sx-sub">Commission due to agents: <b>${inr(s.commDue)}</b></div>` : ''}</div></div>`;
 $('b2bAgentF').innerHTML = opts(d.agents.map(a => [a.id, a.name + (a.company ? ' · ' + a.company : '')]), B.agent, 'All agents');
 $('b2bStageF').innerHTML = opts(O().stages, B.stage, 'Any visa stage');
+$('b2bWorkF').innerHTML = opts([['stale', 'Not worked in ' + WORK_IDLE + '+ days'], ['notcalled', 'Not called yet']], B.work || '', 'Any lead work');
+$('b2bWorkF').style.display = ['students', 'branch', 'refs'].indexOf(B.tab) === -1 ? 'none' : '';
 $('b2bStageF').style.display = ['students', 'visa', 'branch'].indexOf(B.tab) === -1 ? 'none' : '';
 $('b2bAgentF').style.display = ['database', 'broadcast', 'branch'].indexOf(B.tab) === -1 ? '' : 'none';
 $('b2bSub').textContent = 'Students shared by partner agents · leads · applications · visa cases · agent dues · signed in as ' + d.me.name;
@@ -20368,10 +20382,34 @@ const agTab = document.querySelector('[data-b2b-tab="agents"]'); if (agTab) agTa
 if (B.tab === 'students') renderStudents(); else if (B.tab === 'visa') renderCases(); else if (B.tab === 'branch') renderBranch(); else if (B.tab === 'refs') renderRefs(); else if (B.tab === 'kit') renderKit(); else if (B.tab === 'database') renderDatabase(); else if (B.tab === 'broadcast') renderBroadcast(); else if (B.tab === 'perf') renderPerf(); else renderAgents();
 }
 const qMatch = (...parts) => !B.q || parts.join(' ').toLowerCase().indexOf(B.q.toLowerCase()) !== -1;
+
+const WORK_IDLE = 3;
+function agoTxt(iso) { if (!iso) return ''; const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+function stampTxt(iso) { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
+function workOk(st) {
+  if (!B.work) return true; const w = st.lead && st.lead.work; if (!w) return false;
+  return B.work === 'stale' ? w.stale : B.work === 'notcalled' ? !w.calls : true;
+}
+function workLine(st) {
+  const w = st.lead && st.lead.work; if (!w) return '';
+  const txt = w.calls ? `${w.calls} call${w.calls === 1 ? '' : 's'} · last contact ${agoTxt(w.lastAt) || 'not dated'}` : `Not called yet${w.assignedAt ? ' · assigned ' + agoTxt(w.assignedAt) : ''}`;
+  return `<div class="sx-sub b2b-work ${w.stale ? 'sx-bad' : ''}">${esc(txt)}</div>`;
+}
+function workHtml(st) {
+  const w = st.lead && st.lead.work; if (!w) return '';
+  const k = (l, v, bad) => `<div><small>${l}</small><span class="${bad ? 'sx-bad' : ''}">${v}</span></div>`;
+  const first = w.firstAt ? esc(stampTxt(w.firstAt)) + (w.firstAfterH !== null ? `<span class="sx-sub"> · ${w.firstAfterH < 24 ? w.firstAfterH + ' h' : Math.round(w.firstAfterH / 24) + ' days'} after assigning</span>` : '') : 'Not called yet';
+  const nx = w.next ? esc([w.next.date, w.next.time, w.next.type].filter(Boolean).join(' · ')) : 'None set';
+  const list = w.entries.length ? `<div class="b2b-wlog">${w.entries.map(e => `<div class="b2b-went"><div class="b2b-wmeta">${e.res ? `<span class="b2b-wres">${esc(e.res)}</span>` : ''}<span>${esc(e.who)} · ${esc(stampTxt(e.t))}</span></div><div class="b2b-wtxt">${esc(e.res && e.text.indexOf(e.res) === 0 ? e.text.slice(e.res.length).replace(/^\s*·\s*/, '') : e.text)}</div></div>`).join('')}</div>`
+    : (w.note ? `<div class="b2b-wlog"><div class="b2b-went"><div class="b2b-wmeta"><span>Undated note</span></div><div class="b2b-wtxt">${esc(w.note)}</div></div></div>` : '<div class="sx-sub">No remarks logged by the branch yet.</div>');
+  return `<div class="b2b-work-box"><div class="b2b-info b2b-wsum">${k('Assigned', w.assignedAt ? esc(stampTxt(w.assignedAt)) : '—')}${k('First call', first, !w.firstAt && w.stale)}
+${k('Calls logged', `${w.calls}<span class="sx-sub"> · ${w.reached} reached · ${w.noAnswer} no answer</span>`)}${k('Last contact', w.lastAt ? esc(stampTxt(w.lastAt)) + ` <span class="sx-sub">(${esc(agoTxt(w.lastAt))})</span>` : '—', w.stale)}${k('Next follow-up', nx)}</div>
+${w.stale ? `<div class="b2b-note sx-bad">No work logged on this lead for ${w.idleDays} days.</div>` : ''}<h5 class="b2b-wh">Work history <span class="sx-sub">newest first · read only</span></h5>${list}</div>`;
+}
 function latestCase(st) { const cs = st.visaCases.map(caseById).filter(Boolean); return cs.length ? cs[cs.length - 1] : null; }
 
 function renderStudents() {
-const rows = B.data.students.filter(st => !isDirectSt(st) && (!B.agent || st.agentId === B.agent)
+const rows = B.data.students.filter(st => !isDirectSt(st) && workOk(st) && (!B.agent || st.agentId === B.agent)
 && (!B.stage || st.visaCases.some(id => (caseById(id) || {}).stage === B.stage))
 && qMatch(st.id, st.name, st.phone, st.email, st.passportNo, st.agentName, st.country, st.course, st.applications.map(a => a.university).join(' ')))
 .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -20382,7 +20420,7 @@ ${rows.map(st => { const c = latestCase(st); return `<tr class="b2b-row" data-b2
 <td><b>${esc(st.name)}</b><div class="sx-sub">${esc(st.phone || '')}</div></td>
 <td>${esc(st.agentName)}</td>
 <td>${esc(st.country || '—')}<div class="sx-sub">${esc(st.intake || '')}</div></td>
-<td>${st.lead ? `<span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span><div class="sx-sub">${esc(st.lead.counsellor || 'unassigned')} · ${esc(st.lead.branch)}</div>` : `<button class="um-btn" data-b2b-lead="${esc(st.id)}">＋ Lead</button>`}</td>
+<td>${st.lead ? `<span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span><div class="sx-sub">${esc(st.lead.counsellor || 'unassigned')} · ${esc(st.lead.branch)}</div>${workLine(st)}` : `<button class="um-btn" data-b2b-lead="${esc(st.id)}">＋ Lead</button>`}</td>
 <td>${st.applications.length ? `<b>${st.applications.length}</b><div class="sx-sub">${esc(st.applications.map(a => a.university).filter(Boolean).slice(0, 2).join(', '))}${st.applications.length > 2 ? '…' : ''}</div>` : `<button class="um-btn" data-b2b-app="${esc(st.id)}">＋ Application</button>`}${(st.requests || []).some(q => q.open) ? `<div><span class="b2b-pill ${(st.requests || []).some(q => q.overdue) ? 'bad' : 'warm'}" title="Open requests from the application team">⚑ ${(st.requests || []).filter(q => q.open).length} request${(st.requests || []).filter(q => q.open).length === 1 ? '' : 's'}</span></div>` : ''}</td>
 <td>${c ? stagePill(c.stage) + (c.stuck ? ` <span class="sx-sub sx-bad">${c.daysInStage}d</span>` : '') : `<button class="um-btn" data-b2b-newcase="${esc(st.id)}">＋ Visa</button>`}</td>
 <td><button class="um-btn" data-b2b-student="${esc(st.id)}">Open</button></td></tr>`; }).join('')}
@@ -20588,7 +20626,7 @@ modal(st.name + ' · ' + st.id, `<div class="b2b-info">
 <div><small>Passport</small>${esc(st.passportNo || '—')}</div><div><small>Country · intake</small>${esc(st.country || '—')} ${esc(st.intake || '')}</div><div><small>Course</small>${esc(st.course || '—')}</div>
 <div><small>Branch</small>${esc(st.branch || '—')}</div><div><small>Added</small>${esc(fmtStamp(st.createdAt))} · ${esc(st.createdBy || '')}</div>${isDirectSt(st) ? '' : `<div><small>Agent MOU · commission</small>${mouPill(ag.mou)} <span class="sx-sub">${esc(commTerms(ag))}</span></div>`}${st.notes ? `<div><small>Notes</small>${esc(st.notes)}</div>` : ''}</div>
 <div class="b2b-sec"><h4><span>1 · Lead for a counsellor</span><button class="um-btn" id="b2bSvLead">${st.lead ? 'Re-assign' : '＋ Add as lead'}</button></h4>
-${st.lead ? `<div class="b2b-li"><span class="grow">In <b>${esc(st.lead.branch)}</b> leads · counsellor <b>${esc(st.lead.counsellor || 'unassigned')}</b></span><span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span></div>` : '<div class="sx-sub">Not in the leads list yet. Adding puts them in the branch lead list with Source “Agent: ' + esc(st.agentName) + '”.</div>'}</div>
+${st.lead ? `<div class="b2b-li"><span class="grow">In <b>${esc(st.lead.branch)}</b> leads · counsellor <b>${esc(st.lead.counsellor || 'unassigned')}</b></span><span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span></div>${workHtml(st)}` : '<div class="sx-sub">Not in the leads list yet. Adding puts them in the branch lead list with Source “Agent: ' + esc(st.agentName) + '”.</div>'}</div>
 <div class="b2b-sec"><h4><span>2 · University applications (${st.applications.length})</span><button class="um-btn" id="b2bSvApp">＋ Application</button></h4>
 ${st.applications.length ? `<div class="b2b-list">${st.applications.map(a => `<div class="b2b-li"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;">${esc(a.id)}</span><span class="grow"><b>${esc(a.university || '—')}</b> · ${esc(a.course || '')} <span class="sx-sub">${esc(a.country || '')} ${esc(a.intake || '')}</span></span><span class="sx-sub">Exec: ${esc(a.exec || '—')}</span><span class="b2b-pill">${esc(a.status || 'New')}</span><button class="um-btn" data-b2b-appdocs="${esc(a.id)}" title="Documents for the application team">📎 ${(B.data.appDocCount || {})[a.id] || 0}</button></div>`).join('')}</div><div class="b2b-note">Applications are worked in the Applications section by the Application Executive (Student ID ${esc(st.id)}).</div>` : '<div class="sx-sub">No applications yet.</div>'}</div>
 ${(st.requests || []).length ? `<div class="b2b-sec b2b-reqsec"><h4><span>⚑ Requests from the application team (${st.requests.filter(q => q.open).length} open)</span></h4><div class="b2b-list">${st.requests.map(q => `<div class="b2b-li"><span class="b2b-pill ${q.kind === 'Condition' ? 'bad' : ''}">${q.kind === 'Condition' ? '⚑ Condition' : '📄 Documents'}</span><span class="grow"><b>${esc(q.title)}</b><div class="sx-sub">${esc(q.university || '')} · from ${esc(q.raisedBy)}${q.dueDate ? ' · needed by ' + esc(fmtDate(q.dueDate)) : ''}${q.thread.length ? ' · ' + q.thread.length + ' repl' + (q.thread.length === 1 ? 'y' : 'ies') : ''}</div></span><span class="b2b-pill ${q.status === 'Done' ? 'ok' : q.status === 'Cancelled' ? 'muted' : q.overdue ? 'bad' : 'warm'}">${esc(q.overdue ? 'Overdue' : q.status)}</span><button class="um-btn" data-b2b-req="${esc(q.id)}">Open</button></div>`).join('')}</div></div>` : ''}
@@ -21583,7 +21621,7 @@ lf.then(L => {
 }).catch(e => { const m = $('b2bAgMap'); if (m) m.innerHTML = '<div class="sx-empty" style="padding:20px">' + esc(e.message || String(e)) + '</div>'; });
 }
 function renderBranch() {
-const rows = B.data.students.filter(st => isBranchSt(st) && (!B.stage || st.visaCases.some(id => (caseById(id) || {}).stage === B.stage))
+const rows = B.data.students.filter(st => isBranchSt(st) && workOk(st) && (!B.stage || st.visaCases.some(id => (caseById(id) || {}).stage === B.stage))
 && qMatch(st.id, st.name, st.phone, st.email, st.passportNo, st.sourceBranch, st.branchSource, st.employeeName, st.country, st.course, st.applications.map(a => a.university).join(' ')))
 .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 const by = {}; rows.forEach(st => { const k = st.sourceBranch || st.branch || '—'; by[k] = by[k] || { n: 0, w: 0, e: 0 }; by[k].n++; if (st.branchSource === 'Branch employee reference') by[k].e++; else by[k].w++; });
@@ -21595,7 +21633,7 @@ ${rows.map(st => { const c = latestCase(st); return `<tr class="b2b-row" data-b2
 <td style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;">${esc(st.id)}</td><td><b>${esc(st.name)}</b><div class="sx-sub">${esc(st.phone || '')}</div></td>
 <td><b>${esc(st.sourceBranch || st.branch || '—')}</b>${st.sourceCity ? `<div class="sx-sub">${esc([st.sourceCity, st.sourceState].filter(Boolean).join(', '))}${st.sourceCompany ? ' · ' + esc(st.sourceCompany) : ''}</div>` : ''}<div class="sx-sub">${esc(st.branchSource === 'Branch employee reference' ? 'Employee ref: ' + (st.employeeName || '—') : 'Walk-in')}</div></td>
 <td>${esc(st.country || '—')}<div class="sx-sub">${esc(st.intake || '')}</div></td>
-<td>${st.lead ? `<span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span><div class="sx-sub">${esc(st.lead.counsellor || 'unassigned')}</div>` : `<button class="um-btn" data-b2b-lead="${esc(st.id)}">＋ Lead</button>`}</td>
+<td>${st.lead ? `<span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span><div class="sx-sub">${esc(st.lead.counsellor || 'unassigned')}</div>${workLine(st)}` : `<button class="um-btn" data-b2b-lead="${esc(st.id)}">＋ Lead</button>`}</td>
 <td>${st.applications.length ? `<b>${st.applications.length}</b><div class="sx-sub">${esc(st.applications.map(a => a.university).filter(Boolean).slice(0, 2).join(', '))}</div>` : `<button class="um-btn" data-b2b-app="${esc(st.id)}">＋ Application</button>`}</td>
 <td>${c ? stagePill(c.stage) : `<button class="um-btn" data-b2b-newcase="${esc(st.id)}">＋ Visa</button>`}</td><td><button class="um-btn" data-b2b-student="${esc(st.id)}">Open</button></td></tr>`; }).join('')}
 </tbody></table></div></div>`}`;
@@ -21810,7 +21848,7 @@ ${D.kits.map(x => `<tr><td style="font-family:'IBM Plex Mono',monospace;font-siz
 }
 function renderRefs() {
 const all = B.data.students.filter(isRefSt);
-const rows = all.filter(st => (!B.stage || st.visaCases.some(id => (caseById(id) || {}).stage === B.stage))
+const rows = all.filter(st => workOk(st) && (!B.stage || st.visaCases.some(id => (caseById(id) || {}).stage === B.stage))
 && qMatch(st.id, st.name, st.phone, st.email, st.collegeName, st.collegeCity, st.refContact, st.refStudentName, st.refStudentPhone, st.country, st.course))
 .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 const approved = st => st.visaCases.filter(id => (caseById(id) || {}).stage === 'Approved').length;
@@ -21833,7 +21871,7 @@ ${rows.map(st => { const c = latestCase(st); return `<tr class="b2b-row" data-b2
 <td style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;">${esc(st.id)}</td><td><b>${esc(st.name)}</b><div class="sx-sub">${esc(st.phone || '')}</div></td>
 <td><b>${esc(st.sourceType === 'College' ? st.collegeName || '-' : st.refStudentName || '-')}</b><div class="sx-sub">${esc(st.sourceType === 'College' ? 'College' + (st.refHow ? ' · ' + st.refHow : '') : 'Student referral' + (st.refRelation ? ' · ' + st.refRelation : ''))}</div><div class="sx-sub">Handled by ${esc(st.branch || '-')}</div></td>
 <td>${esc(st.country || '-')}<div class="sx-sub">${esc(st.intake || '')}</div></td>
-<td>${st.lead ? `<span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span><div class="sx-sub">${esc(st.lead.counsellor || 'unassigned')}</div>` : `<button class="um-btn" data-b2b-lead="${esc(st.id)}">+ Lead</button>`}</td>
+<td>${st.lead ? `<span class="b2b-pill ok">${esc(st.lead.status || 'Lead')}</span><div class="sx-sub">${esc(st.lead.counsellor || 'unassigned')}</div>${workLine(st)}` : `<button class="um-btn" data-b2b-lead="${esc(st.id)}">+ Lead</button>`}</td>
 <td>${st.applications.length ? `<b>${st.applications.length}</b><div class="sx-sub">${esc(st.applications.map(a => a.university).filter(Boolean).slice(0, 2).join(', '))}</div>` : `<button class="um-btn" data-b2b-app="${esc(st.id)}">+ Application</button>`}</td>
 <td>${c ? stagePill(c.stage) : `<button class="um-btn" data-b2b-newcase="${esc(st.id)}">+ Visa</button>`}</td><td><button class="um-btn" data-b2b-student="${esc(st.id)}">Open</button></td></tr>`; }).join('')}
 </tbody></table></div></div>`}`;
