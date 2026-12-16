@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "6d805c239442";</script>
+<script>window.AK_PAGE_ID = "c754ecc199dc";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -26861,7 +26861,7 @@ document.addEventListener('click', e => {
     var coList = Object.keys(byCo).map(function (k) { return byCo[k]; }).sort(function (a, b2) { return b2.n - a.n; });
 
     var showBranch = !b;
-    var list = week.filter(matches), shown = list.slice(0, S.limit);
+    var list = week.filter(matches), page = list.slice(0, S.limit);
     var chip = function (k, label, n) { return '<button class="wk-chip' + (S.filter === k ? ' on' : '') + '" data-wk-filter="' + esc(k) + '">' + esc(label) + (n != null ? '<b>' + n + '</b>' : '') + '</button>'; };
     var custom = S.filter.indexOf(':') !== -1 ? chip(S.filter, S.filter.slice(3), null) : '';
 
@@ -26906,13 +26906,13 @@ document.addEventListener('click', e => {
           (S.day ? '<button class="wk-chip on" data-wk-day="">' + esc(istLong(S.day)) + ' ✕</button>' : '') +
           '<button class="wk-chip" id="wkCsv" title="Download these leads">Export</button></div>' +
         '<div class="wk-scroll"><table><thead><tr><th>Received</th><th>Name</th><th>Phone</th>' + (showBranch ? '<th>Branch</th>' : '') + '<th>Counsellor</th><th>Status</th><th>Source</th><th>Latest remark</th></tr></thead><tbody>' +
-          (shown.length ? shown.map(function (r) {
+          (page.length ? page.map(function (r) {
             var st = shown(r), cls = st === 'Hot' ? 'hot' : st === 'Warm' ? 'warm' : st === 'New' ? 'new' : status(r) === 'New' ? 'tried' : '';
             return '<tr class="click" data-wk-open="' + esc(r.branch + '|' + r.leadId) + '" title="Open this lead"><td class="wk-muted">' + esc(istTime(r.createdAt)) + '</td><td>' + esc(r.name || '—') + '</td><td>' + esc(r.phone || '') + '</td>' + (showBranch ? '<td>' + esc(r.branch) + '</td>' : '') +
               '<td>' + (noCounsellor(r) ? '<span class="wk-muted">Not assigned</span>' : esc(r.counselor)) + '</td><td><span class="wk-st ' + cls + '">' + esc(st) + '</span></td><td>' + esc(src(r)) + '</td><td class="wk-rm" title="' + esc(r.remark || '') + '">' + esc(r.remark || '') + '</td></tr>';
           }).join('') : '<tr><td colspan="8" class="wk-muted">No leads match.</td></tr>') +
         '</tbody></table></div>' +
-        (list.length > shown.length ? '<div class="wk-more"><button class="wk-chip" id="wkMore">Show ' + Math.min(60, list.length - shown.length) + ' more</button></div>' : '') +
+        (list.length > page.length ? '<div class="wk-more"><button class="wk-chip" id="wkMore">Show ' + Math.min(60, list.length - page.length) + ' more</button></div>' : '') +
         '<div class="wk-note">Reached means a call result other than no answer, busy or switched off (or a status). Time to first call runs from the lead arriving to the first remark by a person. Qualified = Hot or Warm. Leads marked CREATED by Meta count as New. Days follow India time. Only leads you can see in Lead Ops are counted.</div>' +
       '</div>';
 
