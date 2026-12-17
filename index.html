@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "c754ecc199dc";</script>
+<script>window.AK_PAGE_ID = "a0be07dd91c7";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -5533,7 +5533,7 @@ return `
           <div class="status-actions">
             <span class="label">Status:</span>
             <button class="status-btn ${statuses.indexOf(currentPill.label) !== -1 ? 'current ' + String(currentPill.label).toLowerCase() : ''}" disabled>${escapeHtml((currentPill.label || 'New') + (currentPill.auto ? ' (auto)' : ''))}</button>
-            <span class="label" style="font-weight:400;">set by the call result below</span>
+            <span class="label" style="font-weight:400;">${(() => { const t = typeof leadTries === 'function' ? leadTries(r) : null; if (!t) return 'set by the call result below'; const bits = []; if (t.tries) bits.push('No answer ×' + t.tries); if (t.cb) bits.push('Call back ×' + t.cb); if (t.spoke) bits.push('Spoke ×' + t.spoke); return escapeHtml(bits.join(' · ')) + ' · set by the call result below'; })()}</span>
           </div>
           ${typeof window.akCallOutcomeHtml === 'function' ? window.akCallOutcomeHtml(r) : ''}
 
@@ -25113,6 +25113,7 @@ function moveForm(branch, from) {
 const OUTCOMES = [['Interested', 'Warm'], ['Very interested', 'Hot'], ['Call back later', null], ['No answer', null], ['Busy', null], ['Switched off / not reachable', null], ['Not interested', 'Cold'], ['Already applied elsewhere', 'Cold'], ['Junk', 'Junk']];
 const JUNK_REASONS = ['Wrong number', 'Did not fill the form', 'Not looking to study abroad', 'Looking for a job or work visa', 'No budget', 'Not eligible (marks or qualification)', 'Fake or test details', 'Already with us (duplicate)', 'Other'];
 const QUICK = { 'No answer': 1, 'Busy': 1, 'Switched off / not reachable': 1 };
+const TRY_RESULTS = { 'No answer': 1, 'Busy': 1, 'Switched off / not reachable': 1, 'Call back later': 1 };
 window.akCallOutcomeHtml = function (r) {
   if (document.body.classList.contains('tc-staff')) return '';
   const id = esc(r.leadId), br = esc(r.branch);
@@ -25137,7 +25138,12 @@ function coSave(leadId, branch, outcome, note, date, time, junkReason) {
   if (CO_BUSY[leadId]) { toast('Still saving the last call result…'); return false; }
   CO_BUSY[leadId] = 1;
   const idx = rowsAll().findIndex(r => r.leadId === leadId && r.branch === branch), before = idx !== -1 ? allRows[idx] : null;
-  const o = OUTCOMES.find(x => x[0] === outcome);
+  const o0 = OUTCOMES.find(x => x[0] === outcome);
+  let o = o0;
+  if (before && o0 && !o0[1] && TRY_RESULTS[outcome] && (label(before) === 'New' || label(before) === 'Warm')) {
+    const n = (String(before.remark || '').match(/📞 (No answer|Busy|Switched off \/ not reachable|Call back later)/g) || []).length + 1;
+    o = [outcome, n >= 5 ? 'Cold' : 'Warm'];
+  }
   if (before) {
     const d = new Date(), stamp = '[' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + (d.getHours() < 12 ? 'am' : 'pm') + ' — ' + (window._viewerName || 'you') + ']';
     const text = '📞 ' + outcome + (junkReason ? ' · reason: ' + junkReason : '') + (outcome === 'Call back later' ? ' · call back ' + date + (time ? ' ' + time : '') : '') + (note ? '\n' + note : '');
