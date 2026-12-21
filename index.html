@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "e0573dc93d16";</script>
+<script>window.AK_PAGE_ID = "f1099bbd7048";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -15240,7 +15240,7 @@ window.cfOpenLead = (branch, leadId) => { open(); tab('find'); setTimeout(() => 
 (function () {
 'use strict';
 const PAGES = ['ceoView', 'appTeamView', 'studentExpView', 's10View', 'finView', 'hrView', 'b2bView', 'visaView', 'maView', 'sqView', 'callView', 'hoView', 'olView',
-  'archView', 'b2bDbView', 'ownView', 'lpView', 'pbView', 'evView', 'tdView', 'acView', 'ccView', 'dqView'];
+  'archView', 'b2bDbView', 'ownView', 'lpView', 'pbView', 'evView', 'tdView', 'acView', 'ccView', 'dqView', 'drView'];
 const keep =() => !window._akHomeView;
 function sync() {
   const on = keep(), app = document.querySelector('.app');
@@ -15755,6 +15755,7 @@ window.akOpenDuplicates = open;
 #drView .dr-scroll { overflow-x: auto; }
 #drView table.dr-t { width: 100%; border-collapse: collapse; font: 400 13px/1.35 'IBM Plex Sans', system-ui, sans-serif; color: var(--ink); min-width: 640px; }
 #drView .dr-t th { text-align: left; font: 500 12px/1.3 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+#drView .dr-t th.n, #drView .dr-t td.n { text-align: right; font-variant-numeric: tabular-nums; } #drView .dr-t td.n small { color: var(--muted); }
 #drView .dr-t td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 #drView .dr-t td .m { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 #drView .dr-t td .m.mono { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; }
@@ -15942,7 +15943,14 @@ ${r.branches.map(x => `<tr><th class="b">${esc(x.branch)}</th>${r.days.map((d, i
 ${N ? numsHtml(N) : (R ? '' : `<div class="dr-sub">${r.days.slice(-8).indexOf(r.date) !== -1 ? 'Loading the live numbers…' : 'No numbers were saved for this day.'}</div>`)}
 ${N ? (S.open['L' + k] ? '<h4 style="margin-top:24px;">Leads this day</h4>' + leadsHtml(N, k) + `<br><button class="dr-link" data-dr-leads="${esc(k)}">Hide leads</button>` : `<button class="dr-link" data-dr-leads="${esc(k)}">Show ${N.leadsTotal || 0} lead${N.leadsTotal === 1 ? '' : 's'} with status and remarks</button>`) : ''}</div>`;
   }).join('');
-  body.innerHTML = grid + summary + cards;
+  const T = r.telecallers || [];
+  const tcq = T.length ? `<div class="dr-card"><div class="dr-head"><h3>Telecallers · ${esc(dayTxt(r.date))}</h3><span class="dr-sub">From the calls they logged in Lead Ops · <button class="dr-link" data-dr-tcr="1" style="margin:0;">Full telecaller report</button></span></div>
+<div class="dr-scroll"><table class="dr-t"><tr><th>Telecaller</th><th>Branch</th><th class="n">Calls</th><th class="n">7-day avg</th><th class="n">Reached</th><th class="n">Interested</th><th class="n">Call back</th><th class="n">Not interested</th><th class="n">No answer</th><th class="n">Handed over</th><th class="n">Meetings booked</th><th>Calling hours</th></tr>
+${T.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.branch)}</td><td class="n">${t.calls}</td><td class="n">${t.weekAvg}</td><td class="n">${t.reached}${t.calls ? ' <small>' + Math.round(t.reached / t.calls * 100) + '%</small>' : ''}</td><td class="n">${t.interested}</td><td class="n">${t.callBack}</td><td class="n">${t.notInterested}</td><td class="n">${t.noAnswer}</td><td class="n">${t.handovers}</td><td class="n">${t.booked}</td><td>${t.from ? esc(t.from) + ' – ' + esc(t.to) : '<span class="late">No calls logged</span>'}</td></tr>`).join('')}</table></div>
+${T.some(t => t.due) ? `<h4 style="margin-top:20px;">Meetings they booked for this day</h4><div class="dr-scroll"><table class="dr-t"><tr><th>Student</th><th>Time</th><th>Counsellor</th><th>Booked by</th><th>Result</th></tr>
+${T.map(t => t.dueList.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.time || '')}</td><td>${esc(m.counsellor || '')}</td><td>${esc(t.name)}</td><td>${esc(m.result)}</td></tr>`).join('')).join('')}</table></div>` : ''}</div>` : '';
+  body.innerHTML = grid + summary + tcq + cards;
+  body.querySelectorAll('[data-dr-tcr]').forEach(x => x.onclick = () => { if (window.openTelecallerReport) window.openTelecallerReport(); });
   body.querySelectorAll('[data-dr-date]').forEach(x => x.onclick = () => adminLoad(x.dataset.drDate));
   body.querySelectorAll('[data-dr-leads]').forEach(x => x.onclick = () => { S.open['L' + x.dataset.drLeads] = !S.open['L' + x.dataset.drLeads]; adminDraw(); });
   body.querySelectorAll('[data-dr-older]').forEach(x => x.onclick = () => { S.open[x.dataset.drOlder] = !S.open[x.dataset.drOlder]; adminDraw(); });
@@ -30681,6 +30689,7 @@ function shell() {
 }
 function open() { shell().classList.add('open'); load(); }
 window.openTelecallerCheck = open;
+window.openTelecallerReport = () => { shell(); const t = document.querySelector('#tcqBg [data-md="report"]'); if (t) t.click(); shell().classList.add('open'); };
 function load() {
   const b = $('tcqB'); if (!b) return;
   if (R.mode === 'report') { loadReport(); return; }
