@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "6cb2adb4b92e";</script>
+<script>window.AK_PAGE_ID = "f5da2e9022ca";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -5561,7 +5561,7 @@ return `
 <option value="">Move to branch…</option>
 ${['Mumbai','Calicut','Kochi','Delhi'].filter(b => b !== r.branch).map(b => `<option value="${b}">${b}</option>`).join('')}
 </select>
-<button class="branch-move-btn counselor-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">Move</button>` : ''}
+<button class="branch-move-btn counselor-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">Move</button>${String(r.platform || '').toLowerCase() === 'b2b agent' ? '' : `<button class="b2b-list-btn counselor-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}" title="This lead came from the B2B desk: show it in the B2B list (counsellor and remarks stay)">To B2B list</button>`}` : ''}
           </div>
 
           <div class="remark-history">
@@ -5666,7 +5666,7 @@ showToast('Could not save the remark: ' + why + ' — your text is still there.'
 });
 });
 
-document.querySelectorAll('.counselor-save-btn[data-lead-id]:not(.branch-move-btn)').forEach(btn => {
+document.querySelectorAll('.counselor-save-btn[data-lead-id]:not(.branch-move-btn):not(.b2b-list-btn)').forEach(btn => {
 btn.addEventListener('click', (e) => {
 e.stopPropagation();
 const { leadId, branch } = btn.dataset;
@@ -5696,6 +5696,24 @@ showToast('Could not assign the counsellor — changed back. ' + (err && err.mes
 
 document.querySelectorAll('.note-input, .status-btn, .counselor-input').forEach(el => {
 el.addEventListener('click', e => e.stopPropagation());
+});
+
+document.querySelectorAll('.b2b-list-btn').forEach(btn => {
+btn.addEventListener('click', (e) => {
+e.stopPropagation();
+const { leadId, branch } = btn.dataset;
+if (!confirm('Move this lead to the ' + branch + ' B2B list? It keeps its counsellor, remarks and follow-ups, and counts as B2B from now on.')) return;
+btn.disabled = true; btn.textContent = 'Moving…';
+google.script.run
+.withSuccessHandler(function() {
+showToast('Moved to the ' + branch + ' B2B list.', 'success');
+allRows = allRows.filter(r => r.leadId !== leadId);
+expandedLeadIds.delete(leadId);
+render();
+})
+.withFailureHandler(function(err) { btn.disabled = false; btn.textContent = 'To B2B list'; showToast(err && err.message ? err.message : 'Could not move the lead.', 'error'); })
+.moveLeadToB2BList(window._authToken || '', branch, leadId);
+});
 });
 document.querySelectorAll('.branch-move-btn').forEach(btn => {
 btn.addEventListener('click', (e) => {
@@ -14229,7 +14247,7 @@ window.openBulkAssign = openBulkAssign;
 body.tc-staff [data-group="visa"], body.tc-staff [data-group="lead-source"], body.tc-staff [data-group="applications"], body.tc-staff [data-group="student-experience"],
 body.tc-staff #leadsetBanner [data-leadset="main"], body.tc-staff #monthlyReportBtn,
 body.tc-staff #previewCounselorBtn, body.tc-staff #ceoViewBtn, body.tc-staff #bulkEmailBtn,
-body.tc-staff [data-edit-lead], body.tc-staff [data-delete-lead], body.tc-staff .branch-move-select, body.tc-staff .branch-move-btn,
+body.tc-staff [data-edit-lead], body.tc-staff [data-delete-lead], body.tc-staff .branch-move-select, body.tc-staff .branch-move-btn, body.tc-staff .b2b-list-btn,
 body.tc-staff .cv-row, body.tc-staff .auto-section, body.tc-staff [data-dt-tab="timeline"], body.tc-staff [data-dt-tab="docs"], body.tc-staff [data-sx-portal-lead],
 body.tc-staff .nav-group-divider { display: none !important; }
 body.tc-staff #sidebar .nav-group[data-group="lead-source"] { display: block !important; }
