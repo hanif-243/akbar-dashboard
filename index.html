@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "f1099bbd7048";</script>
+<script>window.AK_PAGE_ID = "0a2c2f8dc9d0";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -30828,6 +30828,21 @@ function addBtn() {
   b.onclick = open; banner.insertBefore(b, banner.querySelector('[data-leadset="main"]') || null);
 }
 setInterval(addBtn, 2000);
+
+function addSideNav() {
+  const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
+  if (!grp || grp.querySelector('[data-tc-open]') || !window._authToken) return;
+  const mgr = !!window._isSuperAdmin || (!document.body.classList.contains('tc-staff') && typeof viewerBranch !== 'undefined' && !!viewerBranch && typeof viewerCounselor !== 'undefined' && !viewerCounselor);
+  if (!mgr) return;
+  const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-tc-open', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0;
+  it.title = 'Telecaller calls, results and the meetings they booked';
+  it.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>Telecaller report</span>';
+  const dr = grp.querySelector('[data-dr-view]');
+  if (dr && dr.nextSibling) grp.insertBefore(it, dr.nextSibling); else grp.insertBefore(it, grp.firstChild ? grp.firstChild.nextSibling : null);
+  it.addEventListener('click', e => { e.stopPropagation(); window.openTelecallerReport(); });
+  it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.openTelecallerReport(); } });
+}
+setInterval(addSideNav, 3000);
 })();
 </script>
 <style>
