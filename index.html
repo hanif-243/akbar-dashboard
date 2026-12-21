@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "411f9d7203b9";</script>
+<script>window.AK_PAGE_ID = "6cb2adb4b92e";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -8164,6 +8164,7 @@ var SOURCE_META = {
 Facebook:  { label: 'Facebook',  color: '#2C5FBD' },
 Instagram: { label: 'Instagram', color: '#D6249F' },
 WalkIn:    { label: 'Walk-in',   color: 'var(--ok)' },
+B2B:       { label: 'B2B',       color: '#B7791F' },
 Sulekha:   { label: 'Sulekha',   color: '#7A4DD8' },
 Other:     { label: 'Other',     color: 'var(--junk)' }
 };
@@ -8363,7 +8364,7 @@ const sb = b.sourceBreakdown;
 const total = Object.keys(sb).reduce((a, k) => a + sb[k], 0);
 const seg = total ? Object.keys(SOURCE_META).filter(k => sb[k] > 0).map(k => `<div style="width:${(sb[k] / total) * 100}%;background:${SOURCE_META[k].color};" title="${SOURCE_META[k].label}: ${sb[k]}"></div>`).join('') : `<div style="width:100%;background:var(--canvas);"></div>`;
 const sh = b.sourceHot || {};
-const legend = Object.keys(SOURCE_META).filter(k => k !== 'Sulekha' || sb[k]).map(k => `<span class="source-legend-item"><span class="dot" style="background:${SOURCE_META[k].color};"></span>${SOURCE_META[k].label} · ${sb[k] || 0}${sh[k] ? ` <span style="color:var(--muted);">(${sh[k]} hot)</span>` : ''}</span>`).join('');
+const legend = Object.keys(SOURCE_META).filter(k => (k !== 'Sulekha' && k !== 'B2B') || sb[k]).map(k => `<span class="source-legend-item"><span class="dot" style="background:${SOURCE_META[k].color};"></span>${SOURCE_META[k].label} · ${sb[k] || 0}${sh[k] ? ` <span style="color:var(--muted);">(${sh[k]} hot)</span>` : ''}</span>`).join('');
 return `<div class="mr-src-row"><div style="font-weight:700;font-size:12.5px;">${escapeHtml(b.name)}</div><div><div class="source-split-bar">${seg}</div><div class="source-legend">${legend}</div></div></div>`;
 }).join('');
 
@@ -8421,11 +8422,11 @@ const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
 const p = mrData.perf;
 const lines = [
 esc('Monthly Performance Report — ' + p.monthLabel),
-['Branch', 'Leads', 'Hot', 'Warm', 'Cold', 'Junk', 'Pending', 'Hot Rate %', 'Avg Response (mins)', 'Top Counselor', 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Facebook', 'Instagram', 'Walk-in', 'Sulekha', 'Other'].map(esc).join(',')
+['Branch', 'Leads', 'Hot', 'Warm', 'Cold', 'Junk', 'Pending', 'Hot Rate %', 'Avg Response (mins)', 'Top Counselor', 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Facebook', 'Instagram', 'Walk-in', 'B2B', 'Sulekha', 'Other'].map(esc).join(',')
 ];
 p.branches.forEach(b => lines.push([
 b.name, b.totalLeads, b.hot, b.warm, b.cold, b.junk, b.pending, b.hotRate, b.avgResponseMins == null ? '' : b.avgResponseMins, b.topCounselor,
-...b.weeklyBreakdown, b.sourceBreakdown.Facebook, b.sourceBreakdown.Instagram, b.sourceBreakdown.WalkIn, b.sourceBreakdown.Sulekha || 0, b.sourceBreakdown.Other
+...b.weeklyBreakdown, b.sourceBreakdown.Facebook, b.sourceBreakdown.Instagram, b.sourceBreakdown.WalkIn, b.sourceBreakdown.B2B || 0, b.sourceBreakdown.Sulekha || 0, b.sourceBreakdown.Other
 ].map(esc).join(',')));
 lines.push(['Overall', p.overall.totalLeads, p.overall.hot, p.overall.warm, p.overall.cold, p.overall.junk, '', p.overall.hotRate].map(esc).join(','));
 if (mrData.conv) {
