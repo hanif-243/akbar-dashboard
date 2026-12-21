@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "f5e5cd35ea35";</script>
+<script>window.AK_PAGE_ID = "1fb91cf5c054";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -104,11 +104,15 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
         }
         dashServed = true;
         a[1] = o;
-        var goReal = function () { window._akSrvAt = Date.now(); var tq = performance.now(); callReal(Object.assign({}, st, { s: function (resp, u) {
+        var goReal = function () { window._akSrvAt = Date.now(); var tq = performance.now(); var onResp = function (resp, u) {
           if (resp && !resp.unchanged && (resp.rows || resp.rowsPacked)) { memDash[(resp.leadSet || o.leadSet || 'main') + '|' + a[0]] = JSON.parse(JSON.stringify(resp)); if (resp.rows) dashSave(a[0], resp); if (window.akDbTiming && (o.leadSet || 'main') === 'main') window.akDbTiming(resp.viewerBranch || 'all', 'sheets', 'list', performance.now() - tq); }
           if (st.s) st.s(resp, u);
-        } }), 'getDashboardData', a); };
-        if (window.akDbDash && (o.leadSet || 'main') === 'main') {
+        };
+
+          var bt = window._akBootDash; window._akBootDash = null;
+          if (bt && bt.resp && bt.token === a[0] && bt.leadSet === (o.leadSet || 'main') && !o.since && Date.now() - bt.at < 60000) { setTimeout(function () { onResp(bt.resp, st.u); }, 0); return; }
+          callReal(Object.assign({}, st, { s: onResp }), 'getDashboardData', a); };
+        if (window.akDbDash && !window._akBootDash && (o.leadSet || 'main') === 'main') {
           var base = memDash['main|' + a[0]] || (c && c.token === a[0] && c.resp && (c.resp.leadSet || 'main') === 'main' ? c.resp : null);
           window.akDbDash(base).then(function (resp) {
             if (resp && st.s) st.s(resp, st.u);
@@ -11627,6 +11631,7 @@ document.getElementById('otpInput').value = code;
 if (code.length !== 6) { loginShowMsg('step3Msg', 'Enter all 6 digits.', true); return; }
 loginSetLoading(3, true);
 loginShowMsg('step3Msg', 'Verifying…', false);
+var bootSet = window._leadSet || 'main';
 google.script.run
 .withSuccessHandler(function(result) {
 loginSetLoading(3, false);
@@ -11634,6 +11639,7 @@ if (result.ok) {
 var token = result.token;
 
 try { localStorage.setItem('lo_token', token); } catch(e) {}
+if (result.dash) window._akBootDash = { token: token, leadSet: bootSet, resp: result.dash, at: Date.now() };
 loginShowMsg('step3Msg', 'Verified! Loading dashboard…', false);
 setTimeout(function() {
 document.getElementById('loginScreen').style.display = 'none';
@@ -11642,7 +11648,7 @@ document.getElementById('mainApp').style.display = 'block';
 window._authToken = token;
 window._isSuperAdmin = !!(result.user && result.user.role === 'Super Admin');
 if (typeof loadData === 'function') loadData();
-}, 350);
+}, 60);
 } else {
 loginShowMsg('step3Msg', result.message || 'Incorrect OTP.', true);
 document.getElementById('otpInput').value = '';
@@ -11653,7 +11659,7 @@ document.getElementById('otpInput').focus();
 loginSetLoading(3, false);
 loginShowMsg('step3Msg', err && err.message ? err.message : 'Verification failed. Try again.', true);
 })
-.verifyLoginOTP(_loginUsername, code);
+.verifyLoginOTP(_loginUsername, code, bootSet);
 }
 
 function resendOTP() {
@@ -23810,7 +23816,7 @@ window.openContentCalendar = openCC;
 </script>
 
 <style>
-#akIntro { position: fixed; inset: 0; z-index: 99990; background: #09080f; transition: opacity .7s ease; }
+#akIntro { position: fixed; inset: 0; z-index: 99990; background: #09080f; transition: opacity .35s ease; }
 #akIntro.out { opacity: 0; pointer-events: none; }
 #akIntro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #09080f; }
 </style>
@@ -23818,7 +23824,7 @@ window.openContentCalendar = openCC;
 
 (function () {
 var INTRO_URL = 'https:\x2F\x2Fhanif-243.github.io\x2Fakbar-dashboard\x2Floading.html';
-var MIN_MS = 1500, MAX_MS = 45000;
+var MIN_MS = 900, MAX_MS = 45000;
 var S = { el: null, frame: null, active: false, alive: false, dataReady: false, introDone: false, finishSent: false, shownAt: 0, timers: [] };
 var $ = function (id) { return document.getElementById(id); };
 function later(fn, ms) { S.timers.push(setTimeout(fn, ms)); }
@@ -23851,17 +23857,17 @@ window.hideLoader = function () {
     if (!S.alive) { close(); return; }
     S.finishSent = true;
     try { S.frame.contentWindow.postMessage('akbar:finish', '*'); } catch (e) { close(); }
-    later(close, 1200);
+    later(close, 1500);
   }, Math.max(0, MIN_MS - (Date.now() - S.shownAt)));
   later(function () { if (S.active) close(); }, Math.max(0, MIN_MS - (Date.now() - S.shownAt)) + 6000);
 };
-function maybeClose() { if (S.introDone && S.dataReady) later(close, 500); }
+function maybeClose() { if (S.introDone && S.dataReady) close(); }
 function close(instant) {
   if (!S.el) { S.active = false; return; }
   var el = S.el; S.el = null; S.frame = null; S.active = false; clearAll();
   if (instant) { el.remove(); return; }
   el.classList.add('out');
-  setTimeout(function () { el.remove(); }, 750);
+  setTimeout(function () { el.remove(); }, 400);
 }
 
 var login = $('loginScreen');
@@ -24694,7 +24700,7 @@ function setDev(u, v) { try { if (v) localStorage.setItem(PFX + norm(u), v); els
 var btn3 = document.getElementById('step3Btn');
 if (btn3 && !document.getElementById('trustDevice')) {
   var lab = document.createElement('label'); lab.className = 'login-trust';
-  lab.innerHTML = '<input type="checkbox" id="trustDevice"> Trust this device for 30 days — no code next time';
+  lab.innerHTML = '<input type="checkbox" id="trustDevice"> Keep me signed in on this device for 24 hours';
   btn3.parentNode.insertBefore(lab, btn3);
 }
 var login = document.getElementById('loginScreen');
@@ -24721,10 +24727,12 @@ if (typeof origPw === 'function') window.submitPassword = function () {
   var user = typeof _loginUsername !== 'undefined' ? _loginUsername : '', dev = getDev(user), pw = (document.getElementById('passwordInput') || {}).value || '';
   if (!dev || !pw) { origPw(); return; }
   loginSetLoading(2, true); loginShowMsg('step2Msg', '', false);
+  var bootSet = window._leadSet || 'main';
   google.script.run.withSuccessHandler(function (r) {
     loginSetLoading(2, false);
     if (r && r.ok) {
       try { localStorage.setItem('lo_token', r.token); } catch (e) {   }
+      if (r.dash) window._akBootDash = { token: r.token, leadSet: bootSet, resp: r.dash, at: Date.now() };
       loginShowMsg('step2Msg', 'Signed in on your trusted device — loading…', false);
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
@@ -24735,7 +24743,7 @@ if (typeof origPw === 'function') window.submitPassword = function () {
     }
     if (r && r.needOtp) { setDev(user, ''); origPw(); return; }
     loginShowMsg('step2Msg', (r && r.message) || 'Incorrect password.', true);
-  }).withFailureHandler(function () { loginSetLoading(2, false); origPw(); }).loginWithTrustedDevice(user, pw, dev);
+  }).withFailureHandler(function () { loginSetLoading(2, false); origPw(); }).loginWithTrustedDevice(user, pw, dev, bootSet);
 };
 })();
 </script>
