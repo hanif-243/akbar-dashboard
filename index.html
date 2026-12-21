@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "0a2c2f8dc9d0";</script>
+<script>window.AK_PAGE_ID = "f5e5cd35ea35";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -4507,7 +4507,7 @@ Akbar Study Abroad</textarea>
 <div id="announcementBanner"></div>
 
 <div class="nav-group" data-group="leads">
-<div class="nav-label">Branches</div>
+<div class="nav-label">Leads</div>
 <div id="navList">
 <div class="nav-indicator" id="navIndicator"></div>
 <div id="navItems"></div>
@@ -15451,7 +15451,7 @@ ${rows.map(x => `<tr data-ho="${esc(x.branch + '|' + x.leadId)}"><td><b>${esc(x.
 }
 function addNav() {
   const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
-  if (!grp || grp.querySelector('[data-ho-view]') || !canSee()) return;
+  if (!grp || document.querySelector('#sidebar [data-ho-view]') || !canSee()) return;
   const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-ho-view', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0; it.title = 'Leads passed to a counsellor, with their status now';
   it.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Handed over</span>';
   grp.appendChild(it);
@@ -15554,7 +15554,7 @@ ${r.pages > 1 ? `<div class="ol-pager"><span>Page ${r.page} of ${r.pages} · ${r
 }
 function addNav() {
   const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
-  if (!grp || grp.querySelector('[data-ol-view]') || !canSee()) return;
+  if (!grp || document.querySelector('#sidebar [data-ol-view]') || !canSee()) return;
   const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-ol-view', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0; it.title = 'Bulk uploads, Sulekha and old data, with their source';
   it.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Other leads</span>';
   const ho = grp.querySelector('[data-ho-view]'); if (ho && ho.nextSibling) grp.insertBefore(it, ho.nextSibling); else grp.appendChild(it);
@@ -15704,7 +15704,7 @@ ${list.length ? `<div class="dq-list">${list.slice(0, 60).map(card).join('')}</d
 function addNav() {
   if (!window._isSuperAdmin) return;
   const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
-  if (!grp || grp.querySelector('[data-dq-view]')) return;
+  if (!grp || document.querySelector('#sidebar [data-dq-view]')) return;
   const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-dq-view', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0; it.title = 'Students in more than one branch: pick the branch that keeps them';
   it.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicates</span>';
   grp.appendChild(it);
@@ -15988,7 +15988,7 @@ function check() {
 function addNav(isMgr) {
   if (!isSA() && !isMgr) return;
   const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
-  if (!grp || grp.querySelector('[data-dr-view]')) return;
+  if (!grp || document.querySelector('#sidebar [data-dr-view]')) return;
   const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-dr-view', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0;
   it.title = isSA() ? 'What each branch manager reported, with the day\'s leads' : 'Send today\'s branch report';
   it.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 11h6M9 15h4"/></svg><span>' + (isSA() ? 'Daily reports' : 'Daily report') + '</span>';
@@ -30831,7 +30831,7 @@ setInterval(addBtn, 2000);
 
 function addSideNav() {
   const grp = document.querySelector('#sidebar .nav-group[data-group="lead-source"]');
-  if (!grp || grp.querySelector('[data-tc-open]') || !window._authToken) return;
+  if (!grp || document.querySelector('#sidebar [data-tc-open]') || !window._authToken) return;
   const mgr = !!window._isSuperAdmin || (!document.body.classList.contains('tc-staff') && typeof viewerBranch !== 'undefined' && !!viewerBranch && typeof viewerCounselor !== 'undefined' && !viewerCounselor);
   if (!mgr) return;
   const it = document.createElement('div'); it.className = 'nav-item'; it.setAttribute('data-tc-open', '1'); it.setAttribute('role', 'button'); it.tabIndex = 0;
@@ -31888,6 +31888,49 @@ note.push('file ok');
     });
   });
   obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+})();
+</script>
+
+<style>
+#sidebar .ak-zone { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#sidebar .ak-zone[hidden] { display: none !important; }
+#sidebar .ak-sec.ak-zl::before, #sidebar .nav-group[data-group="leads"] > .nav-label::before { content: ''; width: 3px; height: 10px; border-radius: 2px; background: #1D9E75; flex: none; margin-right: -2px; }
+#sidebar .ak-sec.ak-zi::before { content: ''; width: 3px; height: 10px; border-radius: 2px; background: #7F77DD; flex: none; margin-right: -2px; }
+</style>
+<script>
+(function () {
+'use strict';
+const TOOLS = ['[data-ho-view]', '[data-ol-view]', '[data-dq-view]'], INSIGHTS = ['[data-dr-view]', '[data-tc-open]'];
+function zone(sb, key, title, cls, after) {
+  let z = sb.querySelector('.ak-zone[data-zone="' + key + '"]');
+  if (!z) {
+    z = document.createElement('div'); z.className = 'nav-group ak-zone'; z.setAttribute('data-zone', key); z.setAttribute('role', 'group'); z.setAttribute('aria-label', title);
+    const h = document.createElement('div'); h.className = 'ak-sec ' + cls; h.textContent = title; z.appendChild(h);
+  }
+  if (z.previousElementSibling !== after) after.after(z);
+  return z;
+}
+function fill(z, sels) {
+  const sb = document.getElementById('sidebar'); let last = z.firstElementChild, any = false;
+  sels.forEach(sel => {
+    const it = sb.querySelector(sel); if (!it) return;
+    if (last.nextElementSibling !== it) last.after(it);
+    last = it;
+    if (getComputedStyle(it).display !== 'none') any = true;
+  });
+  z.hidden = !any;
+}
+function arrange() {
+  const sb = document.getElementById('sidebar'); if (!sb) return;
+  const leads = sb.querySelector('.nav-group[data-group="leads"]'); if (!leads) return;
+  const lbl = leads.querySelector(':scope > .nav-label'); if (lbl && lbl.textContent !== 'Leads') lbl.textContent = 'Leads';
+  const src = sb.querySelector('.nav-group[data-group="lead-source"]'), seg = src && src.querySelector('.ak-seg');
+  if (src && seg && src.lastElementChild !== seg) src.appendChild(seg);
+  const tools = zone(sb, 'tools', 'Lead tools', 'ak-zl', leads);
+  const ins = zone(sb, 'insights', 'Insights', 'ak-zi', tools);
+  fill(tools, TOOLS); fill(ins, INSIGHTS);
+}
+setTimeout(arrange, 700); setInterval(arrange, 1500);
 })();
 </script>
 
