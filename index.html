@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "1fb91cf5c054";</script>
+<script>window.AK_PAGE_ID = "411f9d7203b9";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -25653,7 +25653,10 @@ function modal(title, html, width) {
   if (!bg) { bg = document.createElement('div'); bg.className = 'cmdk-backdrop'; bg.id = 'ownModalBg';
     bg.innerHTML = '<div class="cmdk-box" id="ownModalBox" role="dialog" aria-modal="true" aria-labelledby="ownModalTitle"><div class="preview-modal-header"><span id="ownModalTitle" style="font-size:14px;font-weight:800;flex:1;"></span><button class="counselor-save-btn" id="ownModalClose">Close</button></div><div class="s10-body" id="ownModalBody"></div></div>';
     document.body.appendChild(bg); $('ownModalClose').onclick = closeModal; }
-  $('ownModalBox').style.maxWidth = (width || 600) + 'px'; $('ownModalTitle').textContent = title; $('ownModalBody').innerHTML = html; bg.classList.add('open');
+  $('ownModalBox').style.maxWidth = (width || 600) + 'px'; $('ownModalTitle').textContent = title; $('ownModalBody').innerHTML = html;
+
+  let top = 20700; document.querySelectorAll('.cmdk-backdrop.open, .at-mbg.open').forEach(x => { if (x !== bg) { const z = Number(getComputedStyle(x).zIndex) || 0; if (z > top) top = z; } });
+  bg.style.zIndex = String(top + 1); bg.classList.add('open');
   return $('ownModalBody');
 }
 function closeModal() { const bg = $('ownModalBg'); if (bg) bg.classList.remove('open'); }
