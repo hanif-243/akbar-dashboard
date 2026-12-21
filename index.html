@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "a0be07dd91c7";</script>
+<script>window.AK_PAGE_ID = "e0573dc93d16";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -11931,17 +11931,15 @@ notes:     notes
 }
 
 function markFollowUpComplete(followUpId, leadId, branch) {
-google.script.run
-.withSuccessHandler(function() {
-showToast('Follow-up marked complete.', 'success');
+window.akCloseFollowUp(followUpId).then(function(r) {
+showToast(r && r.outcome === 'No-show' ? 'Marked as no-show. The telecaller is asked to rebook.' : 'Follow-up marked complete.', 'success');
 setTimeout(() => loadMissedFollowUps(false), 1500);
 invalidateFollowUpCache(leadId);
 refreshFollowUpList(leadId, branch);
-})
-.withFailureHandler(function(err) {
-showToast(err && err.message ? err.message : 'Could not update follow-up.', 'error');
-})
-.updateFollowUp(window._authToken || '', followUpId, { status: 'Completed' });
+}).catch(function(err) {
+if (err && err.cancelled) return;
+showToast(err && err.message ? err.message.replace(/^Error:\s*/, '') : 'Could not update follow-up.', 'error');
+});
 }
 
 function refreshFollowUpList(leadId, branch) {
@@ -16707,15 +16705,12 @@ else showToast('Open the lead\'s Follow-ups tab to schedule it for ' + r.label +
 }
 if (typeof window.markFollowUpComplete === 'function') {
 window.markFollowUpComplete = function (followUpId, leadId, branch) {
-google.script.run
-.withSuccessHandler(function () {
-showToast('Follow-up marked complete.', 'success');
+window.akCloseFollowUp(followUpId).then(function (r) {
+showToast(r && r.outcome === 'No-show' ? 'Marked as no-show. The telecaller is asked to rebook.' : 'Follow-up marked complete.', 'success');
 if (typeof invalidateFollowUpCache === 'function') invalidateFollowUpCache(leadId);
 if (typeof refreshFollowUpList === 'function') refreshFollowUpList(leadId, branch);
-suggestNext(leadId, branch);
-})
-.withFailureHandler(function (err) { showToast(err && err.message ? err.message : 'Could not update follow-up.', 'error'); })
-.updateFollowUp(tok(), followUpId, { status: 'Completed' });
+if (!r || r.outcome !== 'No-show') suggestNext(leadId, branch);
+}).catch(function (err) { if (err && err.cancelled) return; showToast(err && err.message ? err.message.replace(/^Error:\s*/, '') : 'Could not update follow-up.', 'error'); });
 };
 }
 
@@ -26633,12 +26628,12 @@ document.addEventListener('click', e => {
   else if (act === 'cancel') { if (!confirm('Cancel this follow-up? It stays in the sheet marked Cancelled.')) return; data = { status: 'Cancelled' }; }
   else { const d = new Date(Date.now() + 864e5 + 330 * 60000); data = { date: d.toISOString().slice(0, 10) }; }
   const row = b.closest('.mfu-row'); row.querySelectorAll('button').forEach(x => { x.disabled = true; });
-  call('updateFollowUp', id, data).then(() => {
+  (act === 'done' ? window.akCloseFollowUp(id) : call('updateFollowUp', id, data)).then(() => {
     toast(act === 'done' ? 'Marked done' : act === 'cancel' ? 'Follow-up cancelled' : 'Moved to tomorrow');
     row.style.opacity = '.35'; row.style.textDecoration = 'line-through';
     if (window._missedFU) { window._missedFU.missed = window._missedFU.missed.filter(x => x.followUpId !== id); window._missedFU.total = Math.max(0, window._missedFU.total - 1); }
     if (typeof loadMissedFollowUps === 'function') setTimeout(() => loadMissedFollowUps(false), 800);
-  }).catch(err => { row.querySelectorAll('button').forEach(x => { x.disabled = false; }); toast(errText(err), 'error'); });
+  }).catch(err => { row.querySelectorAll('button').forEach(x => { x.disabled = false; }); if (err && err.cancelled) return; toast(errText(err), 'error'); });
 }, true);
 
 (function check() {
@@ -30580,6 +30575,36 @@ window.akQrModal = function (title, url, key, status) {
 .tcq-tl { padding: 0 12px 10px 12px; font-size: 12.5px; color: var(--muted); }
 .tcq-tl div { padding: 3px 0; border-top: 1px dashed var(--border); } .tcq-tl div span { display: inline-block; min-width: 74px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .tcq-empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+
+.tcq-tabs { display: flex; gap: 4px; padding: 0 22px; background: #302D40; }
+.tcq-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: rgba(255,255,255,.7); padding: 10px 14px; cursor: pointer; font-weight: 500; font-size: 13.5px; }
+.tcq-tabs button.on { color: #fff; border-bottom-color: #F22F3D; }
+.tcr-sum { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+.tcr-sum div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.tcr-sum b { display: block; font: 600 24px/1.1 'Fraunces', Georgia, serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tcr-sum span { font-size: 12px; color: var(--muted); }
+.tcr-sum .good b { color: #1F8A5B; } .tcr-sum .bad b { color: #C81A2C; } .tcr-sum .warn b { color: #8A5410; }
+.tcr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.tcr-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tcr-card h3 { margin: 0 0 10px; font: 500 16px/1.3 'Fraunces', Georgia, serif; }
+.tcr-tip { border-left: 3px solid var(--border); padding: 6px 10px; margin: 0 0 8px; font-size: 13px; }
+.tcr-tip.high { border-left-color: #C81A2C; } .tcr-tip.mid { border-left-color: #E5A33A; } .tcr-tip.low { border-left-color: #8A90A0; }
+.tcr-tip b { display: block; font-weight: 600; } .tcr-tip span { color: var(--muted); }
+.tcr-res { display: grid; grid-template-columns: 170px 1fr 52px; gap: 10px; align-items: center; font-size: 13px; margin: 4px 0; }
+.tcr-res i { display: block; height: 7px; border-radius: 4px; background: #9AA0AE; } .tcr-res.k i { background: #1F8A5B; }
+.tcr-res em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.tcr-v { font-size: 11.5px; font-weight: 500; border-radius: 999px; padding: 2px 10px; white-space: nowrap; display: inline-block; }
+.tcr-v.attended, .tcr-v.likely { background: #E4F4EC; color: #1F8A5B; } .tcr-v.unproven { background: #FDF1E2; color: #8A5410; }
+.tcr-v.noshow, .tcr-v.missed { background: #FDE8EA; color: #C81A2C; } .tcr-v.upcoming { background: #E9EFFC; color: #2F57B8; } .tcr-v.overdue { background: #FDE8EA; color: #C81A2C; } .tcr-v.cancelled { background: var(--canvas); color: var(--muted); }
+.tcr-m td { vertical-align: top; } .tcr-m .why { font-size: 12px; color: var(--muted); margin-top: 3px; } .tcr-m .nx { font-size: 12.5px; }
+.tcr-m tbody tr { cursor: default; }
+#mtgAsk { position: fixed; inset: 0; z-index: 20900; background: rgba(30,27,43,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#mtgAsk .box { background: var(--card); border-radius: 14px; padding: 20px 22px; width: 100%; max-width: 420px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.45); }
+#mtgAsk h3 { margin: 0 0 4px; font: 500 18px/1.3 'Fraunces', Georgia, serif; } #mtgAsk p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+#mtgAsk .opts { display: grid; gap: 8px; } #mtgAsk .opts button { text-align: left; border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 13.5px; }
+#mtgAsk .opts button:hover, #mtgAsk .opts button:focus-visible { border-color: #3E6BD6; outline: none; } #mtgAsk .opts small { display: block; color: var(--muted); font-size: 12px; }
+#mtgAsk .cx { margin-top: 12px; background: none; border: 0; color: var(--muted); cursor: pointer; }
+@media (max-width: 760px) { .tcr-sum { grid-template-columns: 1fr 1fr; } .tcr-two { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .tcq-sum { grid-template-columns: 1fr 1fr; } .tcq-wrap { overflow-x: auto; } .tcq-t { min-width: 760px; } #tcqBg { padding: 0; } .tcq { border-radius: 0; } }
 </style>
 <script>
@@ -30629,7 +30654,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('blur', away);
 window.addEventListener('focus', back);
 
-const R = { branch: '', range: 'today', data: null, sel: '', vf: '' };
+const R = { branch: '', range: 'today', data: null, sel: '', vf: '', mode: 'check', rr: '30', rep: null, rsel: '', mf: '' };
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 function span() {
@@ -30643,7 +30668,8 @@ function shell() {
   let bg = $('tcqBg');
   if (!bg) {
     bg = document.createElement('div'); bg.id = 'tcqBg';
-    bg.innerHTML = '<div class="tcq" role="dialog" aria-modal="true" aria-labelledby="tcqT"><div class="tcq-hd"><div><small>Branch manager</small><h2 id="tcqT">Telecaller check</h2></div><div class="sp"></div><span id="tcqBr"></span><button class="um-btn" id="tcqMail">Email me this day</button><button class="um-btn" id="tcqRf">Refresh</button><button class="um-btn" id="tcqX">Close</button></div><div class="tcq-bd" id="tcqB"></div></div>';
+    bg.innerHTML = '<div class="tcq" role="dialog" aria-modal="true" aria-labelledby="tcqT"><div class="tcq-hd"><div><small>Branch manager</small><h2 id="tcqT">Telecaller check</h2></div><div class="sp"></div><span id="tcqBr"></span><button class="um-btn" id="tcqMail">Email me this day</button><button class="um-btn" id="tcqRf">Refresh</button><button class="um-btn" id="tcqX">Close</button></div><div class="tcq-tabs"><button data-md="check" class="on">Call check</button><button data-md="report">Report and meetings</button></div><div class="tcq-bd" id="tcqB"></div></div>';
+    bg.querySelectorAll('[data-md]').forEach(x => x.onclick = () => { R.mode = x.dataset.md; bg.querySelectorAll('[data-md]').forEach(y => y.classList.toggle('on', y === x)); $('tcqMail').style.display = R.mode === 'report' ? 'none' : ''; load(); });
     document.body.appendChild(bg);
     $('tcqX').onclick = () => bg.classList.remove('open');
     $('tcqRf').onclick = load;
@@ -30657,6 +30683,7 @@ function open() { shell().classList.add('open'); load(); }
 window.openTelecallerCheck = open;
 function load() {
   const b = $('tcqB'); if (!b) return;
+  if (R.mode === 'report') { loadReport(); return; }
   b.innerHTML = '<div class="skeleton" style="height:90px;margin-bottom:12px;"></div><div class="skeleton" style="height:220px;"></div>';
   const sp = span();
   run('getTelecallerCheck', R.branch, sp[0], sp[1]).then(d => { R.data = d; R.branch = d.branch; if (!d.team.some(p => p.username === R.sel)) R.sel = d.team.length ? d.team[0].username : ''; draw(); })
@@ -30693,6 +30720,96 @@ function bind() {
   b.querySelectorAll('[data-tp]').forEach(x => x.onclick = () => { R.sel = x.dataset.tp; R.vf = ''; draw(); });
   b.querySelectorAll('[data-vf]').forEach(x => x.onclick = () => { R.vf = x.dataset.vf; draw(); });
 }
+
+function rspan() {
+  const t = new Date(), d = n => { const x = new Date(t); x.setDate(x.getDate() - n); return ymd(x); };
+  if (R.rr === 'month') return [ymd(new Date(t.getFullYear(), t.getMonth(), 1)), d(0)];
+  if (R.rr === 'last') return [ymd(new Date(t.getFullYear(), t.getMonth() - 1, 1)), ymd(new Date(t.getFullYear(), t.getMonth(), 0))];
+  if (R.rr === '90') return [d(89), d(0)];
+  if (R.rr === 'all') return ['', ''];
+  return [d(29), d(0)];
+}
+function loadReport() {
+  const b = $('tcqB'); if (!b) return;
+  b.innerHTML = '<div class="skeleton" style="height:90px;margin-bottom:12px;"></div><div class="skeleton" style="height:260px;"></div>';
+  const sp = rspan();
+  run('getTelecallerReport', R.branch, sp[0], sp[1]).then(d => { R.rep = d; R.branch = d.branch; if (!d.team.some(p => p.username === R.rsel)) R.rsel = d.team.length ? d.team[0].username : ''; drawReport(); })
+    .catch(e => { b.innerHTML = `<div class="tcq-empty">${esc(errMsg(e))}</div>`; });
+}
+const VL = { attended: 'Attended (confirmed)', likely: 'Looks attended', unproven: 'Done, not proven', noshow: 'No-show', missed: 'Did not come (remark)', upcoming: 'Upcoming', overdue: 'Past, still open', cancelled: 'Cancelled' };
+const num = n => Number(n || 0).toLocaleString('en-IN');
+function drawReport() {
+  const d = R.rep, b = $('tcqB'); if (!d || !b) return;
+  $('tcqBr').innerHTML = d.branches.length > 1 ? `<select id="tcqBs" aria-label="Branch">${d.branches.map(x => `<option ${x === d.branch ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : `<span style="color:rgba(255,255,255,.8);font-size:13px;">${esc(d.branch)}</span>`;
+  const bs = $('tcqBs'); if (bs) bs.onchange = () => { R.branch = bs.value; R.rsel = ''; loadReport(); };
+  const rng = [['30', 'Last 30 days'], ['month', 'This month'], ['last', 'Last month'], ['90', 'Last 90 days'], ['all', 'All time']];
+  let h = `<div class="tcq-rng">${rng.map(r => `<button data-rr="${r[0]}" class="${R.rr === r[0] ? 'on' : ''}">${r[1]}</button>`).join('')}</div>`;
+  if (!d.team.length) { b.innerHTML = h + '<div class="tcq-empty">No telecaller calls or meetings in this period.</div>'; bindR(); return; }
+  if (d.team.length > 1) h += `<div class="tcq-f">${d.team.map(p => `<button data-rs="${esc(p.username)}" class="${p.username === R.rsel ? 'on' : ''}">${esc(p.name)}</button>`).join('')}</div>`;
+  const p = d.team.find(x => x.username === R.rsel) || d.team[0], m = p.meetings, pc = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
+  const ok = m.attended + m.likely, closed = ok + m.unproven + m.noshow;
+  h += `<div class="tcr-sum">
+<div><b>${num(p.calls)}</b><span>Calls logged · ${num(p.leads)} leads · ${p.days} days</span></div>
+<div><b>${num(p.perDay)}</b><span>Calls a day (days she called)</span></div>
+<div><b>${pc(p.connected, p.calls)}</b><span>Reached the student · ${num(p.connected)} calls</span></div>
+<div><b>${num(p.interested)}</b><span>Said interested · ${num(p.handovers)} handed to counsellors</span></div>
+<div><b>${m.booked}</b><span>Meetings booked</span></div>
+<div class="good"><b>${ok}</b><span>Attended or looks attended · ${pc(ok, closed)} of closed</span></div>
+<div class="${m.unproven ? 'warn' : ''}"><b>${m.unproven}</b><span>Marked done, no proof the student came</span></div>
+<div class="${m.noshow ? 'bad' : ''}"><b>${m.noshow}</b><span>No-show · ${m.upcoming} upcoming · ${m.overdue} past and open</span></div></div>`;
+  const tips = d.tips.filter(t => t.who === p.name || t.who === 'Counsellors');
+  const maxR = Math.max(1, ...p.results.map(r => r.n));
+  h += `<div class="tcr-two"><div class="tcr-card"><h3>What to do</h3>${tips.length ? tips.map(t => `<div class="tcr-tip ${esc(t.level)}"><b>${esc(t.title)}</b><span>${esc(t.text)}</span></div>`).join('') : '<div class="tcq-empty" style="padding:12px;">Nothing stands out in this period.</div>'}</div>
+<div class="tcr-card"><h3>What happened on the calls</h3>${p.results.map(r => `<div class="tcr-res ${/^(Interested|Very interested)$/.test(r.result) ? 'k' : ''}"><span>${esc(r.result)}</span><span><i style="width:${Math.max(2, r.n / maxR * 100)}%"></i></span><em>${num(r.n)}</em></div>`).join('') || '<div class="tcq-empty" style="padding:12px;">No calls.</div>'}</div></div>`;
+  if (p.byPeriod.length) {
+    const nm = k => p.periodKind === 'month' ? new Date(k + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+    h += `<div class="tcr-card" style="margin-bottom:16px;"><h3>${p.periodKind === 'month' ? 'Month by month' : 'Day by day'}</h3><div class="tcq-wrap"><table class="tcq-t"><thead><tr><th>${p.periodKind === 'month' ? 'Month' : 'Day'}</th><th class="n">Calls</th>${p.periodKind === 'month' ? '<th class="n">Days she called</th><th class="n">Calls a day</th>' : ''}<th class="n">Reached</th><th class="n">Reached %</th></tr></thead><tbody>
+${p.byPeriod.slice().reverse().map(x => `<tr><td>${esc(nm(x.key))}</td><td class="n">${num(x.calls)}</td>${p.periodKind === 'month' ? `<td class="n">${x.days}</td><td class="n">${Math.round(x.calls / x.days)}</td>` : ''}<td class="n">${num(x.connected)}</td><td class="n">${pc(x.connected, x.calls)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }
+  const ms = d.meetings.filter(x => x.telecaller === p.name), cnt = v => ms.filter(x => x.verdict === v).length;
+  const F = [['', 'All'], ['unproven', VL.unproven], ['noshow', 'No-show'], ['missed', VL.missed], ['overdue', VL.overdue], ['upcoming', 'Upcoming'], ['likely', VL.likely], ['attended', VL.attended], ['cancelled', 'Cancelled']].filter(f => !f[0] || cnt(f[0]));
+  const list = ms.filter(x => !R.mf || x.verdict === R.mf);
+  const fd = v => v ? new Date(String(v).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+  h += `<div class="tcr-card"><h3>Meetings she booked · ${ms.length}</h3><div class="tcq-f">${F.map(f => `<button data-mf="${f[0]}" class="${R.mf === f[0] ? 'on' : ''}">${esc(f[1])}${f[0] ? ' · ' + cnt(f[0]) : ''}</button>`).join('')}</div>
+${list.length ? `<div class="tcq-wrap"><table class="tcq-t tcr-m"><thead><tr><th>Student</th><th>Booked</th><th>Meeting</th><th>Counsellor</th><th>Closed by</th><th>Result</th><th>Lead now</th><th>Next step</th></tr></thead><tbody>
+${list.map(x => `<tr><td><b>${esc(x.name || x.leadId)}</b>${x.note ? `<div class="why">${esc(x.note)}</div>` : ''}</td><td>${esc(fd(x.booked))}</td><td style="white-space:nowrap;">${esc(fd(x.date))} ${esc(x.time || '')}</td><td>${esc(x.counsellor || '')}</td>
+<td>${esc(x.closedBy || '')}${x.closedAt && x.closedBy ? `<div class="why">${esc(fd(x.closedAt))}</div>` : ''}</td><td><span class="tcr-v ${esc(x.verdict)}">${esc(x.outcome && x.verdict === 'attended' ? x.outcome : VL[x.verdict] || x.verdict)}</span>${x.reasons.length ? `<div class="why">${x.reasons.map(esc).join('<br>')}</div>` : ''}</td>
+<td>${esc(x.leadStatus)}</td><td class="nx">${esc(x.next)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="tcq-empty">No meetings in this group.</div>'}</div>
+<div class="tcq-note" style="margin-top:14px;">How the result is worked out: <b>Attended (confirmed)</b> or <b>No-show</b> is what the counsellor chose when closing the meeting (asked from 21 Dec 2026). For older meetings: <b>Looks attended</b> means the counsellor closed it after the meeting time and wrote a remark after it; <b>Done, not proven</b> means it was closed by the telecaller, before the meeting time, in a batch, or with no counsellor remark after it. Calls are what the telecaller logged; calls dialled on her own phone cannot be checked.</div>`;
+  b.innerHTML = h; bindR();
+}
+function bindR() {
+  const b = $('tcqB');
+  b.querySelectorAll('[data-rr]').forEach(x => x.onclick = () => { R.rr = x.dataset.rr; loadReport(); });
+  b.querySelectorAll('[data-rs]').forEach(x => x.onclick = () => { R.rsel = x.dataset.rs; R.mf = ''; drawReport(); });
+  b.querySelectorAll('[data-mf]').forEach(x => x.onclick = () => { R.mf = x.dataset.mf; drawReport(); });
+}
+
+function askOutcome() {
+  return new Promise(resolve => {
+    const old = $('mtgAsk'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'mtgAsk';
+    el.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-labelledby="mtgAskT"><h3 id="mtgAskT">Did the student come?</h3><p>This meeting is closed only with the real result. It feeds the telecaller report.</p><div class="opts">' +
+      '<button data-oc="Attended">Attended<small>The student came to the office or a video call</small></button>' +
+      '<button data-oc="Telephonic">Telephonic<small>Counselled on the phone instead</small></button>' +
+      '<button data-oc="No-show">No-show<small>The student did not come. The telecaller gets a bell to rebook.</small></button></div><button class="cx" data-oc="">Cancel</button></div>';
+    document.body.appendChild(el);
+    const done = v => { el.remove(); document.removeEventListener('keydown', key, true); resolve(v); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); done(''); } };
+    document.addEventListener('keydown', key, true);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-oc]'); if (b) done(b.dataset.oc); else if (e.target === el) done(''); });
+    const f = el.querySelector('[data-oc="Attended"]'); if (f) f.focus();
+  });
+}
+window.akCloseFollowUp = function (followUpId) {
+  return run('updateFollowUp', followUpId, { status: 'Completed' }).then(() => ({ outcome: '' })).catch(e => {
+    if (!/MEETING_OUTCOME_NEEDED/.test(errMsg(e))) throw e;
+    return askOutcome().then(oc => {
+      if (!oc) { const c = new Error('cancelled'); c.cancelled = true; throw c; }
+      return run('updateFollowUp', followUpId, { status: 'Completed', outcome: oc }).then(() => ({ outcome: oc }));
+    });
+  });
+};
 function addBtn() {
   const banner = $('leadsetBanner'); if (!banner || $('tcqBtn')) return;
   const mgr = !!window._isSuperAdmin || (!document.body.classList.contains('tc-staff') && typeof viewerBranch !== 'undefined' && !!viewerBranch && typeof viewerCounselor !== 'undefined' && !viewerCounselor);
