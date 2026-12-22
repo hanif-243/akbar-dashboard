@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "5efef18f8881";</script>
+<script>window.AK_PAGE_ID = "7dcf471d08a6";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -22498,6 +22498,35 @@ if (!confirm('Remove visa case ' + c.id + '? (It is hidden, not deleted.)')) ret
 run('deleteVisaCase', c.id).then(() => { closeModal(1); toast('Visa case removed'); refreshThen(); }).catch(err => formErr('vdErr', err));
 };
 }
+
+function vcDraw(caseId, d) {
+  const box = $('vcBox'); if (!box || !CF || CF.c.id !== caseId) return;
+  const sa = V.data && V.data.me && V.data.me.role === 'Super Admin';
+  const when = s => s ? fmtStamp(s) : '';
+  const items = (d.items || []).slice().sort((a, b) => ({ red: 0, amber: 1, green: 2 }[a.level] - { red: 0, amber: 1, green: 2 }[b.level]) || (a.fixed ? 1 : 0) - (b.fixed ? 1 : 0));
+  const head = !d.checked ? '<div class="vc-sum">Not checked yet. Upload the documents, then press Check documents. The system reads every file and compares names, dates, numbers and the checklist.</div>'
+    : `<div class="vc-sum"><span class="vc-n r">${d.red} red</span><span class="vc-n a">${d.amber} amber</span><span>Checked ${esc(when(d.runAt))} by ${esc(d.runBy || '')}</span>${d.mailedAt ? `<span>· student emailed ${esc(when(d.mailedAt))}</span>` : ''}</div>
+${d.stale ? '<div class="vc-warn">Documents changed since this check. Run it again before filing.</div>' : ''}${d.readLeft ? `<div class="vc-warn">${d.readLeft} more file${d.readLeft === 1 ? '' : 's'} still to read. Press Check documents again.</div>` : ''}
+${d.red ? '<div class="vc-warn">The case cannot move to Application filed or later while a red item is open.</div>' : ''}`;
+  const list = items.map(i => `<div class="vc-i ${esc(i.level)}${i.fixed ? ' fx' : ''}"><i aria-hidden="true"></i><div><b>${esc(i.title)}</b>${i.detail ? `<span>${esc(i.detail)}</span>` : ''}${i.fixed ? `<span>Fixed by ${esc(i.fixed.by)} · ${esc(when(i.fixed.at))}${i.fixed.note ? ' · ' + esc(i.fixed.note) : ''}</span>` : ''}</div>${i.level === 'green' ? '' : `<button type="button" class="um-btn" data-vc-fix="${esc(i.key)}" data-on="${i.fixed ? '0' : '1'}">${i.fixed ? 'Reopen' : 'Mark fixed'}</button>`}</div>`).join('');
+  box.innerHTML = `<h4>Document check</h4>${head}${list ? `<div class="vc-list">${list}</div>` : ''}
+<div class="vd-li" style="margin-top:10px;"><button type="button" class="um-btn primary" id="vcRun">Check documents</button><button type="button" class="um-btn" id="vcMail" ${d.checked && (d.red || d.amber) ? '' : 'disabled'} title="${d.email ? 'Sends to ' + esc(d.email) : 'Add the student email in the case details first'}">Email the student the list</button>${sa ? '<button type="button" class="um-btn" id="vcInbox">Visa inbox</button>' : ''}</div>
+<div class="vd-note">${d.inbox ? `Students can email documents to <b>${esc(d.inbox)}</b> with ${esc(caseId)} in the subject. They are filed here within the hour.` : 'Visa inbox not set yet: documents can only be uploaded here.'} Reading works best with clear PDFs; a photo of a page is read too (OCR).</div><div id="vcErr" class="fin-alert" style="display:none;margin:10px 0 0;"></div>`;
+  $('vcRun').onclick = () => { const b = $('vcRun'); busy(b, true, 'Reading files…'); formErr('vcErr'); run('runVisaDocCheck', caseId).then(r => { vcDraw(caseId, r); toast('Checked: ' + r.red + ' red, ' + r.amber + ' amber'); }).catch(e => { busy(b, false); formErr('vcErr', e); }); };
+  const m = $('vcMail'); if (m) m.onclick = () => {
+    if (!d.email) { formErr('vcErr', 'Add the student email in the case details first.'); return; }
+    const note = prompt('Send the list of missing or wrong documents to ' + d.email + '.\nAdd a note for the student (optional):', '');
+    if (note === null) return;
+    busy(m, true, 'Sending…'); run('emailVisaCheckToStudent', caseId, note).then(r => { busy(m, false); toast('Emailed the student: ' + r.sent + ' item' + (r.sent === 1 ? '' : 's')); run('getVisaDocCheck', caseId).then(x => vcDraw(caseId, x)); }).catch(e => { busy(m, false); formErr('vcErr', e); });
+  };
+  const ib = $('vcInbox'); if (ib) ib.onclick = () => { const a = prompt('Email address students send visa documents to (it must arrive in the Lead Ops Google account, for example an alias or a group). Leave empty to turn it off.', d.inbox || ''); if (a === null) return; run('setVisaInboxAddress', a).then(() => run('getVisaDocCheck', caseId)).then(x => { vcDraw(caseId, x); toast('Visa inbox saved'); }).catch(e => formErr('vcErr', e)); };
+  box.querySelectorAll('[data-vc-fix]').forEach(b => b.onclick = () => {
+    const on = b.dataset.on === '1'; let note = '';
+    if (on) { note = prompt('What was done? (optional)', ''); if (note === null) return; }
+    b.disabled = true; run('setVisaCheckFixed', caseId, b.dataset.vcFix, on, note).then(r => vcDraw(caseId, r)).catch(e => { b.disabled = false; formErr('vcErr', e); });
+  });
+}
+function vcLoad(caseId) { const box = $('vcBox'); if (!box) return; run('getVisaDocCheck', caseId).then(d => vcDraw(caseId, d)).catch(e => { box.innerHTML = '<h4>Document check</h4><div class="vd-note">' + esc(errMsg ? errMsg(e) : String(e)) + '</div>'; }); }
 function drawDocs() {
 const c = CF.c, docs = V.data.docs.filter(x => x.caseId === c.id);
 const latest = n => docs.filter(x => x.docType === n).sort((a, b) => String(b.uploadedAt).localeCompare(String(a.uploadedAt)))[0];
@@ -22505,12 +22534,13 @@ const pill = st => `<span class="vd-pill ${st === 'Verified' ? 'ok' : st === 'Re
 const actions = d => d ? `<span class="sx-actions"><button class="um-btn" data-vd-doc-view="${esc(d.id)}">View</button><button class="um-btn" data-vd-doc-st="Verified" data-id="${esc(d.id)}">✓</button><button class="um-btn" data-vd-doc-st="Rejected" data-id="${esc(d.id)}">✗</button></span>` : '';
 const req = c.requiredDocs || [];
 const others = docs.filter(x => req.indexOf(x.docType) === -1);
-$('vdCF').innerHTML = `<div class="sx-sub" style="margin-bottom:8px;">Checklist for <b>${esc(c.visaType || 'this visa')}</b> — ${c.docStats ? c.docStats.verified + ' of ' + c.docStats.required + ' verified' : ''}</div>
+$('vdCF').innerHTML = `<div class="vd-group vc-box" id="vcBox"><h4>Document check</h4><div class="skeleton" style="height:60px;"></div></div><div class="sx-sub" style="margin-bottom:8px;">Checklist for <b>${esc(c.visaType || 'this visa')}</b> — ${c.docStats ? c.docStats.verified + ' of ' + c.docStats.required + ' verified' : ''}</div>
 ${req.map(n => { const d = latest(n); return `<div class="vd-chk"><span><b>${esc(n)}</b>${d ? `<div class="sx-sub">${esc(d.fileName)} · ${esc(d.uploadedBy)} · ${esc(fmtStamp(d.uploadedAt))}${d.expiry ? ' · expires ' + fmtDate(d.expiry) : ''}</div>` : ''}</span>${pill(d ? d.status : 'Missing')}${d ? actions(d) : `<button class="um-btn" data-vd-up="${esc(n)}">Upload</button>`}</div>`; }).join('')}
 ${others.length ? `<div class="vd-group"><h4>Other documents</h4>${others.map(d => `<div class="vd-chk"><span><b>${esc(d.docType)}</b><div class="sx-sub">${esc(d.fileName)} · ${esc(fmtStamp(d.uploadedAt))}</div></span>${pill(d.status)}${actions(d)}</div>`).join('')}</div>` : ''}
 <div class="vd-group"><h4>Upload</h4><div class="vd-li"><select id="vdDocType" class="vd-stage" aria-label="Document type">${opts(req.concat(['Other']), req[0] || 'Other')}</select>
 <input type="date" id="vdDocExp" aria-label="Document expiry (optional)" title="Expiry date (optional)" style="max-width:150px;"><input type="file" id="vdDocFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,.doc,.docx" class="grow"><button class="um-btn primary" id="vdDocUp">Upload</button></div>
 <div class="vd-note">PDF, image, Excel or Word · up to 10 MB · stored privately in Drive under Visa Documents / ${esc(c.id)}.</div></div>${errBox('vdErr')}`;
+vcLoad(c.id);
 document.querySelectorAll('[data-vd-up]').forEach(b => b.onclick = () => { $('vdDocType').value = b.dataset.vdUp; $('vdDocFile').click(); });
 $('vdDocFile').onchange = () => { if ($('vdDocFile').files[0]) $('vdDocUp').click(); };
 document.querySelectorAll('[data-vd-doc-view]').forEach(b => b.onclick = () => viewDoc(b.dataset.vdDocView));
@@ -32189,5 +32219,19 @@ setTimeout(arrange, 700); setInterval(arrange, 1500);
 })();
 </script>
 
+<style>
+
+.vc-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+.vc-sum { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+.vc-n { font-weight: 600; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+.vc-n.r { background: rgba(200,55,45,.1); color: #a12a22; } .vc-n.a { background: rgba(217,138,31,.14); color: #8a5410; }
+.vc-warn { font-size: 12.5px; color: #8a5410; background: rgba(217,138,31,.1); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.vc-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.vc-i { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--border); }
+.vc-i > i { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: #9a9aa3; }
+.vc-i.red > i { background: #C8372D; } .vc-i.amber > i { background: #D98A1F; } .vc-i.green > i { background: #1F9D63; }
+.vc-i b { display: block; font-size: 13px; font-weight: 600; } .vc-i span { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+.vc-i.fx { opacity: .6; } .vc-i.fx b { text-decoration: line-through; }
+</style>
 </body>
 </html>
