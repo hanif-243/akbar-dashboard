@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "7dcf471d08a6";</script>
+<script>window.AK_PAGE_ID = "58521dbbceb2";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -279,9 +279,9 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
           if (window.akDbHook && !st.__db) { var hk = window.akDbHook(st, k, args, function (st2) { runner(Object.assign({}, st2 || st, { __db: 1 }))[k].apply(null, args); }); if (hk === true) return; if (hk) { runner(Object.assign(hk, { __db: 1 }))[k].apply(null, args); return; } }
           if (k === 'getDashboardData') { dashCall(st, args); return; }
           if (!BATCH[k] && /^get/.test(k) && !NOMEM[k]) { memCall(st, k, args); return; }
-          if (!BATCH[k]) { if (!/^(get|startSessionTracking|updateSessionHeartbeat|prefetchRun|loginWith|verifyLogin|trustThisDevice)/.test(k) && !(k === 'metaAutoReport' && args[0] === 'status')) { pre = {}; mem = {}; memOrder = []; markWrite(); } callReal(st.s ? Object.assign({}, st, { s: function (v, u) { try { if (v && v.__notice && typeof window.akStudentNotice === 'function') window.akStudentNotice(v.__notice); } catch (e) {   } st.s(v, u); } }) : st, k, args); return; }
+          if (!BATCH[k]) { if (!/^(get|startSessionTracking|updateSessionHeartbeat|prefetchRun|loginWith|verifyLogin|trustThisDevice|openDbSession|tdCanAccess)/.test(k) && !(k === 'metaAutoReport' && args[0] === 'status')) { pre = {}; mem = {}; memOrder = []; markWrite(); } callReal(st.s ? Object.assign({}, st, { s: function (v, u) { try { if (v && v.__notice && typeof window.akStudentNotice === 'function') window.akStudentNotice(v.__notice); } catch (e) {   } st.s(v, u); } }) : st, k, args); return; }
           var hit = pre[keyOf(k, args)];
-          if (hit && Date.now() - hit.at < 10000) { hit.wait.push(function (res) { deliver(st, res, function () { callReal(st, k, args); }); }); if (hit.done) hit.flushWaits(); return; }
+          if (hit && (!hit.done || Date.now() - hit.at < 60000)) {   hit.wait.push(function (res) { deliver(st, res, function () { callReal(st, k, args); }); }); if (hit.done) hit.flushWaits(); return; }
           queue.push({ st: st, fn: k, args: args });
           if (queue.length >= 20) { clearTimeout(timer); flush(); } else if (!timer) timer = setTimeout(flush, 40);
         };
@@ -296,7 +296,11 @@ window.AKBAR_BUILD = '16 Nov 2026 · v196';
         pre[key] = e;
         return { fn: n, args: args, e: e };
       });
-      if (items.length) send(items, function (it, res) { it.e.done = true; it.e.res = res; it.e.flushWaits(); });
+
+      var SLOW = { getInsightCardsData: 1, getCounselorActivity: 1, getAutomationBell: 1 }, fin = function (it, res) { it.e.done = true; it.e.res = res; it.e.flushWaits(); };
+      var fast = items.filter(function (it) { return !SLOW[it.fn]; });
+      if (fast.length) send(fast, fin);
+      items.filter(function (it) { return SLOW[it.fn]; }).forEach(function (it) { send([it], fin); });
     };
     g.run = runner({});
   } catch (e) {   }
@@ -5516,7 +5520,7 @@ return `
         <div class="detail-inner">
           ${detailTabsBar(r)}
           <div data-dt-panel="details" ${dtHidden(r, 'details')}>
-          <div class="lead-manage">
+          <div class="lead-manage" data-branch="${escapeHtml(r.branch)}">
             ${viewerCounselor ? (typeof window.akFixLeadBtn === 'function' ? window.akFixLeadBtn(r) : '') : `<button class="um-btn" data-edit-lead="${r.leadId}" data-branch="${r.branch}">✏️ Edit details</button>`}
             ${typeof window.pbLeadBtn === 'function' ? window.pbLeadBtn(r) : ''}
             ${(window._isSuperAdmin || (viewerBranch && !viewerCounselor)) ? `<button class="um-btn danger" data-delete-lead="${r.leadId}" data-branch="${r.branch}">🗑 Delete lead</button>` : ''}
@@ -14053,7 +14057,7 @@ function injectPortalButtons() {
 document.querySelectorAll('tr.detail-row .lead-manage:not([data-sx-done])').forEach(box => {
 box.setAttribute('data-sx-done', '1');
 const tr = box.closest('tr.detail-row');
-const edit = box.querySelector('[data-edit-lead]');
+const edit = box;
 if (!tr || !edit) return;
 const b = document.createElement('button');
 b.className = 'um-btn';
@@ -16678,7 +16682,7 @@ function injectLeadButtons() {
 document.querySelectorAll('tr.detail-row .lead-manage:not([data-s10-done])').forEach(box => {
 box.setAttribute('data-s10-done', '1');
 const tr = box.closest('tr.detail-row');
-const edit = box.querySelector('[data-edit-lead]');
+const edit = box;
 if (!tr || !edit) return;
 const id = tr.dataset.detailFor || '', br = edit.dataset.branch || '';
 [['s10-btn-wa', '💬 WhatsApp', 'wa'], ['s10-btn-noshow', '🚫 No-show', 'noshow'], ['s10-btn-seq', '🔁 Sequence', 'seq'], ['s10-btn-score', '📊 Score', 'score']].forEach(x => {
@@ -17318,7 +17322,7 @@ function injectFinanceButtons() {
 if (!document.body.classList.contains('fin-ok')) return;
 document.querySelectorAll('tr.detail-row .lead-manage:not([data-fin-done])').forEach(box => {
 box.setAttribute('data-fin-done', '1');
-const tr = box.closest('tr.detail-row'), edit = box.querySelector('[data-edit-lead]');
+const tr = box.closest('tr.detail-row'), edit = box;
 if (!tr || !edit) return;
 const b = document.createElement('button');
 b.type = 'button'; b.className = 'um-btn fin-lead-btn'; b.textContent = '💰 Finance';
@@ -18150,7 +18154,7 @@ function injectBookButtons() {
 if (!document.body.classList.contains('hr-ready') || ROLE.tc) return;
 document.querySelectorAll('tr.detail-row .lead-manage:not([data-hr-done])').forEach(box => {
 box.setAttribute('data-hr-done', '1');
-const tr = box.closest('tr.detail-row'), edit = box.querySelector('[data-edit-lead]');
+const tr = box.closest('tr.detail-row'), edit = box;
 if (!tr || !edit) return;
 const b = document.createElement('button');
 b.type = 'button'; b.className = 'um-btn hr-book-btn'; b.textContent = '📅 Book session';
