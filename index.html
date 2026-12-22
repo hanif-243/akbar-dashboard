@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "7cd2ede2f54a";</script>
+<script>window.AK_PAGE_ID = "05031d458af3";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -5503,8 +5503,17 @@ return String(value == null ? '' : value)
 .replace(/'/g, '&#039;');
 }
 
+function formWords(v) { const t = String(v || '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim(); return (t.charAt(0).toUpperCase() + t.slice(1)).replace(/\b(uk|usa|uae)\b/gi, x => x.toUpperCase()); }
+function leadForm(r) { return Array.isArray(r.form) ? r.form : []; }
+function leadFormGet(r, label) { const x = leadForm(r).find(f => f[0] === label); return x ? formWords(x[1]) : ''; }
+
+function studentDetails(r) {
+  const f = [['Interested in', formWords(r.country) || leadFormGet(r, 'Country answer')], ['Qualification', formWords(r.qualification)]]
+    .concat(leadForm(r).filter(x => x[0] !== 'Country answer').map(x => [x[0], formWords(x[1])]), [['Budget', formWords(r.budget)], ['English test', formWords(r.englishTest)]]).filter(x => x[1]);
+  return f.length ? f.map(x => detailField(x[0], x[1])).join('') : '<div class="detail-none">This lead came in without any form answers.</div>';
+}
 function detailField(label, value) {
-return `<div class="detail-field"><div class="l">${label}</div><div class="v">${value || '—'}</div></div>`;
+return `<div class="detail-field"><div class="l">${escapeHtml(label)}</div><div class="v">${escapeHtml(value || '—')}</div></div>`;
 }
 
 function renderDetailRow(r) {
@@ -5548,10 +5557,9 @@ return `
           <div class="ldx-sec">
             <div class="ldx-h">Student details</div>
             <div class="detail-grid">
-            ${detailField('Interested in', r.country)}
-            ${detailField('Qualification', r.qualification)}
-            ${detailField('Budget', r.budget)}
-            ${detailField('English test', r.englishTest)}
+            ${studentDetails(r)}
+          </div>
+            <div class="detail-grid detail-ad">
             ${detailField('Ad', r.adName)}
             ${detailField('Ad set', r.adsetName)}
             ${detailField('Campaign', r.campaign)}
@@ -7161,7 +7169,7 @@ return `
 </div>
 </td>
 <td>
-<div class="mono">${r.phone || '—'}${getDupInfo(r) ? `<span class="duplicate-badge" title="${escapeHtml(getDupInfo(r).duplicateInfo || '')}">Duplicate</span>` : ''}</div>
+<div class="mono">${String(r.phone || '—').replace(/^p:/i, '')}${getDupInfo(r) ? `<span class="duplicate-badge" title="${escapeHtml(getDupInfo(r).duplicateInfo || '')}">Duplicate</span>` : ''}</div>
 <div class="contact-actions">
 ${tel ? `<a class="icon-btn" href="${tel}" title="Call"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>` : ''}
 <button type="button" class="icon-btn" data-quick-remark="${escapeHtml(r.leadId)}" title="Add a remark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
@@ -7306,12 +7314,14 @@ function leadPhoto(country) {
 let leadMoreFor = '';
 function leadHero(td, id, r) {
   const nm = String(r.name || 'Lead').trim().toLowerCase().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  const ph = leadPhoto(r.country), facts = [r.phone, r.branch, r.counselor ? 'with ' + r.counselor : 'No counsellor yet', r.leadId || id].filter(Boolean);
+  const ph = leadPhoto(r.country), tel = String(r.phone || '').replace(/^p:/i, '').trim(), telShow = tel.replace(/^\+?91[\s-]?(\d{5})\s?(\d{5})$/, '+91 $1 $2');
+  const fact = (l, v) => v ? '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>' : '';
+  const wants = [leadFormGet(r, 'Planning'), leadFormGet(r, 'Programme'), formWords(r.qualification), leadFormGet(r, 'Wants to start') ? 'Start: ' + leadFormGet(r, 'Wants to start') : ''].filter(Boolean);
   const h = document.createElement('div');
   h.className = 'lph st-' + String(statusPill(r.status).label || 'New').toLowerCase().replace(/[^a-z]/g, '');
   h.style.backgroundImage = 'linear-gradient(180deg, rgba(6,16,38,.5), rgba(6,16,38,0) 34%, rgba(6,10,22,.12) 50%, rgba(6,10,22,.86) 78%, rgba(6,10,22,.95)), linear-gradient(90deg, rgba(6,16,38,.5), rgba(6,16,38,0) 52%), url("' + LEAD_PHOTO_BASE + ph.file + '.webp")';
   h.style.backgroundPosition = '0 0, 0 0, ' + ph.pos;
-  h.innerHTML = '<div class="lph-top"><div class="lph-m">' + facts.map(x => '<span>' + escapeHtml(x) + '</span>').join('') + '</div></div><h2 class="lph-n' + (nm.length > 26 ? ' long' : '') + '">' + escapeHtml(nm) + '</h2><p class="lph-to">' + escapeHtml(ph.text) + '</p>';
+  h.innerHTML = '<div class="lph-top"></div><h2 class="lph-n' + (nm.length > 26 ? ' long' : '') + '">' + escapeHtml(nm) + '</h2><p class="lph-to">' + escapeHtml(!r.country && leadFormGet(r, 'Country answer') === 'Another country' ? 'Interested in another country' : ph.text) + (wants.length ? '<span>' + escapeHtml(wants.join(', ')) + '</span>' : '') + '</p><dl class="lph-m">' + fact('Phone', tel ? '<a href="tel:' + escapeHtml(tel.replace(/[^\d+]/g, '')) + '">' + escapeHtml(telShow) + '</a>' : 'No number') + fact('Branch', escapeHtml(r.branch || '')) + fact('Counsellor', escapeHtml(r.counselor || 'Not assigned yet')) + fact('Student city', escapeHtml(leadFormGet(r, 'Student city'))) + fact('Best time to call', escapeHtml(leadFormGet(r, 'Best time to call'))) + '</dl>';
   const acts = td.querySelector('.lead-manage'), box = td.querySelector('.ls-box');
   if (acts) {
     const more = document.createElement('button');
@@ -32248,9 +32258,13 @@ setTimeout(arrange, 700); setInterval(arrange, 1500);
 .lead-pop .lph-x button:hover { background: #14233F; }
 .lead-pop .lph { position: relative; min-height: min(430px, 56vh); padding: 24px 32px 22px; box-sizing: border-box; display: flex; flex-direction: column; color: #fff; background-color: #0A1428; background-size: cover; background-repeat: no-repeat; border-radius: 17px 17px 0 0; }
 .lph-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-right: 48px; }
-.lph-m { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 10px; font-size: 13.5px; color: #D5DEEC; max-width: 400px; }
+.lph-m { display: flex; flex-wrap: wrap; align-self: flex-start; margin: 0 0 20px; background: rgba(8,15,32,.84); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; }
+.lph-m div { padding: 10px 20px 11px; } .lph-m div + div { border-left: 1px solid rgba(255,255,255,.16); }
+.lph-m dt { font-size: 12.5px; color: #C3CCDB; } .lph-m dd { margin: 1px 0 0; font-size: 17px; font-weight: 600; color: #fff; } .lph-m a { color: #fff; text-decoration: none; } .lph-m a:hover { text-decoration: underline; }
+.lph-to span { display: block; margin-top: 4px; font-size: 15px; color: #fff; }
+.detail-ad { margin-top: 14px; } .detail-none { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; }
 .lead-pop .lph .lead-manage { margin: 0; flex: 1; gap: 8px; }
-.lead-pop .lph .lead-manage .um-btn { font-family: inherit; height: 40px; padding: 0 16px; font-size: 13.5px !important; font-weight: 600; border-radius: 10px; border: 1px solid rgba(255,255,255,.24); background: rgba(10,20,42,.68); color: #fff; order: 5; }
+.lead-pop .lph .lead-manage .um-btn { align-items: center; justify-content: center; font-family: inherit; height: 40px; padding: 0 16px; font-size: 13.5px !important; font-weight: 600; border-radius: 10px; border: 1px solid rgba(255,255,255,.24); background: rgba(10,20,42,.68); color: #fff; order: 5; }
 .lead-pop .lph .lead-manage .um-btn:hover { background: #14233F; color: #fff; border-color: rgba(255,255,255,.4); }
 .lead-pop .lph .lead-manage .s10-btn-wa { order: 1; background: #fff; color: #141A26; border-color: #fff; }
 .lead-pop .lph .lead-manage .s10-btn-wa:hover { background: #E6EAF2; color: #141A26; }
@@ -32258,10 +32272,10 @@ setTimeout(arrange, 700); setInterval(arrange, 1500);
 .lead-pop .lph .lead-manage [data-sx-portal-lead] { order: 3; }
 .lead-pop .lph .lead-manage .lph-more { order: 4; }
 .lead-pop .lph .lead-manage .um-btn.danger { order: 9; color: #FFB4AE !important; background: rgba(10,20,42,.68) !important; border-color: rgba(255,180,174,.45) !important; }
-.lead-pop .lph .lead-manage:not(.open) .um-btn:not(.s10-btn-wa):not(.hr-book-btn):not([data-sx-portal-lead]):not(.lph-more) { display: none; }
-.lead-pop .lph-n { margin: 26px 0 0; font: 400 68px/1.02 'Instrument Serif', Georgia, serif; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
+.lead-pop .lph .lead-manage:not(.open) .um-btn:not(.s10-btn-wa):not(.hr-book-btn):not([data-sx-portal-lead]):not(.lph-more), body.fin-ok .lead-pop .lph .lead-manage:not(.open) .fin-lead-btn { display: none !important; }
+.lead-pop .lph-n { margin: 6px 0 0; font: 400 62px/1.02 'Instrument Serif', Georgia, serif; letter-spacing: -.02em; color: #fff; overflow-wrap: anywhere; }
 .lead-pop .lph-n.long { font-size: 46px; line-height: 1.08; }
-.lead-pop .lph-to { margin: 8px 0 28px; font-size: 18px; color: #E9EEF6; }
+.lead-pop .lph-to { margin: 8px 0 18px; font-size: 18px; color: #E9EEF6; }
 .lph .ls-box { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .lph .ls-seg { background: rgba(10,18,36,.74); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 4px; gap: 4px; overflow: visible; }
 .lph .ls-seg button { height: 38px; min-width: 0; padding: 0 18px 0 14px; border: 0; border-radius: 9px; background: none; color: #E6EBF4; font: inherit; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 9px; }
@@ -32305,7 +32319,7 @@ setTimeout(arrange, 700); setInterval(arrange, 1500);
 @media (max-width: 760px) {
   .lead-pop .lph { min-height: 0; padding: 18px 18px 16px; border-radius: 0; }
   .lead-pop .lph-x button { top: 14px; right: 14px; }
-  .lph-top { flex-direction: column; gap: 14px; padding-right: 0; } .lph-m { padding: 8px 52px 0 0; }
+  .lph-top { flex-direction: column; gap: 14px; padding-right: 0; } .lph-m { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; } .lph-m div { padding: 8px 14px; } .lph-m div + div { border-left: 0; } .lph-m dd { font-size: 15px; } .lph-top { padding-right: 52px; }
   .lead-pop .lph .lead-manage { justify-content: flex-start; }
   .lead-pop .lph-n { font-size: 44px; margin-top: 20px; } .lead-pop .lph-n.long { font-size: 34px; } .lead-pop .lph-to { font-size: 16px; margin-bottom: 20px; }
   .lph .ls-seg button { padding: 0 12px 0 10px; gap: 7px; }
