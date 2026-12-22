@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "f5da2e9022ca";</script>
+<script>window.AK_PAGE_ID = "5efef18f8881";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -5156,7 +5156,7 @@ const m = p.match(/^\[[^\]]*?—\s*([^<\]]*)/);
 if (!m) return;
 if (TRY_SYS_RE.test(m[1]) || /\[Re-engagement\]/i.test(p)) return;
 const body = p.replace(/^\[[^\]]*\]\s*/, '').trim();
-if (!body) return;
+if (!body || /^Status changed:/.test(body)) return;
 let kind;
 const res = body.match(/^📞\s*([^\n·]+)/);
 if (res) {
@@ -5521,7 +5521,29 @@ return `
             ${typeof window.pbLeadBtn === 'function' ? window.pbLeadBtn(r) : ''}
             ${(window._isSuperAdmin || (viewerBranch && !viewerCounselor)) ? `<button class="um-btn danger" data-delete-lead="${r.leadId}" data-branch="${r.branch}">🗑 Delete lead</button>` : ''}
           </div>
-          <div class="detail-grid">
+<!-- v236 LEAD POP-UP SECTIONS (22 Dec 2026, Hanif): status, calls and remarks first, then student details, then owner -->
+          <div class="ldx-sec ldx-status">
+            <div class="ldx-h">Status</div>
+            ${window.akLeadStatusHtml ? window.akLeadStatusHtml(r) : ''}
+          </div>
+          <div class="ldx-sec">
+            <div class="ldx-h">Log a call</div>
+            ${typeof window.akCallOutcomeHtml === 'function' ? window.akCallOutcomeHtml(r) : ''}
+            <div class="ldx-h ldx-h2">Remarks</div>
+            <div class="note-wrap">${noteResultHtml(r)}<div class="note-row">
+            <textarea class="note-input" data-lead-id="${r.leadId}" data-branch="${r.branch}"
+              placeholder="Add a new remark — callback time, objection, next step…"></textarea>
+            <button class="note-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">${noteNeedsResult(r) ? 'Save call + remark' : 'Add remark'}</button>
+          </div></div>
+          <div class="note-status" data-note-status-for="${r.leadId}"></div>
+            <div class="remark-history">
+            <div class="remark-history-title">Remark history</div>
+            <div class="remark-history-body">${r.remark ? formatRemarkHistory(r.remark) : '<span class="remark-empty">No remarks added yet.</span>'}</div>
+          </div>
+          </div>
+          <div class="ldx-sec">
+            <div class="ldx-h">Student details</div>
+            <div class="detail-grid">
             ${detailField('Interested in', r.country)}
             ${detailField('Qualification', r.qualification)}
             ${detailField('Budget', r.budget)}
@@ -5530,21 +5552,12 @@ return `
             ${detailField('Ad set', r.adsetName)}
             ${detailField('Campaign', r.campaign)}
           </div>
-          ${typeof window.akFocusStripHtml === 'function' ? window.akFocusStripHtml(r) : ''}
-
-          ${dup ? `<div class="dup-note">This phone number appears in: ${escapeHtml((dup.duplicateBranches || []).join(', '))}</div>` : ''}
-
-          <div class="status-actions">
-            <span class="label">Status:</span>
-            <button class="status-btn ${statuses.indexOf(currentPill.label) !== -1 ? 'current ' + String(currentPill.label).toLowerCase() : ''}" disabled>${escapeHtml((currentPill.label || 'New') + (currentPill.auto ? ' (auto)' : ''))}</button>
-            <span class="label" style="font-weight:400;">${(() => { const t = typeof leadTries === 'function' ? leadTries(r) : null; if (!t) return 'set by the call result below'; const bits = []; if (t.tries) bits.push('No answer ×' + t.tries); if (t.cb) bits.push('Call back ×' + t.cb); if (t.spoke) bits.push('Spoke ×' + t.spoke); return escapeHtml(bits.join(' · ')) + ' · set by the call result below'; })()}</span>
+            ${typeof window.akFocusStripHtml === 'function' ? window.akFocusStripHtml(r) : ''}
+            ${dup ? `<div class="dup-note">This phone number appears in: ${escapeHtml((dup.duplicateBranches || []).join(', '))}</div>` : ''}
           </div>
-          ${typeof window.akCallOutcomeHtml === 'function' ? window.akCallOutcomeHtml(r) : ''}
-
-          ${renderConvertSection(r)}
-          <div class="lvisa" data-lvisa="${escapeHtml(r.leadId)}" data-branch="${escapeHtml(r.branch)}"></div><!-- SESSION 13A: visa status -->
-
-                    <div class="counselor-row">
+          <div class="ldx-sec">
+            <div class="ldx-h">Counsellor and branch</div>
+            <div class="counselor-row">
             <span class="label">Counselor:</span>
             <select class="counselor-input" data-lead-id="${r.leadId}" data-branch="${r.branch}">
               <option value="">Unassigned</option>
@@ -5563,17 +5576,9 @@ ${['Mumbai','Calicut','Kochi','Delhi'].filter(b => b !== r.branch).map(b => `<op
 </select>
 <button class="branch-move-btn counselor-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">Move</button>${String(r.platform || '').toLowerCase() === 'b2b agent' ? '' : `<button class="b2b-list-btn counselor-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}" title="This lead came from the B2B desk: show it in the B2B list (counsellor and remarks stay)">To B2B list</button>`}` : ''}
           </div>
-
-          <div class="remark-history">
-            <div class="remark-history-title">Remark history</div>
-            <div class="remark-history-body">${r.remark ? formatRemarkHistory(r.remark) : '<span class="remark-empty">No remarks added yet.</span>'}</div>
           </div>
-          <div class="note-wrap">${noteResultHtml(r)}<div class="note-row">
-            <textarea class="note-input" data-lead-id="${r.leadId}" data-branch="${r.branch}"
-              placeholder="Add a new remark — callback time, objection, next step…"></textarea>
-            <button class="note-save-btn" data-lead-id="${r.leadId}" data-branch="${r.branch}">${noteNeedsResult(r) ? 'Save call + remark' : 'Add remark'}</button>
-          </div></div>
-          <div class="note-status" data-note-status-for="${r.leadId}"></div>
+          ${renderConvertSection(r)}
+          <div class="lvisa" data-lvisa="${escapeHtml(r.leadId)}" data-branch="${escapeHtml(r.branch)}"></div><!-- SESSION 13A: visa status -->
 
           </div>
           <div data-dt-panel="followups" ${dtHidden(r, 'followups')}>
@@ -7260,7 +7265,7 @@ function forceRender() { window._forceRender = true; try { render(); } finally {
 
 function leadPopBusy() {
   const td = document.querySelector('#tableBody tr.detail-row.lead-pop > td'); if (!td) return false;
-  if (td.querySelector('.followup-form.open, .co-form.on, .note-save-btn[disabled], .followup-save-btn[disabled]')) return true;
+  if (td.querySelector('.followup-form.open, .co-form.on, .ls-form.on, .note-save-btn[disabled], .followup-save-btn[disabled]')) return true;
   const a = document.activeElement;
   return !!(a && td.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
@@ -25170,6 +25175,7 @@ function coSave(leadId, branch, outcome, note, date, time, junkReason) {
   const idx = rowsAll().findIndex(r => r.leadId === leadId && r.branch === branch), before = idx !== -1 ? allRows[idx] : null;
   const o0 = OUTCOMES.find(x => x[0] === outcome);
   let o = o0;
+  if (before && o0 && o0[1] === 'Warm' && label(before) === 'Hot') o = [outcome, null];
   if (before && o0 && !o0[1] && TRY_RESULTS[outcome] && (label(before) === 'New' || label(before) === 'Warm')) {
     const n = (String(before.remark || '').match(/📞 (No answer|Busy|Switched off \/ not reachable|Call back later)/g) || []).length + 1;
     o = [outcome, n >= 5 ? 'Cold' : 'Warm'];
@@ -30775,7 +30781,9 @@ function loadReport() {
   run('getTelecallerReport', R.branch, sp[0], sp[1]).then(d => { R.rep = d; R.branch = d.branch; if (!d.team.some(p => p.username === R.rsel)) R.rsel = d.team.length ? d.team[0].username : ''; drawReport(); })
     .catch(e => { b.innerHTML = `<div class="tcq-empty">${esc(errMsg(e))}</div>`; });
 }
-const VL = { attended: 'Attended (confirmed)', likely: 'Looks attended', unproven: 'Done, not proven', noshow: 'No-show', missed: 'Did not come (remark)', upcoming: 'Upcoming', overdue: 'Past, still open', cancelled: 'Cancelled' };
+const VL = { attended: 'Done (confirmed)', waiting: 'Waiting for counsellor', likely: 'Waiting for counsellor', unproven: 'Waiting for counsellor', overdue: 'Waiting for counsellor', noshow: 'No-show', missed: 'Did not come (remark)', upcoming: 'Upcoming', cancelled: 'Cancelled' };
+
+const VG = v => (v === 'likely' || v === 'unproven' || v === 'overdue') ? 'waiting' : v;
 const num = n => Number(n || 0).toLocaleString('en-IN');
 function drawReport() {
   const d = R.rep, b = $('tcqB'); if (!d || !b) return;
@@ -30786,16 +30794,16 @@ function drawReport() {
   if (!d.team.length) { b.innerHTML = h + '<div class="tcq-empty">No telecaller calls or meetings in this period.</div>'; bindR(); return; }
   if (d.team.length > 1) h += `<div class="tcq-f">${d.team.map(p => `<button data-rs="${esc(p.username)}" class="${p.username === R.rsel ? 'on' : ''}">${esc(p.name)}</button>`).join('')}</div>`;
   const p = d.team.find(x => x.username === R.rsel) || d.team[0], m = p.meetings, pc = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
-  const ok = m.attended + m.likely, closed = ok + m.unproven + m.noshow;
+  const ok = m.attended, wt = m.waiting != null ? m.waiting : m.likely + m.unproven + m.overdue, conf = ok + m.noshow;
   h += `<div class="tcr-sum">
 <div><b>${num(p.calls)}</b><span>Calls logged · ${num(p.leads)} leads · ${p.days} days</span></div>
 <div><b>${num(p.perDay)}</b><span>Calls a day (days she called)</span></div>
 <div><b>${pc(p.connected, p.calls)}</b><span>Reached the student · ${num(p.connected)} calls</span></div>
 <div><b>${num(p.interested)}</b><span>Said interested · ${num(p.handovers)} handed to counsellors</span></div>
 <div><b>${m.booked}</b><span>Meetings booked</span></div>
-<div class="good"><b>${ok}</b><span>Attended or looks attended · ${pc(ok, closed)} of closed</span></div>
-<div class="${m.unproven ? 'warn' : ''}"><b>${m.unproven}</b><span>Marked done, no proof the student came</span></div>
-<div class="${m.noshow ? 'bad' : ''}"><b>${m.noshow}</b><span>No-show · ${m.upcoming} upcoming · ${m.overdue} past and open</span></div></div>`;
+<div class="good"><b>${ok}</b><span>Done, confirmed by the counsellor · ${pc(ok, conf)} of confirmed</span></div>
+<div class="${wt ? 'warn' : ''}"><b>${wt}</b><span>Waiting for the counsellor to confirm · not counted</span></div>
+<div class="${m.noshow ? 'bad' : ''}"><b>${m.noshow}</b><span>No-show · ${m.upcoming} upcoming</span></div></div>`;
   const tips = d.tips.filter(t => t.who === p.name || t.who === 'Counsellors');
   const maxR = Math.max(1, ...p.results.map(r => r.n));
   h += `<div class="tcr-two"><div class="tcr-card"><h3>What to do</h3>${tips.length ? tips.map(t => `<div class="tcr-tip ${esc(t.level)}"><b>${esc(t.title)}</b><span>${esc(t.text)}</span></div>`).join('') : '<div class="tcq-empty" style="padding:12px;">Nothing stands out in this period.</div>'}</div>
@@ -30805,16 +30813,16 @@ function drawReport() {
     h += `<div class="tcr-card" style="margin-bottom:16px;"><h3>${p.periodKind === 'month' ? 'Month by month' : 'Day by day'}</h3><div class="tcq-wrap"><table class="tcq-t"><thead><tr><th>${p.periodKind === 'month' ? 'Month' : 'Day'}</th><th class="n">Calls</th>${p.periodKind === 'month' ? '<th class="n">Days she called</th><th class="n">Calls a day</th>' : ''}<th class="n">Reached</th><th class="n">Reached %</th></tr></thead><tbody>
 ${p.byPeriod.slice().reverse().map(x => `<tr><td>${esc(nm(x.key))}</td><td class="n">${num(x.calls)}</td>${p.periodKind === 'month' ? `<td class="n">${x.days}</td><td class="n">${Math.round(x.calls / x.days)}</td>` : ''}<td class="n">${num(x.connected)}</td><td class="n">${pc(x.connected, x.calls)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
-  const ms = d.meetings.filter(x => x.telecaller === p.name), cnt = v => ms.filter(x => x.verdict === v).length;
-  const F = [['', 'All'], ['unproven', VL.unproven], ['noshow', 'No-show'], ['missed', VL.missed], ['overdue', VL.overdue], ['upcoming', 'Upcoming'], ['likely', VL.likely], ['attended', VL.attended], ['cancelled', 'Cancelled']].filter(f => !f[0] || cnt(f[0]));
-  const list = ms.filter(x => !R.mf || x.verdict === R.mf);
+  const ms = d.meetings.filter(x => x.telecaller === p.name), cnt = v => ms.filter(x => VG(x.verdict) === v).length;
+  const F = [['', 'All'], ['waiting', VL.waiting], ['attended', VL.attended], ['noshow', 'No-show'], ['missed', VL.missed], ['upcoming', 'Upcoming'], ['cancelled', 'Cancelled']].filter(f => !f[0] || cnt(f[0]));
+  const list = ms.filter(x => !R.mf || VG(x.verdict) === R.mf);
   const fd = v => v ? new Date(String(v).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
   h += `<div class="tcr-card"><h3>Meetings she booked · ${ms.length}</h3><div class="tcq-f">${F.map(f => `<button data-mf="${f[0]}" class="${R.mf === f[0] ? 'on' : ''}">${esc(f[1])}${f[0] ? ' · ' + cnt(f[0]) : ''}</button>`).join('')}</div>
 ${list.length ? `<div class="tcq-wrap"><table class="tcq-t tcr-m"><thead><tr><th>Student</th><th>Booked</th><th>Meeting</th><th>Counsellor</th><th>Closed by</th><th>Result</th><th>Lead now</th><th>Next step</th></tr></thead><tbody>
 ${list.map(x => `<tr><td><b>${esc(x.name || x.leadId)}</b>${x.note ? `<div class="why">${esc(x.note)}</div>` : ''}</td><td>${esc(fd(x.booked))}</td><td style="white-space:nowrap;">${esc(fd(x.date))} ${esc(x.time || '')}</td><td>${esc(x.counsellor || '')}</td>
-<td>${esc(x.closedBy || '')}${x.closedAt && x.closedBy ? `<div class="why">${esc(fd(x.closedAt))}</div>` : ''}</td><td><span class="tcr-v ${esc(x.verdict)}">${esc(x.outcome && x.verdict === 'attended' ? x.outcome : VL[x.verdict] || x.verdict)}</span>${x.reasons.length ? `<div class="why">${x.reasons.map(esc).join('<br>')}</div>` : ''}</td>
+<td>${esc(x.closedBy || '')}${x.closedAt && x.closedBy ? `<div class="why">${esc(fd(x.closedAt))}</div>` : ''}</td><td><span class="tcr-v ${esc(VG(x.verdict) === 'waiting' ? 'unproven' : x.verdict)}">${esc(x.outcome && x.verdict === 'attended' ? x.outcome : VL[x.verdict] || x.verdict)}</span>${(x.verdict === 'likely' ? ['Counsellor wrote a remark after the meeting'] : x.verdict === 'overdue' ? ['Still open after the meeting time'] : x.reasons).length ? `<div class="why">${(x.verdict === 'likely' ? ['Counsellor wrote a remark after the meeting'] : x.verdict === 'overdue' ? ['Still open after the meeting time'] : x.reasons).map(esc).join('<br>')}</div>` : ''}</td>
 <td>${esc(x.leadStatus)}</td><td class="nx">${esc(x.next)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="tcq-empty">No meetings in this group.</div>'}</div>
-<div class="tcq-note" style="margin-top:14px;">How the result is worked out: <b>Attended (confirmed)</b> or <b>No-show</b> is what the counsellor chose when closing the meeting (asked from 21 Dec 2026). For older meetings: <b>Looks attended</b> means the counsellor closed it after the meeting time and wrote a remark after it; <b>Done, not proven</b> means it was closed by the telecaller, before the meeting time, in a batch, or with no counsellor remark after it. Calls are what the telecaller logged; calls dialled on her own phone cannot be checked.</div>`;
+<div class="tcq-note" style="margin-top:14px;">How the result is worked out: a meeting counts as <b>Done</b> only when the counsellor or manager confirms it with Attended or Telephonic (or marks No-show). Every past meeting without that click is <b>Waiting for counsellor</b> and is not counted, even if it was marked done earlier; the note under it shows what the system can see (a remark after the meeting, closed by the telecaller, closed before the meeting time). Counsellors see these under <b>Meetings to confirm</b> when they sign in. Calls are what the telecaller logged; calls dialled on her own phone cannot be checked.</div>`;
   b.innerHTML = h; bindR();
 }
 function bindR() {
@@ -31961,6 +31969,223 @@ function arrange() {
   fill(tools, TOOLS); fill(ins, INSIGHTS);
 }
 setTimeout(arrange, 700); setInterval(arrange, 1500);
+})();
+</script>
+
+<style>
+#mcPill { position: fixed; left: 16px; bottom: 16px; z-index: 20650; display: none; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid rgba(217,138,31,.45); background: #FFF7EA; color: #8a5410; font: 600 13px/1 inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+#mcPill b { display: inline-flex; min-width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 11px; background: #D98A1F; color: #fff; font-size: 12px; padding: 0 6px; }
+#mcPill:focus-visible { outline: 2px solid #2F57B8; outline-offset: 2px; }
+#mcBg { position: fixed; inset: 0; z-index: 20800; background: rgba(20,20,30,.45); display: none; align-items: center; justify-content: center; padding: 16px; }
+#mcBg.open { display: flex; }
+#mcBox { background: var(--card, #fff); color: var(--text, #1a1a1a); border-radius: 16px; width: min(760px, 100%); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+#mcBox .hd { padding: 20px 24px 12px; border-bottom: 1px solid var(--border, #e5e5e5); }
+#mcBox .hd h3 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+#mcBox .hd p { margin: 0; font-size: 13px; color: var(--muted, #666); line-height: 1.45; }
+#mcList { overflow: auto; padding: 8px 24px; }
+.mc-r { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border, #eee); }
+.mc-r:last-child { border-bottom: 0; }
+.mc-r .nm { font-weight: 600; font-size: 14px; }
+.mc-r .mt { font-size: 12.5px; color: var(--muted, #666); margin-top: 2px; line-height: 1.4; }
+.mc-r .mt em { font-style: normal; color: #8a5410; }
+.mc-b { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.mc-b button { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border, #ddd); background: var(--card, #fff); color: inherit; font: 600 12.5px/1 inherit; cursor: pointer; }
+.mc-b button[data-o="Attended"] { border-color: rgba(31,157,99,.5); color: #17734a; }
+.mc-b button[data-o="Telephonic"] { border-color: rgba(47,87,184,.45); color: #2F57B8; }
+.mc-b button[data-o="No-show"] { border-color: rgba(200,60,60,.45); color: #b33; }
+.mc-b button:hover { background: var(--canvas, #f6f6f6); }
+.mc-b button:disabled { opacity: .5; cursor: default; }
+#mcBox .ft { padding: 12px 24px 16px; border-top: 1px solid var(--border, #e5e5e5); display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted, #666); }
+#mcBox .ft button { height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border, #ddd); background: var(--card, #fff); color: inherit; font: 600 13px/1 inherit; cursor: pointer; }
+@media (max-width: 640px) { .mc-r { grid-template-columns: 1fr; } .mc-b { justify-content: flex-start; } #mcPill { left: 12px; bottom: 76px; } }
+</style>
+<script>
+(function () {
+  var S = { items: [], token: '', busy: false };
+  var esc = function (v) { return (typeof escapeHtml === 'function') ? escapeHtml(v == null ? '' : String(v)) : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var errMsg = function (e) { return (e && e.message ? e.message : String(e || 'Something went wrong')).replace(/^Error:\s*/, ''); };
+  var toast = function (m, t) { if (typeof showToast === 'function') showToast(m, t || 'success'); };
+  var fd = function (d, t) { var x = new Date(d + 'T00:00:00'); return (isNaN(x) ? d : x.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + (t ? ' · ' + t : ''); };
+  function canConfirm() {
+    if (!window._authToken || document.body.classList.contains('tc-staff')) return false;
+    if (typeof viewerCounselor !== 'undefined' && viewerCounselor) return true;
+    return typeof viewerBranch !== 'undefined' && !!viewerBranch && !window._isSuperAdmin;
+  }
+  function els() {
+    var p = document.getElementById('mcPill');
+    if (!p) {
+      p = document.createElement('button'); p.id = 'mcPill'; p.type = 'button'; p.onclick = function () { openBox(); };
+      document.body.appendChild(p);
+      var bg = document.createElement('div'); bg.id = 'mcBg';
+      bg.innerHTML = '<div id="mcBox" role="dialog" aria-modal="true" aria-labelledby="mcT"><div class="hd"><h3 id="mcT">Meetings to confirm</h3><p>Did the student come? A meeting is counted as done only after you choose a result here. No-show sends the telecaller a reminder to rebook.</p></div><div id="mcList"></div><div class="ft"><span id="mcLeft"></span><button type="button" data-x="1">Later</button></div></div>';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function (e) {
+        if (e.target === bg || e.target.closest('[data-x]')) { closeBox(); return; }
+        var b = e.target.closest('[data-o]'); if (b) pick(b.closest('.mc-r').dataset.id, b.dataset.o, b);
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bg.classList.contains('open')) { e.stopPropagation(); closeBox(); } }, true);
+    }
+    return p;
+  }
+  function paint() {
+    var p = els(), n = S.items.length;
+    p.style.display = n ? 'inline-flex' : 'none';
+    p.innerHTML = 'Meetings to confirm <b>' + n + '</b>';
+    p.title = n + ' past meeting' + (n === 1 ? '' : 's') + ' without a confirmed result';
+    var L = document.getElementById('mcList'); if (!L) return;
+    L.innerHTML = S.items.map(function (m) {
+      var why = m.status === 'Completed' ? '<em>Marked done earlier without a result</em> · ' : '';
+      return '<div class="mc-r" data-id="' + esc(m.id) + '"><div><div class="nm">' + esc(m.name || m.leadId) + '</div><div class="mt">' + why + 'Meeting ' + esc(fd(m.date, m.time)) +
+        (m.counsellor ? ' · with ' + esc(m.counsellor) : '') + (m.bookedBy ? ' · booked by ' + esc(m.bookedBy) : '') + (m.note ? '<br>' + esc(m.note) : '') + '</div></div>' +
+        '<div class="mc-b"><button type="button" data-o="Attended">Attended</button><button type="button" data-o="Telephonic">Telephonic</button><button type="button" data-o="No-show">No-show</button></div></div>';
+    }).join('') || '<div class="mc-r"><div class="mt">All meetings are confirmed.</div></div>';
+    var left = document.getElementById('mcLeft'); if (left) left.textContent = n ? n + ' left' : '';
+  }
+  function openBox() { els(); paint(); document.getElementById('mcBg').classList.add('open'); var f = document.querySelector('#mcList [data-o]'); if (f) f.focus(); }
+  function closeBox() { var bg = document.getElementById('mcBg'); if (bg) bg.classList.remove('open'); }
+  function pick(id, oc, btn) {
+    if (S.busy) return; S.busy = true;
+    var row = btn.closest('.mc-r'); row.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    promisifyRun('confirmMeetingOutcome', window._authToken, id, oc).then(function () {
+      S.items = S.items.filter(function (m) { return m.id !== id; });
+      toast('Saved: ' + oc); paint(); if (!S.items.length) setTimeout(closeBox, 600);
+    }).catch(function (e) {
+      toast(errMsg(e), 'error'); row.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+      if (/Already confirmed|not found|cancelled/i.test(errMsg(e))) { S.items = S.items.filter(function (m) { return m.id !== id; }); paint(); }
+    }).then(function () { S.busy = false; });
+  }
+  function load(auto) {
+    promisifyRun('getMeetingsToConfirm', window._authToken).then(function (d) {
+      S.items = (d && d.items) || []; paint();
+      var k = 'ak_mc_shown_' + String(window._authToken).slice(-12);
+      if (auto && S.items.length && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); setTimeout(openBox, 1500); }
+    }).catch(function () {   });
+  }
+  window.akMeetingsToConfirm = function () { if (canConfirm()) load(false); };
+
+  setInterval(function () {
+    var t = window._authToken || '';
+    if (!t) { if (S.token) { S.token = ''; S.items = []; var p = document.getElementById('mcPill'); if (p) p.style.display = 'none'; closeBox(); } return; }
+    if (t === S.token || !canConfirm()) return;
+    S.token = t; load(true);
+  }, 2000);
+
+  var orig = window.akCloseFollowUp;
+  if (typeof orig === 'function') window.akCloseFollowUp = function (id) { return orig.apply(this, arguments).then(function (r) { if (r && r.outcome) { S.items = S.items.filter(function (m) { return m.id !== id; }); paint(); } return r; }); };
+})();
+</script>
+
+<style>
+.ldx-sec { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 0 0 12px; background: var(--card); }
+.ldx-h { font-size: 12px; font-weight: 600; color: var(--muted); margin: 0 0 10px; letter-spacing: 0; text-transform: none; }
+.ldx-h2 { margin-top: 16px; }
+.ldx-sec .detail-grid { margin-bottom: 0; }
+.ldx-sec .co-row { margin-bottom: 8px; }
+.ldx-sec .remark-history { margin-top: 12px; }
+.ldx-sec .counselor-row { margin: 0; flex-wrap: wrap; }
+.ls-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ls-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.ls-seg button { height: 36px; min-width: 76px; padding: 0 14px; border: 0; border-right: 1px solid var(--border); background: var(--card); color: var(--ink); font: 600 13px/1 inherit; cursor: pointer; }
+.ls-seg button:last-child { border-right: 0; }
+.ls-seg button:hover:not(:disabled) { background: var(--canvas); }
+.ls-seg button.cur { color: #fff; cursor: default; }
+.ls-seg button.cur.hot { background: #C8372D; } .ls-seg button.cur.warm { background: #D98A1F; } .ls-seg button.cur.cold { background: #3B6FB6; } .ls-seg button.cur.junk { background: #6b6b76; }
+.ls-seg button.pick { box-shadow: inset 0 -3px 0 var(--navy, #302D40); }
+.ls-seg button:disabled:not(.cur) { opacity: .55; cursor: default; }
+.ls-new { font-size: 12.5px; color: var(--muted); }
+.ls-why { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+.ls-why b { color: var(--ink); font-weight: 600; }
+.ls-help { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ls-help div { font-size: 12px; color: var(--muted); line-height: 1.4; border-left: 3px solid var(--border); padding-left: 8px; }
+.ls-help div b { display: block; color: var(--ink); font-weight: 600; font-size: 12.5px; }
+.ls-help .hot { border-color: #C8372D; } .ls-help .warm { border-color: #D98A1F; } .ls-help .cold { border-color: #3B6FB6; } .ls-help .junk { border-color: #9a9aa3; }
+.ls-form { display: none; margin-top: 12px; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--canvas); border-radius: 10px; padding: 12px; }
+.ls-form.on { display: flex; }
+.ls-form select, .ls-form input { height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; background: var(--card); color: var(--ink); }
+.ls-form select { min-width: 220px; } .ls-form input { flex: 1; min-width: 200px; }
+.ls-form .ls-msg { width: 100%; font-size: 12.5px; color: #b33; }
+.ls-form .ls-msg:empty { display: none; }
+@media (max-width: 760px) { .ls-help { grid-template-columns: 1fr 1fr; } .ls-seg button { min-width: 0; padding: 0 12px; } }
+</style>
+<script>
+(function () {
+  var REASONS = {
+    Hot: ['Ready to apply', 'Documents coming in', 'Paying or paid the deposit', 'Course, intake and budget confirmed', 'Other'],
+    Warm: ['Interested, still deciding', 'Waiting for results or test score', 'Discussing with family', 'Planning a later intake', 'Trying to reach', 'Other'],
+    Cold: ['Not responding', 'Plans on hold', 'Budget problem', 'Chose another agency', 'Not eligible now', 'Other'],
+    Junk: ['Wrong number', 'Did not fill the form', 'Not looking to study abroad', 'Looking for a job or work visa', 'No budget', 'Not eligible (marks or qualification)', 'Fake or test details', 'Already with us (duplicate)', 'Other']
+  };
+  var HELP = { Hot: 'Ready to apply soon: course, intake and budget are clear', Warm: 'Interested or still deciding, or we are still trying to reach them', Cold: 'Not now: no reply after 5 tries, plans on hold or went elsewhere', Junk: 'Wrong number, fake details or not looking to study abroad' };
+  var BUSY = {}, PICK = {};
+  var esc = function (v) { return escapeHtml(v == null ? '' : String(v)); };
+  var errMsg = function (e) { return (e && e.message ? e.message : String(e || 'Something went wrong')).replace(/^Error:\s*/, ''); };
+  function canEdit(r) {
+    if (document.body.classList.contains('tc-staff')) return false;
+    if (window._isSuperAdmin) return true;
+    if (typeof viewerCounselor !== 'undefined' && viewerCounselor) return String(r.counselor || '').trim() === String(viewerCounselor.name || '').trim();
+    return typeof viewerBranch !== 'undefined' && !!viewerBranch;
+  }
+  function lastChange(r) {
+    var m = /\[([^\]\n]+?) — ([^\]\n]+)\]\nStatus changed: (\w+) → (\w+) · ([^\n]+)/.exec(String(r.remark || ''));
+    return m ? { when: m[1], who: m[2], from: m[3], to: m[4], reason: m[5] } : null;
+  }
+  window.akLeadStatusHtml = function (r) {
+    var p = statusPill(r.status), cur = p.label, id = esc(r.leadId), ed = canEdit(r);
+    var t = typeof leadTries === 'function' ? leadTries(r) : null, bits = [];
+    if (t) { if (t.tries) bits.push('No answer ×' + t.tries); if (t.cb) bits.push('Call back ×' + t.cb); if (t.spoke) bits.push('Spoke ×' + t.spoke); }
+    var lc = lastChange(r), why = '';
+    if (lc && lc.to === cur) why = '<b>Set by ' + esc(lc.who) + '</b> · ' + esc(lc.when) + ' · ' + esc(lc.reason) + (bits.length ? ' · calls: ' + esc(bits.join(' · ')) : '');
+    else if (cur === 'New') why = 'Not contacted yet. Log a call below, or set the status if you already know it.';
+    else why = '<b>Set by a call result</b>' + (bits.length ? ' · ' + esc(bits.join(' · ')) : '') + (p.auto ? ' · scored automatically' : '');
+    var seg = ['Hot', 'Warm', 'Cold', 'Junk'].map(function (s) {
+      var isCur = s === cur;
+      return '<button type="button" class="' + s.toLowerCase() + (isCur ? ' cur' : '') + '" data-ls="' + s + '"' + (isCur || !ed ? ' disabled' : '') + (isCur ? ' aria-pressed="true"' : '') + '>' + s + '</button>';
+    }).join('');
+    return '<div class="ls-box" data-ls-lead="' + id + '" data-ls-branch="' + esc(r.branch) + '">' +
+      '<div class="ls-top"><div class="ls-seg" role="group" aria-label="Lead status">' + seg + '</div>' + (cur === 'New' ? '<span class="ls-new">Now: New</span>' : '') + (ed ? '' : '<span class="ls-new">Only the lead\'s counsellor or the manager can change it</span>') + '</div>' +
+      '<div class="ls-why">' + why + '</div>' +
+      '<div class="ls-form" data-ls-form="' + id + '"><select data-ls-reason aria-label="Why"></select><input type="text" data-ls-note maxlength="300" placeholder="Note (optional, needed for Other)"><button type="button" class="um-btn primary" data-ls-save>Save</button><button type="button" class="um-btn" data-ls-cancel>Cancel</button><div class="ls-msg" data-ls-msg></div></div>' +
+      '<div class="ls-help">' + ['Hot', 'Warm', 'Cold', 'Junk'].map(function (s) { return '<div class="' + s.toLowerCase() + '"><b>' + s + '</b>' + esc(HELP[s]) + '</div>'; }).join('') + '</div></div>';
+  };
+  function formOf(box) { return box.querySelector('[data-ls-form]'); }
+  function msg(box, t) { var m = box.querySelector('[data-ls-msg]'); if (m) m.textContent = t || ''; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ls]');
+    if (b && !b.disabled) {
+      e.stopPropagation();
+      var box = b.closest('[data-ls-lead]'), s = b.dataset.ls, f = formOf(box);
+      PICK[box.dataset.lsLead] = s;
+      box.querySelectorAll('[data-ls]').forEach(function (x) { x.classList.toggle('pick', x === b); });
+      var sel = f.querySelector('[data-ls-reason]');
+      sel.innerHTML = '<option value="">Why is it ' + esc(s) + '?</option>' + REASONS[s].map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+      f.querySelector('[data-ls-save]').textContent = 'Set ' + s;
+      msg(box, ''); f.classList.add('on'); sel.focus();
+      return;
+    }
+    var c = e.target.closest('[data-ls-cancel]');
+    if (c) { e.stopPropagation(); var bx = c.closest('[data-ls-lead]'); delete PICK[bx.dataset.lsLead]; formOf(bx).classList.remove('on'); bx.querySelectorAll('[data-ls]').forEach(function (x) { x.classList.remove('pick'); }); return; }
+    var v = e.target.closest('[data-ls-save]');
+    if (!v) return;
+    e.stopPropagation();
+    var box2 = v.closest('[data-ls-lead]'), leadId = box2.dataset.lsLead, branch = box2.dataset.lsBranch, st = PICK[leadId], f2 = formOf(box2);
+    var reason = f2.querySelector('[data-ls-reason]').value, note = f2.querySelector('[data-ls-note]').value.trim();
+    if (!st) return;
+    if (!reason) { msg(box2, 'Choose why the lead is ' + st + '.'); f2.querySelector('[data-ls-reason]').focus(); return; }
+    if (reason === 'Other' && note.length < 3) { msg(box2, 'Write a short note when the reason is Other.'); f2.querySelector('[data-ls-note]').focus(); return; }
+    if (BUSY[leadId]) return; BUSY[leadId] = 1;
+    v.disabled = true; v.textContent = 'Saving…'; msg(box2, '');
+    promisifyRun('changeLeadStatus', window._authToken, { branch: branch, leadId: leadId, status: st, reason: reason, note: note }).then(function (res) {
+      delete BUSY[leadId]; delete PICK[leadId];
+      var i = allRows.findIndex(function (x) { return x.leadId === leadId && x.branch === branch; });
+      if (i !== -1) allRows[i] = res.row || Object.assign({}, allRows[i], { status: st });
+      if (res.row && window.akNoteSaved) window.akNoteSaved(res.row);
+      f2.classList.remove('on');
+      if (typeof forceRender === 'function') forceRender();
+      if (typeof showToast === 'function') showToast('Status set to ' + st + ' · ' + reason, 'success');
+    }).catch(function (err) {
+      delete BUSY[leadId]; v.disabled = false; v.textContent = 'Set ' + st; msg(box2, errMsg(err));
+    });
+  });
 })();
 </script>
 
