@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "1eda6cb5b089";</script>
+<script>window.AK_PAGE_ID = "ed7f412b6353";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -10606,7 +10606,7 @@ const seqHtml = seq && seq.status === 'active'
 ${(d.availableSequences || []).length ? `<select data-seq-pick="${escapeHtml(leadId)}" aria-label="Sequence to start">${(d.availableSequences || []).map(s => `<option value="${escapeHtml(s.sequenceId)}">${escapeHtml(s.name)} (${s.steps} steps)</option>`).join('')}</select>
 <button class="um-btn" data-seq-start="${escapeHtml(leadId)}" data-branch="${escapeHtml(branch)}">Start Sequence</button>` : '<span style="color:var(--muted);">No sequences set up yet.</span>'}</div>`;
 const drips = (d.drips || []).map(e => `<div class="drip-line">💧 <span>${e.status === 'active' ? 'Enrolled in' : 'Was in'} <strong>${escapeHtml(e.campaignName)}</strong> — ${e.status === 'active' ? (e.nextSendAt ? 'next email ' + engDueLabel(e.nextSendAt).toLowerCase() : '') + ' (' + e.sentCount + '/' + e.totalEmails + ' sent)' : escapeHtml(e.status)}</span>${e.status === 'active' ? `<button class="um-btn" style="margin-left:auto;" data-drip-unsub="${escapeHtml(e.enrollmentId)}" data-lead="${escapeHtml(leadId)}">Unsubscribe</button>` : ''}</div>`).join('');
-const mails = (d.mails || []).map(m => `<div class="drip-line"><span><strong>${escapeHtml(String(m.s).replace(/\{\{\s*\w+\s*\}\}/g, '…'))}</strong>, ${escapeHtml(new Date(m.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}: ${m.c ? '<b style="color:var(--red);">clicked</b>' : m.o ? 'opened' : 'not opened yet'}</span></div>`).join('');
+const mails = (d.mails || []).map(m => `<div class="drip-line"><span><strong>${escapeHtml(String(m.s).replace(/\{\{\s*\w+\s*\}\}/g, '…'))}</strong>, ${escapeHtml(new Date(m.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }))}: ${m.y ? '<b style="color:var(--red);">asked for a call</b>' : m.c ? '<b style="color:var(--red);">clicked</b>' : m.o ? 'opened' : 'not opened yet'}</span></div>`).join('');
 return (mails ? '<div class="auto-section-title">Emails sent</div><div style="margin-bottom:12px;">' + mails + '</div>' : '') + `<div class="auto-section-title">🔁 Sequence</div>${seqHtml}${drips ? '<div class="auto-section-title" style="margin-top:12px;">💧 Drip emails</div>' + drips : ''}`;
 }
 function engDueLabel(iso) {
@@ -14324,62 +14324,127 @@ if (content && ['insights', 'timing', 'markets'].indexOf(content.dataset.dash) !
 </script>
 
 <style>
-.ap-box { max-width: 520px; }
-.ap-list { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow: auto; }
-.ap-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border, rgba(0,0,0,.08)); border-radius: 10px; }
+.ap-box { max-width: 480px; width: calc(100vw - 32px); border-radius: 18px; overflow: hidden; padding: 0; background: var(--card); }
+.ap-top { background: #12172B; color: #fff; padding: 22px 24px 20px; border-left: 4px solid #D9202E; }
+.ap-top h2 { font: 400 29px/1.15 'Instrument Serif', Georgia, serif; margin: 0 0 4px; color: #fff; letter-spacing: 0; }
+.ap-top p { margin: 0; font-size: 14px; color: #C5CBDA; }
+.ap-in { padding: 16px 20px 20px; }
+.ap-list { display: flex; flex-direction: column; gap: 10px; max-height: 46vh; overflow: auto; }
+.ap-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border, #E4E7ED); border-radius: 12px; }
 .ap-item .t { flex: 1; min-width: 0; }
-.ap-item .n { font-weight: 600; font-size: 14px; }
-.ap-item .m { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.ap-head { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.ap-item .n { font-family: inherit !important; font-weight: 600; font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
+.ap-item .p { font-size: 14.5px; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 3px; }
+.ap-item .p a { color: inherit; text-decoration: none; }
+.ap-item .m { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.ap-item .w { font-size: 13px; font-weight: 600; color: #C41C29; margin-top: 3px; }
+[data-theme="dark"] .ap-item .w { color: #FF8088; }
+.ap-b { min-height: 40px; border-radius: 10px; border: 1px solid var(--border, #E4E7ED); background: var(--card); color: var(--ink); padding: 0 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; flex: none; }
+.ap-b.red { background: #D9202E; border-color: #D9202E; color: #fff; }
+.ap-b:focus-visible { outline: 2px solid #D9202E; outline-offset: 2px; }
+.ap-acts { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+#apClicks { position: fixed; right: 24px; top: 20px; z-index: 1150; width: 330px; max-width: calc(100vw - 32px); background: var(--card, #fff); color: var(--ink); border: 1px solid var(--border, #E4E7ED); border-left: 4px solid #D9202E; border-radius: 14px; padding: 14px 16px; box-shadow: 0 14px 34px -14px rgba(0,0,0,.35); }
+#apClicks .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+#apClicks .r { display: flex; align-items: center; gap: 10px; padding-top: 10px; font-size: 14px; }
+#apClicks .r > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } #apClicks small { display: block; font-size: 13px; color: var(--muted); }
+#apClicks .ap-b { min-height: 34px; padding: 0 12px; font-size: 13px; }
 </style>
 <script>
 (function () {
 const shown = {};
-let open = false;
-function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function isCounsellor() { return typeof viewerCounselor !== 'undefined' && !!viewerCounselor && !document.body.classList.contains('tc-staff'); }
-function isManager() { return !window._isSuperAdmin && typeof viewerBranch !== 'undefined' && !!viewerBranch && !(typeof viewerCounselor !== 'undefined' && viewerCounselor) && !document.body.classList.contains('tc-staff'); }
+let open = null, clicks = [];
+const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mine = () => typeof viewerCounselor !== 'undefined' && !!viewerCounselor;
+const isCounsellor = () => mine() && !document.body.classList.contains('tc-staff');
+const isManager = () => !window._isSuperAdmin && typeof viewerBranch !== 'undefined' && !!viewerBranch && !mine() && !document.body.classList.contains('tc-staff');
+const canNote = () => { try { return 'Notification' in window; } catch (e) { return false; } };
 function ago(iso) { const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); }
 function openLead(it) {
-  const go = () => {
+  if (it.branch && typeof viewerBranch !== 'undefined' && viewerBranch && it.branch !== viewerBranch) { if (typeof showToast === 'function') showToast('This lead is in ' + it.branch + '. Switch to ' + it.branch + ' first, then search ' + (it.name || 'the name') + '.', 'error'); return; }
+  const app = document.querySelector('.app');
+  if (app && app.style.display === 'none') { const back = [...document.querySelectorAll('button')].find(b => b.offsetParent && /Back to dashboard/.test(b.textContent)); if (back) back.click(); }
+  const go = last => {
     const r = (typeof allRows !== 'undefined' ? allRows : []).find(x => x.leadId === it.leadId);
-    if (!r) { const s = document.getElementById('search'); if (s && it.name) { s.value = it.name; s.dispatchEvent(new Event('input', { bubbles: true })); } return; }
+    if (!r) {
+      if (last !== true && typeof loadData === 'function') { try { loadData(); } catch (e) {   } setTimeout(() => go(true), 5000); return; }
+      const s = document.getElementById('search'); if (s && it.name) { s.value = it.name; s.dispatchEvent(new Event('input', { bubbles: true })); } return;
+    }
     if (typeof expandedLeadIds !== 'undefined') { expandedLeadIds.clear(); expandedLeadIds.add(r.leadId); }
     if (typeof forceRender === 'function') forceRender(); else if (typeof render === 'function') render();
     const row = document.querySelector('tr.lead-row[data-lead-id="' + CSS.escape(r.leadId) + '"]');
     if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   const want = it.set === 'b2b' ? 'b2b' : 'main';
-  if ((window._leadSet || 'main') !== want && typeof window.switchLeadSet === 'function') { window.switchLeadSet(want); setTimeout(go, 2500); } else go();
+  if ((window._leadSet || 'main') !== want && typeof window.switchLeadSet === 'function') { window.switchLeadSet(want); setTimeout(() => go(), 2500); } else go();
 }
+function ack(items) { try { promisifyRun('ackAssignPopups', window._authToken || '', items.map(x => x.id)).catch(() => {}); } catch (e) {   } }
+function title(items) {
+  const yes = items.filter(x => x.kind === 'yes'), n = items.reduce((t, x) => t + (x.count || 1), 0);
+  if (yes.length === items.length) return n === 1 ? 'A student wants your call' : n + ' students want your call';
+  if (items.every(x => x.kind === 'mgr')) return n === 1 ? 'New B2B lead for your branch' : n + ' new B2B leads for your branch';
+  if (yes.length) return n + ' things need you now';
+  return n === 1 ? 'New lead for you' : n + ' new leads for you';
+}
+function line(x, i) {
+  const mgrTo = x.kind === 'mgr' && x.to ? (x.to === 'unassigned' || x.to === 'B2B telecaller list' ? 'In the B2B list, ' + (x.to === 'unassigned' ? 'no counsellor yet' : 'telecaller calls first') : 'Assigned to ' + x.to) : '';
+  const other = x.branch && typeof viewerBranch !== 'undefined' && viewerBranch && x.branch !== viewerBranch ? x.branch : '';
+  const name = x.more ? 'And ' + x.count + ' more lead' + (x.count === 1 ? '' : 's') : x.count ? x.count + ' lead' + (x.count === 1 ? '' : 's') + ' from ' + (x.source || 'a bulk list') : x.name || 'A student';
+  const meta = [other, mgrTo, x.count ? '' : x.country, x.count || x.kind === 'yes' ? '' : x.source, x.kind === 'yes' ? 'asked in our email' : 'from ' + (x.by || 'your team'), ago(x.at)].filter(Boolean).join(' · ');
+  const tel = String(x.phone || '').replace(/[^0-9+]/g, '');
+  return '<div class="ap-item"><div class="t"><div class="n">' + esc(name) + '</div>' + (x.kind === 'yes' ? '<div class="w">Call ' + esc(x.note || 'today') + '</div>' : '') +
+    (tel ? '<div class="p"><a href="tel:' + esc(tel) + '">' + esc(x.phone) + '</a></div>' : '') + '<div class="m">' + esc(meta) + '</div></div>' + (x.leadId ? '<button class="ap-b" data-ap-open="' + i + '">Open</button>' : '') + '</div>';
+}
+
 function show(items) {
-  if (open || !items.length) return;
-  open = true;
-  const byWho = Array.from(new Set(items.map(x => x.by).filter(Boolean)));
-  const total = items.reduce((n, x) => n + (x.count || 1), 0), mgr = items.every(x => x.kind === 'mgr');
-  const bg = document.createElement('div'); bg.className = 'cmdk-backdrop open';
-  bg.innerHTML = `<div class="cmdk-box ap-box" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="preview-modal-header"><span id="apTitle" style="font-size:15px;font-weight:600;flex:1;">${mgr ? (total === 1 ? 'New B2B lead for your branch' : total + ' new B2B leads for your branch') : total === 1 ? 'New lead assigned to you' : total + ' new leads assigned to you'}</span></div><div class="s10-body">
-<div class="ap-head">From ${esc(byWho.join(', ') || 'your team')}</div>
-<div class="ap-list">${items.map((x, i) => `<div class="ap-item"><div class="t"><div class="n">${x.count ? esc(x.count + ' lead' + (x.count === 1 ? '' : 's') + ' from ' + (x.source || 'a bulk list')) : esc(x.name || 'A student')}</div>
-<div class="m">${[x.count ? '' : x.phone, x.count ? '' : x.source, x.kind === 'mgr' && x.to ? (x.to === 'unassigned' || x.to === 'B2B telecaller list' ? 'in the B2B list, ' + (x.to === 'unassigned' ? 'no counsellor yet' : 'telecaller calls first') : 'assigned to ' + x.to) : '', 'by ' + (x.by || 'your team'), ago(x.at)].filter(Boolean).map(esc).join(' · ')}</div></div>${x.leadId ? `<button class="um-btn" data-ap-open="${i}">Open</button>` : ''}</div>`).join('')}</div>
-<div class="s10-actions"><button class="um-btn primary" data-ap-ok>Got it</button></div></div></div>`;
-  document.body.appendChild(bg);
-  const done = () => {
-    bg.remove(); open = false;
-    try { promisifyRun('ackAssignPopups', window._authToken || '', items.map(x => x.id)).catch(() => {}); } catch (e) {   }
-  };
+  const old = open ? open.items : [], list = items.concat(old).sort((a, b) => (b.kind === 'yes') - (a.kind === 'yes'));
+  if (open) open.bg.remove();
+  const back = open ? open.back : document.activeElement;
+  const bg = document.createElement('div'); bg.className = 'cmdk-backdrop open'; bg.id = 'apBg';
+  const who = Array.from(new Set(list.filter(x => x.kind !== 'yes').map(x => x.by).filter(Boolean)));
+  const ask = canNote() && Notification.permission === 'default';
+  bg.innerHTML = '<div class="cmdk-box ap-box" role="dialog" aria-modal="true" aria-labelledby="apTitle"><div class="ap-top"><h2 id="apTitle">' + esc(title(list)) + '</h2><p>' + (list.every(x => x.kind === 'yes') ? 'They pressed the button in our email' : 'Assigned by ' + esc(who.join(', ') || 'your team') + '. The first call matters most.') + '</p></div><div class="ap-in"><div class="ap-list">' + list.map(line).join('') + '</div><div class="ap-acts">' +
+    (ask ? '<button class="ap-b" data-ap-ask>Turn on alerts</button>' : '') + '<button class="ap-b red" data-ap-ok>Got it</button></div></div></div>';
+  document.body.appendChild(bg); open = { bg: bg, items: list, back: back };
+  const done = () => { bg.remove(); open = null; ack(list); try { if (back && back.focus) back.focus(); } catch (e) {   } };
   bg.querySelector('[data-ap-ok]').onclick = done;
-  bg.querySelectorAll('[data-ap-open]').forEach(b => b.onclick = () => { const it = items[+b.dataset.apOpen]; done(); openLead(it); });
-  bg.addEventListener('keydown', e => { if (e.key === 'Escape') done(); });
+  bg.querySelectorAll('[data-ap-open]').forEach(b => b.onclick = () => { const it = list[+b.dataset.apOpen]; done(); openLead(it); });
+  const a = bg.querySelector('[data-ap-ask]'); if (a) a.onclick = () => { try { Notification.requestPermission().then(p => { a.textContent = p === 'granted' ? 'Alerts are on' : 'Alerts are blocked in the browser'; a.disabled = true; }); } catch (e) { a.remove(); } };
+  bg.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { done(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...bg.querySelectorAll('button, a[href]')], i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  });
   setTimeout(() => { const ok = bg.querySelector('[data-ap-ok]'); if (ok) ok.focus(); }, 50);
 }
+
+function drawClicks() {
+  let el = document.getElementById('apClicks');
+  if (!clicks.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'apClicks'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.innerHTML = '<div class="h"><span>' + (clicks.length === 1 ? 'Looking at your email now' : clicks.length + ' students clicked your email') + '</span><button class="ap-b" data-ap-cx>Close</button></div>' +
+    clicks.slice(0, 3).map((x, i) => '<div class="r"><span><b>' + esc(x.name) + '</b><small>' + esc([x.phone, ago(x.at)].filter(Boolean).join(' · ')) + '</small></span><button class="ap-b" data-ap-c="' + i + '">Open</button></div>').join('') + (clicks.length > 3 ? '<div class="r"><small>And ' + (clicks.length - 3) + ' more, in the bell at the top</small></div>' : '');
+  el.querySelector('[data-ap-cx]').onclick = () => { ack(clicks); clicks = []; drawClicks(); };
+  el.querySelectorAll('[data-ap-c]').forEach(b => b.onclick = () => { const it = clicks[+b.dataset.apC]; ack([it]); clicks = clicks.filter(x => x !== it); drawClicks(); openLead(it); });
+}
+function tellDesk(items) {
+  if (!canNote() || Notification.permission !== 'granted' || (!document.hidden && document.hasFocus())) return;
+  const x = items[0], head = items.every(y => y.kind === 'click') ? (items.length === 1 ? x.name + ' clicked your email' : items.length + ' students clicked your email') : title(items.filter(y => y.kind !== 'click'));
+  try { const n = new Notification(head, { body: items.slice(0, 3).map(y => y.name).filter(Boolean).join(', '), tag: 'ak-lead-' + x.id }); n.onclick = () => { try { window.focus(); } catch (e) {   } n.close(); }; } catch (e) {   }
+}
+function take(list) {
+  if (!(isCounsellor() || isManager())) return;
+  const items = (list || []).filter(x => x && !shown[x.id]); if (!items.length) return;
+  items.forEach(x => { shown[x.id] = 1; });
+  const c = items.filter(x => x.kind === 'click'), rest = items.filter(x => x.kind !== 'click');
+  if (c.length) { clicks = c.reverse().concat(clicks); drawClicks(); }
+  if (rest.length) show(rest);
+  try { if (typeof playChime === 'function') playChime(); } catch (e) {   }
+  tellDesk(rest.concat(c));
+}
+window.akAssignPop = take;
 function check() {
-  if (!(isCounsellor() || isManager()) || open || document.hidden || !window._authToken || typeof promisifyRun !== 'function') return;
-  promisifyRun('getAssignPopups', window._authToken).then(r => {
-    const items = ((r && r.items) || []).filter(x => !shown[x.id]);
-    items.forEach(x => { shown[x.id] = 1; });
-    show(items);
-  }).catch(() => {});
+  if (!(isCounsellor() || isManager()) || document.hidden || !window._authToken || typeof promisifyRun !== 'function') return;
+  promisifyRun('getAssignPopups', window._authToken).then(r => take(r && r.items)).catch(() => {});
 }
 setTimeout(check, 6000);
 setInterval(check, 60000);
@@ -16213,7 +16278,7 @@ body:not(.em-ok) #sidebar .nav-item[data-view="emails"] { display: none !importa
 .em-type span span { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .em-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
 .em-card h3 { font-size: 16px; font-weight: 600; margin: 0 0 12px; color: var(--ink); }
-.em-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 18px; align-items: start; }
+.em-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 660px); gap: 18px; align-items: start; }
 .em-f { display: block; margin-bottom: 14px; }
 .em-f > span { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
 .em-f input, .em-f select, .em-f textarea { width: 100%; box-sizing: border-box; min-height: 40px; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; background: var(--card); color: var(--ink); }
@@ -16224,9 +16289,6 @@ body:not(.em-ok) #sidebar .nav-item[data-view="emails"] { display: none !importa
 .em-ins button, .em-seg button { border: 1px solid var(--border); background: var(--card); color: var(--ink); border-radius: 9px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; }
 .em-seg { display: inline-flex; gap: 6px; }
 .em-seg button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
-.em-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 14px; }
-.em-photos button { border: 2px solid transparent; outline: 1px solid var(--border); border-radius: 10px; height: 54px; background: var(--canvas) center / cover; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); padding: 0; }
-.em-photos button.on { border-color: var(--red); outline-color: var(--red); }
 .em-count { display: flex; align-items: baseline; gap: 10px; background: var(--canvas); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 .em-count b { font-size: 26px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .em-check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 14px; cursor: pointer; color: var(--ink); }
@@ -16255,13 +16317,66 @@ body:not(.em-ok) #sidebar .nav-item[data-view="emails"] { display: none !importa
 .em-st { font-weight: 600; white-space: nowrap; }
 .em-st.go { color: #147A47; } .em-st.hot { color: #C41C29; }
 [data-theme="dark"] .em-st.go { color: #5CCB94; } [data-theme="dark"] .em-st.hot { color: #FF8088; }
-.em-nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 14px; }
+.em-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 14px; }
 .em-nums div { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
 .em-nums b { display: block; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 .em-nums span { font-size: 13px; color: var(--muted); }
+.em-sv { padding: 0; position: relative; }
+.em-sv [data-em-saved] { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 16px 40px 16px 16px; font: inherit; color: inherit; cursor: pointer; border-radius: 14px; }
+.em-sv [data-em-saved] span { font-size: 13px; color: var(--muted); }
+.em-x { position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; border: 0; background: none; cursor: pointer; border-radius: 8px; display: grid; place-items: center; }
+.em-x svg { width: 15px; height: 15px; margin: 0; stroke: var(--muted); }
+.em-x:hover { background: var(--canvas); }
+.em-again { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--ink); }
 .em-empty { padding: 26px 4px; color: var(--muted); font-size: 14px; }
-@media (max-width: 1080px) { .em-grid { grid-template-columns: minmax(0, 1fr); } .em-prev { position: static; } }
-@media (max-width: 640px) { .em-two { grid-template-columns: 1fr; } .em-types { grid-template-columns: 1fr; gap: 8px; } .em-type { min-height: 0; } .em-nums { grid-template-columns: 1fr 1fr; } .em-tbl .hm { display: none; } .em-card { padding: 16px 14px; } .em-tbl td, .em-tbl th { padding: 10px 6px; } }
+.em-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 18px; margin-bottom: 34px; align-items: start; }
+.em-pic { display: block; text-align: left; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: var(--ink); }
+.em-pic .pic { display: block; aspect-ratio: 4 / 5; border-radius: 14px; border: 1px solid var(--border); background: var(--canvas) top / cover; margin-bottom: 11px; transition: transform .18s, box-shadow .18s; }
+.em-pic:hover .pic, .em-pic:focus-visible .pic { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(18, 23, 43, .16); }
+.em-pic b { display: block; font-size: 15.5px; font-weight: 600; margin-bottom: 2px; }
+.em-pic > span:last-child { font-size: 13.5px; color: var(--muted); }
+.em-type.em-sv { align-items: center; }
+.em-sv .pic { flex: none; margin: 12px 0 12px 14px; width: 46px; height: 58px; border-radius: 7px; background: var(--canvas) top / cover; border: 1px solid var(--border); }
+.em-steps { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 5px; gap: 4px; margin-bottom: 16px; scroll-margin-top: 12px; }
+.em-steps button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.em-steps button:hover { background: var(--canvas); }
+.em-steps button i { font-style: normal; font-size: 13px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid currentColor; box-sizing: border-box; }
+.em-steps button.on { background: #12172B; color: #fff; }
+.em-steps button.todo i { background: #D9202E; border-color: #D9202E; color: #fff; }
+.em-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.em-looks button, .em-photos button { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; text-align: center; min-width: 0; }
+.em-looks button > span { display: block; aspect-ratio: 5 / 6; border-radius: 10px; background: var(--canvas) top / cover; margin-bottom: 6px; box-shadow: 0 0 0 1px var(--border); }
+.em-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 10px; }
+.em-photos button > span { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 10px; background: var(--canvas) center / cover; margin-bottom: 6px; box-shadow: 0 0 0 1px var(--border); overflow: hidden; }
+.em-photos button > span.auto { grid-template-columns: repeat(3, 1fr); place-items: stretch; gap: 2px; }
+.em-photos button > span.auto i { background: center / cover; }
+.em-photos svg { width: 22px; height: 22px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
+.em-looks button:hover > span, .em-photos button:hover > span { box-shadow: 0 0 0 2px var(--muted); }
+.em-looks button.on > span, .em-photos button.on > span { box-shadow: 0 0 0 3px #D9202E; }
+.em-looks button:focus-visible, .em-photos button:focus-visible, .em-steps button:focus-visible, .em-cols button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 10px; }
+.em-hint { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 10px 0 0; }
+.em-hint:empty { display: none; }
+.em-cols { display: flex; flex-wrap: wrap; gap: 6px; }
+.em-cols button { display: flex; align-items: center; gap: 8px; min-height: 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--ink); padding: 0 12px; font: inherit; font-size: 13.5px; cursor: pointer; }
+.em-cols button i { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px var(--border); }
+.em-cols button.on { box-shadow: 0 0 0 2px #D9202E; border-color: transparent; }
+.em-need { border-color: #D9202E; }
+.em-need.done { border-color: var(--border); }
+.em-f textarea[data-em="body"] { min-height: 250px; }
+[data-theme="dark"] .em-seg button.on { background: #F5F6F8; border-color: #F5F6F8; color: #12172B; }
+.em-need .em-hint { margin-top: -4px; }
+.em-btn.navy { background: #12172B; border-color: #12172B; color: #fff; }
+[data-theme="dark"] .em-btn.navy, [data-theme="dark"] .em-steps button.on { background: #F5F6F8; border-color: #F5F6F8; color: #12172B; }
+.em-next { width: 100%; min-height: 46px; font-size: 15px; }
+.em-try { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--canvas); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; color: var(--ink); }
+.em-warn { margin: 0 0 12px; }
+.em-warn:empty { display: none; }
+.em-inbox { cursor: pointer; }
+.em-ping > input, .em-ping > textarea, .em-ping > span { transition: box-shadow .2s; }
+.em-ping > input, .em-ping > textarea { box-shadow: 0 0 0 4px rgba(91, 141, 239, .35); }
+.em-btn.em-peek { display: none; }
+@media (max-width: 1080px) { .em-grid { grid-template-columns: minmax(0, 1fr); } .em-prev { position: static; display: none; } .em-btn.em-peek { display: block; } .em-grid.peek > #emPanel { display: none; } .em-grid.peek > .em-prev { display: block; } }
+@media (max-width: 640px) { .em-two { grid-template-columns: 1fr; } .em-types { grid-template-columns: 1fr; gap: 8px; } .em-pics { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .em-looks { grid-template-columns: repeat(3, 1fr); } .em-photos { grid-template-columns: repeat(3, 1fr); } .em-steps button { font-size: 13px; gap: 6px; flex-direction: column; padding: 7px 0; } .em-top h2 { flex: 1 1 40%; font-size: 23px; } .em-btn.em-peek { flex: 1 1 100%; } .em-type { min-height: 0; } .em-nums { grid-template-columns: 1fr 1fr; } .em-tbl .hm { display: none; } .em-card { padding: 16px 14px; } .em-tbl td, .em-tbl th { padding: 10px 6px; } }
 @media (max-width: 900px) { .s10-grid2 { grid-template-columns: minmax(0, 1fr); } .s10-suggest { left: 16px; right: 16px; max-width: none; } }
 </style>
 <script>
@@ -16409,56 +16524,109 @@ else renderWATemplates(data);
 }
 
 function mailHtml(d, o) {
+  const f = d.f || {}, A = o.photos || '';
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const fill = s => String(s == null ? '' : s).replace(/\{\{\s*(name|country|counsellor|branch)\s*\}\}/gi, (m, k) => o[k.toLowerCase()] || '');
+  const fill = s => String(s == null ? '' : s).replace(/\{\{\s*(name|country|counsellor|branch|intake|date|time|venue|event|festival|test)\s*\}\}/gi, (m, k) => { k = k.toLowerCase(); return /^(name|country|counsellor|branch)$/.test(k) ? k === 'country' && f.to ? f.to : o[k] || '' : f[k] || (o.edit ? '[' + k + ']' : ''); });
+  const E = k => o.edit ? ' data-e="' + k + '"' : '';
   const t = s => esc(fill(s)), rich = s => t(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   const C = { red: ['#F4F5F8', '#D9202E', '#12172B'], navy: ['#E9ECF3', '#12172B', '#12172B'], cream: ['#F6F0E6', '#C41C29', '#2B2016'] }[d.colour] || ['#F4F5F8', '#D9202E', '#12172B'];
   const F = 'font-family:Arial,Helvetica,sans-serif;', S = 'font-family:Georgia,\'Times New Roman\',serif;';
+  const look = ['photo', 'pass', 'invite', 'postcard', 'check', 'letter', 'card'].indexOf(d.look) !== -1 ? d.look : 'simple';
+  const T = (st, inner, w) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="' + (w || '100%') + '" style="' + st + '">' + inner + '</table>';
+  const img = (n, w, h, st) => '<img src="' + esc(A + n) + '" alt="" width="' + w + '" height="' + h + '" style="display:block;border:0;width:' + w + 'px;height:' + h + 'px;' + (st || '') + '">';
+  const to = String(f.to || o.country || '').replace(/^the /, ''), auto = { uk: 'uk', usa: 'usa', canada: 'canada', australia: 'australia', ireland: 'ireland', germany: 'germany', france: 'france', italy: 'italy', uae: 'uae', 'new zealand': 'newzealand' }[to.toLowerCase()] || 'wing', pick = d.photo === 'auto' ? auto : d.photo;
+  const own = d.photo === 'own' ? (/^https:/.test(d.photoUrl || '') ? d.photoUrl : '') : '', lib = !own && /^[a-z]+$/.test(pick || '') && pick !== 'none' && pick !== 'own' ? A + pick : '';
+  const wide = own || (lib ? lib + '.jpg' : ''), tall = own || (lib ? lib + '-tall.jpg' : '');
+
+  const serif = look === 'letter' || look === 'postcard' || look === 'card', P = (serif ? S + 'font-size:18px;line-height:29px;' : F + 'font-size:16px;line-height:26px;') + 'color:#3A4154;' + (look === 'card' ? 'text-align:center;' : '');
   const rows = [];
-  let list = [];
-  const flush = () => { if (list.length) rows.push('<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 18px;">' + list.map(x => '<tr><td width="20" valign="top" style="' + F + 'font-size:16px;line-height:26px;color:' + C[1] + ';">&bull;</td><td style="' + F + 'font-size:16px;line-height:26px;color:#3A4154;">' + rich(x) + '</td></tr>').join('') + '</table>'); list = []; };
-  let para = [];
-  const end = () => { if (para.length) rows.push('<p style="margin:0 0 18px;' + F + 'font-size:16px;line-height:26px;color:#3A4154;">' + para.map(rich).join('<br>') + '</p>'); para = []; };
+  let list = [], para = [];
+  const flush = () => {
+    if (list.length) rows.push(look === 'photo' ? T('margin:6px 0 24px;', list.map((x, i) => '<tr><td width="52" valign="top" style="padding:14px 0;border-top:1px solid #E4E7ED;' + S + 'font-size:34px;line-height:34px;color:' + C[1] + ';">' + (i + 1) + '</td><td valign="middle" style="padding:16px 0;border-top:1px solid #E4E7ED;' + F + 'font-size:17px;line-height:26px;color:' + C[2] + ';">' + rich(x) + '</td></tr>').join(''))
+      : look === 'check' || look === 'pass' || look === 'invite' ? T('margin:4px 0 22px;background:' + (look === 'check' ? '#FBF8F1' : '#F6F7FA') + ';border-radius:12px;', list.map((x, i) => '<tr><td width="38" valign="top" style="padding:' + (i ? 9 : 20) + 'px 0 ' + (i === list.length - 1 ? 20 : 9) + 'px 20px;">' + img('tick.png', 24, 24) + '</td><td valign="middle" style="padding:' + (i ? 9 : 20) + 'px 20px ' + (i === list.length - 1 ? 20 : 9) + 'px 0;' + F + 'font-size:16px;line-height:24px;color:' + C[2] + ';">' + rich(x) + '</td></tr>').join(''))
+      : T('margin:0 0 18px;', list.map(x => '<tr><td width="20" valign="top" style="' + P + 'color:' + C[1] + ';">&bull;</td><td style="' + P + '">' + rich(x) + '</td></tr>').join('')));
+    list = [];
+  };
+  const end = () => { if (para.length) rows.push('<p style="margin:0 0 18px;' + P + '">' + para.map(rich).join('<br>') + '</p>'); para = []; };
   String(d.body || '').split(/\r?\n/).forEach(l => { const m = /^\s*-\s+(.*)$/.exec(l); if (m) { end(); list.push(m[1]); } else if (!l.trim()) { end(); flush(); } else { flush(); para.push(l.trim()); } });
   end(); flush();
-  const photo = d.photo === 'own' ? (/^https:/.test(d.photoUrl || '') ? d.photoUrl : '') : /^[a-z]+$/.test(d.photo || '') && d.photo !== 'none' ? o.photos + d.photo + '.jpg' : '';
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + t(d.subject) + '</title></head>' +
-    '<body style="margin:0;padding:0;background:' + C[0] + ';">' +
-    '<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:' + C[0] + ';">' + t(d.pre) + '</div>' +
-    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:' + C[0] + ';"><tr><td align="center" style="padding:24px 12px;">' +
-    '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;background:#FFFFFF;border-radius:14px;overflow:hidden;">' +
-    '<tr><td style="padding:22px 32px;"><img src="' + esc(o.logo) + '" alt="Akbar Study Abroad" width="116" style="display:block;border:0;width:116px;height:auto;"></td></tr>' +
-    (photo ? '<tr><td><img src="' + esc(photo) + '" alt="" width="600" style="display:block;border:0;width:100%;height:auto;"></td></tr>' : '<tr><td style="padding:0 32px;"><div style="height:4px;line-height:4px;font-size:4px;background:' + C[1] + ';">&nbsp;</div></td></tr>') +
-    '<tr><td style="padding:34px 32px 10px;"><h1 style="margin:0 0 10px;' + S + 'font-weight:400;font-size:34px;line-height:40px;color:' + C[2] + ';">' + t(d.headline) + '</h1>' +
-    (d.sub ? '<p style="margin:0 0 22px;' + F + 'font-size:18px;line-height:27px;color:#5B6478;">' + t(d.sub) + '</p>' : '') + rows.join('') +
-    (d.button && d.link ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 26px;"><tr><td style="background:' + C[1] + ';border-radius:10px;"><a href="' + esc(o.link || d.link) + '" style="display:inline-block;padding:15px 28px;' + F + 'font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;">' + t(d.button) + '</a></td></tr></table>' : '') +
-    (d.sign ? '<p style="margin:0 0 24px;' + F + 'font-size:15px;line-height:24px;color:#3A4154;">' + String(d.sign).split(/\r?\n/).map(t).join('<br>') + '</p>' : '') + '</td></tr>' +
-    '<tr><td style="padding:20px 32px 26px;border-top:1px solid #E4E7ED;' + F + 'font-size:13px;line-height:20px;color:#5B6478;">Akbar Study Abroad &middot; <a href="https:\x2F\x2Fakbarstudy.com\x2F" style="color:#5B6478;">akbarstudy.com<\x2Fa><br>You get this email because you asked us about studying abroad. ' +
-    '<a href="' + esc(o.unsub || '#') + '" style="color:#5B6478;">Stop these emails</a></td></tr>' +
-    '</table></td></tr></table>' + (o.pixel ? '<img src="' + esc(o.pixel) + '" alt="" width="1" height="1" style="display:block;border:0;width:1px;height:1px;">' : '') + '</body></html>';
+  const words = o.edit ? '<div' + E('body') + '>' + rows.join('') + '</div>' : rows.join(''), mid = look === 'card' ? ' align="center"' : '';
+  const btn = (d.button && d.link ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0"' + mid + ' style="margin:8px ' + (mid ? 'auto' : '0') + ' 26px;"><tr><td style="background:' + C[1] + ';border-radius:10px;"><a' + E('button') + ' href="' + esc(o.link || d.link) + '" style="display:inline-block;padding:16px 30px;' + F + 'font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;">' + t(d.button) + '</a></td></tr></table>' : '') +
+    (d.ask ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0"' + mid + ' style="margin:' + (d.button && d.link ? '-12px' : '8px') + ' ' + (mid ? 'auto' : '0') + ' 26px;"><tr><td style="border:2px solid ' + C[2] + ';border-radius:10px;"><a' + E('ask') + ' href="' + esc(o.ask || '#') + '" style="display:inline-block;padding:13px 26px;' + F + 'font-size:16px;font-weight:bold;color:' + C[2] + ';text-decoration:none;">I am interested, call me</a></td></tr></table>' : '');
+  const sign = d.sign ? String(d.sign).split(/\r?\n/).map(t).join('<br>') : '', signP = sign ? '<p' + E('sign') + ' style="margin:0 0 24px;' + F + 'font-size:15px;line-height:24px;color:#3A4154;' + (mid ? 'text-align:center;' : '') + '">' + sign + '</p>' : '';
+  const H = (n, c, st) => '<h1 class="h"' + E('headline') + ' style="margin:0 0 10px;' + S + 'font-weight:400;font-size:' + n + 'px;line-height:' + Math.round(n * 1.14) + 'px;color:' + c + ';' + (st || '') + '">' + t(d.headline) + '</h1>';
+  const sub = (c, st) => d.sub ? '<p' + E('sub') + ' style="margin:0 0 22px;' + F + 'font-size:18px;line-height:27px;color:' + c + ';' + (st || '') + '">' + t(d.sub) + '</p>' : '';
+  const logo = light => '<img src="' + esc(light ? A + (light === 3 ? 'logo-white.png' : 'logo-light.png') : o.logo) + '" alt="Akbar Study Abroad" width="116" style="display:block;border:0;width:116px;height:auto;' + (light === 2 ? 'margin:0 auto;' : '') + '">';
+  const box = (inner, st, cls) => '<tr><td class="' + (cls || 'p') + '" style="' + (st || 'padding:34px 32px 10px;') + '">' + inner + '</td></tr>';
+
+  const hero = (h, inner, dark, al, deep) => '<tr><td' + E('photo') + ' background="' + esc(tall) + '" bgcolor="#12172B" valign="top" height="' + h + '" style="height:' + h + 'px;background-color:#12172B;background-image:url(\'' + esc(tall) + '\');background-position:center bottom;background-size:cover;">' +
+    T('height:' + h + 'px;background:linear-gradient(180deg,rgba(10,14,32,' + dark + ') 0%,rgba(10,14,32,' + (dark * (deep ? .9 : .62)).toFixed(2) + ') ' + (deep ? 58 : 40) + '%,rgba(10,14,32,0) ' + (deep ? 100 : 72) + '%);', '<tr><td class="p" valign="top"' + (al ? ' align="center"' : '') + ' style="padding:28px 32px;">' + inner + '</td></tr>') + '</td></tr>';
+  const small = (a, b, c, st, e) => '<span' + (e ? E(e) : '') + ' style="display:block;' + F + 'font-size:12px;line-height:18px;color:' + c + ';">' + a + '</span><span style="display:block;' + F + 'font-size:17px;line-height:24px;font-weight:bold;' + (st || '') + '">' + b + '</span>';
+  const foot = '<tr><td class="p" style="padding:20px 32px 26px;border-top:1px solid #E4E7ED;' + F + 'font-size:13px;line-height:20px;color:#5B6478;' + (mid ? 'text-align:center;' : '') + '">Akbar Study Abroad &middot; <a href="https:\x2F\x2Fakbarstudy.com\x2F" style="color:#5B6478;">akbarstudy.com<\x2Fa><br>You get this email because you asked us about studying abroad. ' +
+    '<a href="' + esc(o.unsub || '#') + '" style="color:#5B6478;">Stop these emails</a></td></tr>';
+  const card = (inner, bg, st) => T('max-width:600px;background:' + (bg || '#FFFFFF') + ';border-radius:16px;overflow:hidden;' + (st || ''), inner), gap = '<div style="height:16px;line-height:16px;font-size:16px;">&nbsp;</div>';
+  let page = C[0], main = '';
+  if (look === 'photo' && tall) {
+    main = card(hero(520, logo(1) + '<div style="height:26px;line-height:26px;font-size:1px;">&nbsp;</div>' + H(46, '#FFFFFF') + sub('#FFFFFF', 'max-width:420px;'), .88) + box(words + btn + signP) + foot);
+  } else if (look === 'pass') {
+    page = '#12172B';
+    const goes = /chosen/.test(to) || !to ? 'Your choice' : to, line = '1px dashed #C3C9D6', big = S + 'font-size:' + (goes.length > 12 ? 24 : 32) + 'px;line-height:38px;color:#12172B;';
+    main = T('max-width:600px;', (tall ? '' : box(logo(2), 'padding:10px 0 26px;')) + (tall ? '<tr><td style="border-radius:16px 16px 0 0;overflow:hidden;">' + T('', hero(360, logo(1) + '<div style="height:26px;line-height:26px;font-size:1px;">&nbsp;</div>' + H(40, '#FFFFFF') + sub('#FFFFFF'), .86, 0, 1)) + '</td></tr>' : box(H(40, '#FFFFFF', 'text-align:center;') + sub('#C5CBDA', 'text-align:center;'), 'padding:0 20px 8px;')) +
+      '<tr><td style="background:#FFFFFF;border-radius:' + (tall ? '0 0' : '16px 16px') + ' 16px 16px;">' + T('', '<tr><td class="p" style="background:' + (d.colour === 'navy' ? '#2A3354' : C[1]) + ';padding:13px 32px;' + (tall ? '' : 'border-radius:16px 16px 0 0;') + F + 'font-size:15px;line-height:20px;font-weight:bold;color:#FFFFFF;">Boarding pass</td><td class="p" align="right" style="background:' + (d.colour === 'navy' ? '#2A3354' : C[1]) + ';padding:13px 32px;' + (tall ? '' : 'border-radius:16px 16px 0 0;') + F + 'font-size:15px;line-height:20px;color:#FFFFFF;"' + E('f') + '>' + esc(f.intake || (o.edit ? '[intake]' : '')) + '</td></tr>') +
+      T('', '<tr><td class="p" valign="bottom" style="padding:26px 0 6px 32px;"><span style="' + F + 'font-size:12px;line-height:18px;color:#5B6478;">From</span><br><span style="' + big + '">India</span></td><td align="center" valign="bottom" style="padding:0 6px 14px;"><img src="' + esc(A) + 'route.png" alt="to" width="170" style="display:block;border:0;width:100%;max-width:170px;height:auto;"></td><td class="p" align="right" valign="bottom" style="padding:26px 32px 6px 0;"><span style="' + F + 'font-size:12px;line-height:18px;color:#5B6478;">To</span><br><span style="' + big + '">' + esc(goes) + '</span></td></tr>') +
+      T('', '<tr><td class="p" width="50%" valign="top" style="padding:14px 8px 8px 32px;">' + small('Student', esc(o.name === 'there' ? 'You' : o.name), '#5B6478', 'color:#12172B;') + '</td><td class="p" width="50%" valign="top" style="padding:14px 32px 8px 8px;">' + small(f.date ? 'Apply by' : 'Intake', esc(f.date || f.intake || (o.edit ? '[intake]' : '')), '#5B6478', 'color:' + (f.date ? '#C41C29' : '#12172B') + ';', 'f') + '</td></tr><tr><td class="p" valign="top" style="padding:8px 8px 24px 32px;">' + small('Counsellor', esc(o.counsellor), '#5B6478', 'color:#12172B;') + '</td><td class="p" valign="top" style="padding:8px 32px 24px 8px;">' + small('Starts at', esc(o.branch ? o.branch + ' office' : 'Our office'), '#5B6478', 'color:#12172B;') + '</td></tr>') +
+      T('', '<tr><td style="border-top:' + line + ';font-size:1px;line-height:1px;">&nbsp;</td></tr>' + '<tr><td align="center" style="padding:20px 20px 22px;">' + img('barcode.png', 240, 45, 'margin:0 auto;') + '</td></tr>') + '</td></tr>') + gap + card(box(words + btn + signP) + foot);
+  } else if (look === 'invite') {
+    page = C[0] === '#F6F0E6' ? '#F6F0E6' : '#EFEAE0';
+    const ink = d.colour === 'navy' ? '#12172B' : C[1], cell = (a, b, l) => '<td class="c" width="33%" valign="top" style="padding:14px 12px 14px ' + (l ? 16 : 0) + 'px;' + (l ? 'border-left:1px solid rgba(255,255,255,.3);' : '') + '">' + small(a, esc(b), '#FFFFFF', 'color:#FFFFFF;', 'f') + '</td>', bits = [['Date', f.date || (o.edit ? '[date]' : '')], ['Time', f.time], ['Place', f.venue || (o.edit ? '[venue]' : '')]].filter(x => x[1]);
+    main = card((wide ? '<tr><td' + E('photo') + '><img src="' + esc(wide) + '" alt="" width="600" style="display:block;border:0;width:100%;height:auto;"></td></tr>' : '') + box(logo(d.colour === 'navy' ? 1 : 3) + '<p style="margin:40px 0 8px;' + F + 'font-size:17px;line-height:24px;color:#FFFFFF;">' + (o.name && o.name !== 'there' ? esc(o.name) + ', you are invited' : 'You are invited') + '</p>' + H(52, '#FFFFFF', 'margin-bottom:14px;') + sub('#FFFFFF') + (bits.length ? T('margin:26px 0 8px;border-top:1px solid rgba(255,255,255,.3);', '<tr>' + bits.map((x, i) => cell(x[0], x[1], i)).join('') + '</tr>') : ''), 'padding:30px 32px 22px;background:' + ink + ';') +
+      '<tr><td style="border-top:3px dotted ' + page + ';background:' + ink + ';font-size:1px;line-height:1px;">&nbsp;</td></tr>' + box(T('', '<tr><td valign="middle">' + small('Admit', (o.name && o.name !== 'there' ? esc(o.name) : 'You') + ' and family', '#5B6478', 'color:#12172B;') + '</td><td align="right" valign="middle">' + img('barcode.png', 150, 40) + '</td></tr>'), 'padding:18px 32px;background:#FFFDF8;')) + gap + card(box(words + btn + signP) + foot);
+  } else if (look === 'postcard') {
+    page = d.colour === 'cream' ? '#EADFCB' : '#DDE3EC';
+    main = (tall ? card('<tr><td style="padding:14px;">' + T('', hero(390, H(44, '#FFFFFF', 'max-width:440px;'), .72)) + '</td></tr>', '#FFFFFF', 'border-radius:6px;') + gap : '') +
+      card(box(T('', '<tr><td valign="top" style="padding-right:12px;">' + logo() + '<p style="margin:26px 0 0;' + S + 'font-size:24px;line-height:32px;color:#12172B;">To ' + (o.name === 'there' ? 'you' : esc(o.name)) + '</p><p style="margin:2px 0 0;' + F + 'font-size:14px;line-height:21px;color:#5B6478;">From your friends at Akbar Study Abroad' + (o.branch ? ', ' + esc(o.branch) : '') + '</p></td><td class="pm" width="112" valign="bottom" align="right">' + img('postmark.png', 112, 59) + '</td><td width="80" valign="top" align="right">' + img('stamp.png', 76, 89) + '</td></tr>'), 'padding:26px 28px 20px;') +
+      box('<div style="border-top:1px solid #D8D0BF;height:24px;line-height:24px;font-size:1px;">&nbsp;</div>' + (tall ? '' : H(36, C[2])) + sub('#5B6478') + words + btn + signP, 'padding:0 28px 6px;') + foot.replace('20px 32px 26px', '20px 28px 26px'), '#FDFAF3', 'border-radius:6px;');
+  } else if (look === 'check') {
+    main = card(box(T('', '<tr><td>' + logo() + '</td></tr>'), 'padding:22px 32px;') + (wide ? '<tr><td' + E('photo') + '><img src="' + esc(wide) + '" alt="" width="600" style="display:block;border:0;width:100%;height:auto;"></td></tr>' : '') + box(H(40, C[2]) + sub('#5B6478') + words + btn + signP) + foot);
+  } else if (look === 'letter') {
+    page = d.colour === 'navy' ? '#DDE1EA' : '#E9DFCF';
+    main = card((wide ? '<tr><td' + E('photo') + '><img src="' + esc(wide) + '" alt="" width="600" style="display:block;border:0;width:100%;height:auto;"></td></tr>' : '') + box(logo() + '<div style="border-top:2px solid ' + C[2] + ';margin:22px 0 28px;height:3px;line-height:3px;font-size:1px;border-bottom:1px solid ' + C[2] + ';">&nbsp;</div>' + H(38, C[2]) + sub('#5B6478', S) + words + btn + T('margin:0 0 22px;', '<tr><td valign="middle"><p' + E('sign') + ' style="margin:0;' + S + 'font-size:18px;line-height:28px;color:#12172B;">' + sign + '</p></td><td width="92" align="right" valign="middle">' + img('seal.png', 84, 84) + '</td></tr>'), 'padding:32px 38px 6px;') + foot.replace('20px 32px 26px', '20px 38px 26px'), '#FFFDF8', 'border-radius:4px;');
+  } else if (look === 'card') {
+    page = '#0E1328';
+    const top = '<div style="height:26px;line-height:26px;font-size:1px;">&nbsp;</div>' + H(54, '#FFFFFF', 'text-align:center;') + sub('#F3E3C3', 'text-align:center;');
+    main = card((tall ? hero(520, logo(2) + top, .55, 1) : box(logo(2) + top, 'padding:36px 32px 26px;background:#12172B;border-bottom:3px solid #E3B565;')) + box(words + btn + signP, 'padding:38px 44px 8px;') + foot);
+  } else {
+    main = card(box(logo(), 'padding:22px 32px;') +
+      (wide ? '<tr><td' + E('photo') + '><img src="' + esc(wide) + '" alt="" width="600" style="display:block;border:0;width:100%;height:auto;"></td></tr>' : '<tr><td style="padding:0 32px;"><div style="height:4px;line-height:4px;font-size:4px;background:' + C[1] + ';">&nbsp;</div></td></tr>') + box(H(34, C[2]) + sub('#5B6478') + words + btn + signP) + foot);
+  }
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + t(d.subject) + '</title>' +
+    '<style>@media(max-width:480px){.p{padding-left:22px!important;padding-right:22px!important}.h{font-size:36px!important;line-height:41px!important}.pm{display:none!important}.c{display:block!important;width:auto!important;border-left:0!important;padding:8px 0!important}}</style></head>' +
+    '<body style="margin:0;padding:0;background:' + page + ';">' +
+    '<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:' + page + ';">' + t(d.pre) + '</div>' +
+    T('background:' + page + ';', '<tr><td align="center" style="padding:24px 12px;">' + main + '</td></tr>') + (o.pixel ? '<img src="' + esc(o.pixel) + '" alt="" width="1" height="1" style="display:block;border:0;width:1px;height:1px;">' : '') + '</body></html>';
 }
-const EM = { d: null, aud: null, kind: '', cc: '', count: null, phone: false, when: '', reply: '', busy: false, rep: null, req: 0 };
+const EM = { d: null, aud: null, kind: '', cc: '', count: null, phone: false, when: '', reply: '', busy: false, rep: null, req: 0, step: 0, wing: false };
 const EM_PHOTOS = /(^localhost|^127\.0\.0\.1|github\.io|akbarstudy\.com)$/.test(location.hostname) ? 'img/mail/' : 'https:\x2F\x2Fhanif-243.github.io\x2Fakbar-dashboard\x2Fimg\x2Fmail\x2F';
 const EM_LOGO = EM_PHOTOS + 'logo.png';
-const EM_C = [['UK', 'the UK', 'uk'], ['USA', 'the USA', 'usa'], ['Canada', 'Canada', 'canada'], ['Australia', 'Australia', 'australia'], ['Ireland', 'Ireland', 'ireland'], ['Germany', 'Germany', ''], ['New Zealand', 'New Zealand', ''], ['France', 'France', '']];
+const EM_C = [['UK', 'the UK', 'uk'], ['USA', 'the USA', 'usa'], ['Canada', 'Canada', 'canada'], ['Australia', 'Australia', 'australia'], ['Ireland', 'Ireland', 'ireland'], ['Germany', 'Germany', 'germany'], ['New Zealand', 'New Zealand', 'newzealand'], ['France', 'France', 'france'], ['Italy', 'Italy', 'italy', 0], ['UAE', 'the UAE', 'uae', 0]];
 const EM_WEB = 'https:\x2F\x2Fakbarstudy.com\x2F', EM_BOOK = EM_WEB + 'contact-us/';
 const EM_SIGN = '{{counsellor}}\nAkbar Study Abroad, {{branch}}';
 const emI = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 const EM_T = [
-['country', 'Study in a country', 'Courses, cities and how to start', '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', { subject: '{{name}}, your plan to study in {{country}}', pre: 'Courses, cost and visa, explained by a counsellor.', headline: 'Picture yourself in {{country}}', sub: 'The right course, the right city, and a budget that works.', body: 'Hi {{name}},\n\nYou asked us about studying in {{country}}. A good plan starts with three answers:\n\n- **Which course** fits your marks and your goal\n- **What it costs**, with fees and living together\n- **Which documents** to start on now\n\nSit with a counsellor for one session and leave with all three.', button: 'Plan my studies', photo: 'uk' }],
-['intake', 'Intake open', 'Applications and last dates', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', { subject: 'Applications are open for [INTAKE]', pre: 'Shortlist now and send your papers before the last date.', headline: 'The [INTAKE] intake is open', sub: 'Last date to apply with us: [DATE].', body: 'Hi {{name}},\n\nApplications to study in {{country}} are open for **[INTAKE]**. Popular courses fill early, so it helps to start now.\n\nKeep these ready:\n\n- Mark sheets and certificates\n- Passport\n- English test score, or your test date\n\nWe check your papers and tell you which universities to try.', button: 'Check my options', photo: 'canada' }],
-['talk', 'Free counselling', 'Invite to a one to one session', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', { subject: '{{name}}, shall we plan this together?', pre: 'One free session with a counsellor, at our office or online.', headline: 'Half an hour can save you months', sub: 'A free session with a counsellor, at our office or online.', body: 'Hi {{name}},\n\nCountry, course, budget, visa. It is a lot to work out alone.\n\nBring your mark sheets and your questions. Bring your parents too. Your counsellor will compare the options with you and write down a clear plan.', button: 'Book my free session', photo: 'ireland' }],
-['event', 'Fair or seminar', 'Meet universities, open day', '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M2 20h20"/>', { subject: 'You are invited: [EVENT NAME]', pre: '[DATE], [VENUE]. Bring your mark sheets.', headline: '[EVENT NAME]', sub: '[DATE], [TIME] at [VENUE]', body: 'Hi {{name}},\n\nMeet the university teams face to face and ask them anything about courses, fees and scholarships.\n\n- Bring your mark sheets\n- Bring your parents\n- Get your questions answered on the spot\n\nPlaces are limited, so please tell us you are coming.', button: 'Save my place', photo: 'usa' }],
-['money', 'Scholarships', 'Help with fees', '<circle cx="12" cy="9" r="5"/><path d="M9 13.500L7.500 21l4.500-2.500 4.500 2.500L15 13.500"/>', { subject: 'Scholarships to study in {{country}}', pre: 'Ask before you decide it costs too much.', headline: 'Look at scholarships first', sub: 'Many students skip them because they think they will not get one.', body: 'Hi {{name}},\n\nBefore you decide that studying in {{country}} costs too much, check what help there is.\n\n- Which scholarships match your marks\n- What each one asks for\n- When to apply\n\nTell us your marks and we will go through the list with you.', button: 'See scholarships', photo: 'australia', link: EM_WEB + 'scholarships/' }],
-['test', 'IELTS or PTE', 'Test preparation classes', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/>', { subject: 'Your English test, sorted', pre: 'New batch starts [DATE].', headline: 'Get your score before the deadline', sub: 'New [IELTS OR PTE] batch starts [DATE].', body: 'Hi {{name}},\n\nMost universities in {{country}} ask for an English test. The earlier you have your score, the more choices you have.\n\n- Which test to take\n- What score your course needs\n- Classes and practice tests\n\nReply to this email or book a place below.', button: 'Join the batch', photo: 'none' }],
-['visa', 'Visa help', 'Documents and interview', '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>', { subject: 'Your student visa, step by step', pre: 'We check every document before you submit.', headline: 'Get your visa papers right the first time', sub: 'Your counsellor checks every document with you.', body: 'Hi {{name}},\n\nA small mistake in the papers can cost you weeks. We help you with:\n\n- The document checklist for {{country}}\n- Bank statements and funds\n- The form and the interview\n\nCome in with what you have. We will tell you what is missing.', button: 'Check my documents', photo: 'none' }],
-['again', 'Check in again', 'Students who went quiet', '<path d="M4 12a8 8 0 1 1 2.500 5.800"/><path d="M4 20v-5h5"/>', { subject: 'Still thinking about studying abroad, {{name}}?', pre: 'Your plan may have changed. We can help either way.', headline: 'Is studying abroad still on your mind?', sub: 'Plans change. We are happy to start again with you.', body: 'Hi {{name}},\n\nYou spoke to us some time ago about studying in {{country}}. If you are still thinking about it, now is a good time to look at the next intake.\n\nIf your plan has changed, just reply and tell us. It takes one line.', button: 'Talk to my counsellor', photo: 'canada' }],
-['wish', 'Festival greeting', 'A warm wish, nothing to sell', '<path d="M12 3c2 3 2 5 0 7-2-2-2-4 0-7z"/><path d="M4 13h16c0 4-3.500 7-8 7s-8-3-8-7z"/>', { subject: 'Happy [FESTIVAL], {{name}}', pre: 'Warm wishes from all of us at Akbar Study Abroad.', headline: 'Happy [FESTIVAL]', sub: 'From all of us at Akbar Study Abroad', body: 'Hi {{name}},\n\nWishing you and your family a happy [FESTIVAL]. May the year ahead bring you closer to the place you want to be.', button: '', photo: 'none' }]
+['country', 'Study in a country', 'Courses, cities and how to start', '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', { subject: '{{name}}, your plan to study in {{country}}', pre: 'Courses, cost and visa, explained by a counsellor.', headline: 'Picture yourself in {{country}}', sub: 'The right course, the right city, and a budget that works.', body: 'Hi {{name}},\n\nYou asked us about studying in {{country}}. A good plan starts with three answers:\n\n- **Which course** fits your marks and your goal\n- **What it costs**, with fees and living together\n- **Which documents** to start on now\n\nSit with a counsellor for one session and leave with all three.', button: 'Plan my studies', look: 'photo', photo: 'auto' }],
+['intake', 'Intake open', 'Applications and last dates', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', { subject: 'Applications are open for {{intake}}', pre: 'Shortlist now and send your papers before the last date.', headline: 'Your seat for {{intake}} is waiting', sub: 'Applications are open. Popular courses fill early.', body: 'Hi {{name}},\n\nApplications to study in {{country}} are open for **{{intake}}**. The last date to apply with us is **{{date}}**.\n\nKeep these ready:\n\n- Mark sheets and certificates\n- Passport\n- English test score, or your test date\n\nWe check your papers and tell you which universities to try.', button: 'Check my options', look: 'pass', photo: 'auto' }],
+['talk', 'Free counselling', 'Invite to a one to one session', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', { subject: '{{name}}, shall we plan this together?', pre: 'One free session with a counsellor, at our office or online.', headline: 'Half an hour can save you months', sub: 'A free session with a counsellor, at our office or online.', body: 'Hi {{name}},\n\nCountry, course, budget, visa. It is a lot to work out alone.\n\nBring your mark sheets and your questions. Bring your parents too. Your counsellor will compare the options with you and write down a clear plan.', button: 'Book my free session', look: 'photo', photo: 'desk' }],
+['event', 'Fair or seminar', 'Meet universities, open day', '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M2 20h20"/>', { subject: 'You are invited: {{event}}', pre: '{{date}}, {{venue}}. Bring your mark sheets.', headline: '{{event}}', sub: 'Meet the universities face to face, all in one place.', body: 'Hi {{name}},\n\nMeet the university teams face to face and ask them anything about courses, fees and scholarships.\n\n- Bring your mark sheets\n- Bring your parents\n- Get your questions answered on the spot\n\nPlaces are limited, so please tell us you are coming.', button: 'Save my place', look: 'invite', photo: 'none' }],
+['money', 'Scholarships', 'Help with fees', '<circle cx="12" cy="9" r="5"/><path d="M9 13.500L7.500 21l4.500-2.500 4.500 2.500L15 13.500"/>', { subject: 'Scholarships to study in {{country}}', pre: 'Ask before you decide it costs too much.', headline: 'Look at scholarships first', sub: 'Many students skip them because they think they will not get one.', body: 'Hi {{name}},\n\nBefore you decide that studying in {{country}} costs too much, check what help there is.\n\n- Which scholarships match your marks\n- What each one asks for\n- When to apply\n\nTell us your marks and we will go through the list with you.', button: 'See scholarships', look: 'letter', photo: 'letters', link: EM_WEB + 'scholarships/' }],
+['test', 'IELTS or PTE', 'Test preparation classes', '<path d="M5 4h11l3 3v13H5z"/><path d="M8 11h8M8 15h5"/>', { subject: 'Your English test, sorted', pre: 'New batch starts {{date}}.', headline: 'Get your score before the deadline', sub: 'New {{test}} batch starts {{date}}.', body: 'Hi {{name}},\n\nMost universities in {{country}} ask for an English test. The earlier you have your score, the more choices you have.\n\n- Which test to take\n- What score your course needs\n- Classes and practice tests\n\nReply to this email or book a place below.', button: 'Join the batch', look: 'check', photo: 'papers' }],
+['visa', 'Visa help', 'Documents and interview', '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>', { subject: 'Your student visa, step by step', pre: 'We check every document before you submit.', headline: 'Get your visa papers right the first time', sub: 'Your counsellor checks every document with you.', body: 'Hi {{name}},\n\nA small mistake in the papers can cost you weeks. We help you with:\n\n- The document checklist for {{country}}\n- Bank statements and funds\n- The form and the interview\n\nCome in with what you have. We will tell you what is missing.', button: 'Check my documents', look: 'check', photo: 'wallet' }],
+['again', 'Check in again', 'Students who went quiet', '<path d="M4 12a8 8 0 1 1 2.500 5.800"/><path d="M4 20v-5h5"/>', { subject: 'Still thinking about studying abroad, {{name}}?', pre: 'Your plan may have changed. We can help either way.', headline: 'Is studying abroad still on your mind?', sub: 'Plans change. We are happy to start again with you.', body: 'Hi {{name}},\n\nYou spoke to us some time ago about studying in {{country}}. If you are still thinking about it, now is a good time to look at the next intake.\n\nIf your plan has changed, just reply and tell us. It takes one line.', button: 'Talk to my counsellor', look: 'postcard', photo: 'auto' }],
+['wish', 'Festival greeting', 'A warm wish, nothing to sell', '<path d="M12 3c2 3 2 5 0 7-2-2-2-4 0-7z"/><path d="M4 13h16c0 4-3.500 7-8 7s-8-3-8-7z"/>', { subject: 'Happy {{festival}}, {{name}}', pre: 'Warm wishes from all of us at Akbar Study Abroad.', headline: 'Happy {{festival}}', sub: 'From all of us at Akbar Study Abroad', body: 'Hi {{name}},\n\nWishing you and your family a happy {{festival}}. May the year ahead bring you closer to the place you want to be.', button: '', look: 'card', photo: 'lamps' }]
 ];
 const emVars = () => ({ name: 'Aisha', country: 'the UK', counsellor: window._viewerName || 'Rahul', branch: (EM.aud && EM.aud.branch) || (tabCache.emails && tabCache.emails.branch) || 'Kochi', photos: EM_PHOTOS, logo: EM_LOGO });
-const emFill = s => { const v = emVars(); return String(s || '').replace(/\{\{\s*(name|country|counsellor|branch)\s*\}\}/gi, (m, k) => v[k.toLowerCase()] || ''); };
+const emFill = s => { const v = emVars(), f = (EM.d && EM.d.f) || {}; if (f.to) v.country = f.to; return String(s || '').replace(/\{\{\s*(intake|date|time|venue|event|festival|test)\s*\}\}/gi, (m, k) => f[k.toLowerCase()] || '[' + k.toLowerCase() + ']').replace(/\{\{\s*(name|country|counsellor|branch)\s*\}\}/gi, (m, k) => v[k.toLowerCase()] || ''); };
 const emBlank = () => { const d = EM.d, m = [d.subject, d.pre, d.headline, d.sub, d.body, d.button, d.sign].join(' ').match(/\[[A-Z][A-Z ,\/]+\]/); return m ? m[0] : ''; };
-const emBad = () => { const d = EM.d, b = emBlank(); return !d.subject.trim() ? 'Write a subject line.' : !d.headline.trim() || !d.body.trim() ? 'Write a headline and a message.' : b ? 'Fill in ' + b + ' first. It is still in your email.' : d.button && !/^https:/.test(d.link) ? 'The button link must start with https.' : d.photo === 'own' && !/^https:/.test(d.photoUrl || '') ? 'Paste your photo link, starting with https.' : ''; };
+const emBad = () => { const d = EM.d, b = emBlank(), gap = emNeeds().find(k => !(d.f[k] || '').trim()); return !d.subject.trim() ? 'Write a subject line.' : EM.aud && EM.aud.resendOf && d.subject.trim().toLowerCase() === EM.first.trim().toLowerCase() ? 'Write a new subject line. They did not open the last one.' : !d.headline.trim() || !d.body.trim() ? 'Write a headline and a message.' : gap ? 'Fill in ' + EM_DET[gap][2] + ' first, in step 2.' : b ? 'Fill in ' + b + ' first. It is still in your email.' : d.button && !/^https:/.test(d.link) ? 'The button link must start with https.' : d.photo === 'own' && !/^https:/.test(d.photoUrl || '') ? 'Paste your photo link, starting with https.' : ''; };
 function emSub(on) { const s = $('s10Sub'); if (s) s.textContent = on ? 'Send a good-looking email to a group of students, then see who opened it.' : 'WhatsApp messages open pre-filled — you press send. Nothing is sent automatically.'; }
 
 function renderEmails(h) {
@@ -16467,82 +16635,178 @@ function renderEmails(h) {
   if (EM.d) return emEditor();
   const st = c => c.status === 'stopped' ? '<span class="em-st">Stopped</span>' : c.waiting ? (new Date(c.sendAt) > new Date() ? '<span class="em-st">' + esc(fmtWhen(c.sendAt)) + '</span>' : '<span class="em-st go">Sending, ' + fmtN(c.waiting) + ' left</span>') : '<span class="em-st">Sent</span>';
   const pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
-  body.innerHTML = `<div class="em-head"><h2>What do you want to send?</h2><span class="em-left">${fmtN(h.left)} emails left today</span></div>
-<div class="em-types">${EM_T.map(t => `<button class="em-type" data-em-type="${t[0]}">${emI(t[3])}<span><b>${t[1]}</b><span>${t[2]}</span></span></button>`).join('')}</div>
+  body.innerHTML = `<div class="em-head"><h2>Choose an email to send</h2><span class="em-left">${fmtN(h.left)} emails left today</span></div>
+<div class="em-pics">${EM_T.map(t => `<button class="em-pic" data-em-type="${t[0]}"><span class="pic" style="background-image:url('${EM_PHOTOS}t-${t[0]}.jpg')"></span><b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>
+${(h.saved || []).length ? `<div class="em-head"><h2>Your saved emails</h2></div><div class="em-types">${h.saved.map(x => `<div class="em-type em-sv"><i class="pic" style="background-image:url('${emThumb((x.design || {}).look)}')"></i><button data-em-saved="${esc(x.id)}"><b>${esc(x.name)}</b><span>${x.mine ? (x.shared ? 'Shared with all branches' : 'Only you') : 'From ' + esc(x.by) + (x.branch ? ', ' + esc(x.branch) : '')}</span></button>${x.canRemove ? `<button class="em-x" data-em-rm="${esc(x.id)}" aria-label="Remove ${esc(x.name)}" title="Remove">${emI('<path d="M6 6l12 12M18 6L6 18"/>')}</button>` : ''}</div>`).join('')}</div>` : ''}
 <div class="em-head"><h2>Sent emails</h2></div>
-<div class="em-card" style="padding:6px 8px;">${h.items.length ? `<table class="em-tbl"><thead><tr><th>Email</th><th class="hm">Status</th><th class="n">Sent</th><th class="n">Opened</th><th class="n">Clicked</th></tr></thead><tbody>${h.items.map(c => `<tr data-em-open="${esc(c.id)}" tabindex="0"><td><b style="font-weight:600;">${esc(emFill(c.subject).replace('Aisha', 'Student'))}</b><small>${esc(fmtDate(c.at))} by ${esc(c.by)}${c.branch ? ', ' + esc(c.branch) : ''}</small></td><td class="hm">${st(c)}</td><td class="n">${fmtN(c.sent)}</td><td class="n">${fmtN(c.opened)}<small>${pc(c.opened, c.sent)}</small></td><td class="n">${fmtN(c.clicked)}<small>${pc(c.clicked, c.sent)}</small></td></tr>`).join('')}</tbody></table>` : '<div class="em-empty">No emails sent yet. Pick one above to start.</div>'}</div>`;
+<div class="em-card" style="padding:6px 8px;">${h.items.length ? `<table class="em-tbl"><thead><tr><th>Email</th><th class="hm">Status</th><th class="n">Sent</th><th class="n">Opened</th><th class="n">Clicked</th></tr></thead><tbody>${h.items.map(c => `<tr data-em-open="${esc(c.id)}" tabindex="0"><td><b style="font-weight:600;">${esc(emFill(c.subject).replace('Aisha', 'Student'))}</b><small>${esc(fmtDate(c.at))} by ${esc(c.by)}${c.branch ? ', ' + esc(c.branch) : ''}</small></td><td class="hm">${st(c)}</td><td class="n">${fmtN(c.sent)}</td><td class="n">${fmtN(c.opened)}<small>${pc(c.opened, c.sent)}</small></td><td class="n">${fmtN(c.clicked)}<small>${c.wants ? fmtN(c.wants) + ' want a call' : pc(c.clicked, c.sent)}</small></td></tr>`).join('')}</tbody></table>` : '<div class="em-empty">No emails sent yet. Pick one above to start.</div>'}</div>`;
   body.querySelectorAll('[data-em-type]').forEach(b => b.onclick = () => emStart(b.dataset.emType));
+  body.querySelectorAll('[data-em-saved]').forEach(b => b.onclick = () => { const x = h.saved.find(y => y.id === b.dataset.emSaved); emLoad(x.design, x.name); });
+  body.querySelectorAll('[data-em-rm]').forEach(b => b.onclick = () => { const x = h.saved.find(y => y.id === b.dataset.emRm); if (!confirm('Remove "' + x.name + '" from the saved emails?')) return; b.disabled = true; run('removeMailDesign', x.id).then(() => { showToast('Removed', 'success'); reloadTab('emails'); }).catch(e => { b.disabled = false; showToast(errMsg(e), 'error'); }); });
   body.querySelectorAll('[data-em-open]').forEach(b => { b.onclick = () => emOpen(b.dataset.emOpen); b.onkeydown = e => { if (e.key === 'Enter') emOpen(b.dataset.emOpen); }; });
 }
 function emStart(kind) {
   const t = EM_T.find(x => x[0] === kind), h = tabCache.emails || {};
   EM.kind = kind; EM.cc = ''; EM.when = ''; EM.count = null; EM.reply = h.me || '';
-  EM.d = Object.assign({ colour: 'red', photoUrl: '', link: EM_BOOK, sign: EM_SIGN }, t[4]);
+  EM.d = Object.assign({ colour: 'red', photoUrl: '', link: EM_BOOK, sign: EM_SIGN, ask: kind !== 'wish' }, t[4], { f: {} });
+  EM.step = 0; EM.wing = false;
   EM.aud = { branch: h.branch || '', status: 'All', country: '', fresh: 0, quiet: kind === 'again' ? 30 : 0, clicked: false, lists: false };
+  EM.name = ''; EM.first = '';
   emEditor(); emCount(); window.scrollTo(0, 0);
 }
+
+function emLoad(design, title, again) {
+  emStart('country'); EM.kind = ''; EM.name = title || '';
+  EM.d = Object.assign({ colour: 'red', photoUrl: '', link: EM_BOOK, sign: EM_SIGN, pre: '', sub: '', button: '', ask: false, photo: 'none', look: 'simple' }, design, { f: Object.assign({}, design.f) });
+  EM.step = 1; if (EM.d.f.to) EM.cc = (EM_C.find(c => c[1] === EM.d.f.to) || [''])[0];
+  if (again) { EM.aud = { resendOf: again.id, branch: EM.aud.branch }; EM.first = EM.d.subject; emCount(); }
+  emEditor();
+}
+function emSave() {
+  const m = modal('Save this email', `<label class="em-f"><span>Name</span><input id="emSvName" maxlength="60" value="${esc(EM.name || '')}" placeholder="For example, UK January follow up"></label><label class="em-check"><input type="checkbox" id="emSvShare">Share with managers in all branches</label><p style="margin:0;font-size:13.5px;color:var(--muted);">Saving with the same name replaces your old one.</p><div class="em-acts" style="justify-content:flex-end;"><button class="em-btn" id="emSvNo">Cancel</button><button class="em-btn red" id="emSvYes">Save</button></div>`, 440);
+  const nm = m.querySelector('#emSvName'); nm.focus();
+  m.querySelector('#emSvNo').onclick = closeModal;
+  m.querySelector('#emSvYes').onclick = e => {
+    const name = nm.value.trim(); if (!name) { nm.focus(); showToast('Give it a name.', 'error'); return; }
+    e.target.disabled = true; e.target.textContent = 'Saving…';
+    run('saveMailDesign', { name: name, shared: m.querySelector('#emSvShare').checked, design: EM.d }).then(() => { EM.name = name; closeModal(); showToast('Saved. You will find it on the first Emails page.', 'success'); run('getMailHome').then(x => { tabCache.emails = x; }).catch(() => {}); }).catch(x => { e.target.disabled = false; e.target.textContent = 'Save'; showToast(errMsg(x), 'error'); });
+  };
+}
+const EM_LOOKS = [['photo', 'Big photo', 'country'], ['pass', 'Boarding pass', 'intake'], ['invite', 'Invitation', 'event'], ['postcard', 'Postcard', 'again'], ['letter', 'Letter', 'money'], ['check', 'Checklist', 'visa'], ['card', 'Greeting card', 'wish'], ['simple', 'Simple', 'simple']];
+const EM_PH = [['auto', 'Their country'], ['uk', 'UK'], ['usa', 'USA'], ['canada', 'Canada'], ['australia', 'Australia'], ['ireland', 'Ireland'], ['germany', 'Germany'], ['france', 'France'], ['italy', 'Italy'], ['uae', 'Dubai'], ['newzealand', 'New Zealand'], ['wing', 'Flight'], ['desk', 'Study desk'], ['papers', 'Paperwork'], ['wallet', 'Travel papers'], ['letters', 'Letters'], ['lamps', 'Diwali lamps'], ['winter', 'Winter'], ['none', 'No photo'], ['own', 'My own']];
+const EM_DET = { intake: ['Intake', 'September 2027', 'the intake'], date: ['Date', '15 January 2027', 'the date'], time: ['Time', '11 AM to 4 PM', 'the time'], venue: ['Place', 'Kochi office', 'the place'], event: ['Event name', 'UK University Day', 'the event name'], festival: ['Festival', 'Diwali', 'the festival'], test: ['Test', 'IELTS', 'the test name'] };
+const EM_STEPS = ['Look', 'Words', 'Students', 'Send'];
+const emThumb = l => EM_PHOTOS + 't-' + ((EM_LOOKS.find(x => x[0] === l) || EM_LOOKS[7])[2]) + '.jpg';
+
+const emNeeds = () => { const d = EM.d, w = [d.subject, d.pre, d.headline, d.sub, d.body, d.button, d.sign].join(' '); return Object.keys(EM_DET).filter(k => new RegExp('\\{\\{\\s*' + k + '\\s*\\}\\}', 'i').test(w) || (d.look === 'pass' && k === 'intake') || (d.look === 'invite' && (k === 'date' || k === 'venue'))); };
+const emOpt = (list, v) => list.map(x => `<option value="${esc(x[0])}" ${String(x[0]) === String(v) ? 'selected' : ''}>${esc(x[1])}</option>`).join('');
 function emEditor() {
-  const h = tabCache.emails || {}, d = EM.d, a = EM.aud, body = $('s10Body');
-  const opt = (list, v) => list.map(x => `<option value="${esc(x[0])}" ${String(x[0]) === String(v) ? 'selected' : ''}>${esc(x[1])}</option>`).join('');
-  const f = (k, label, max, area) => `<label class="em-f"><span>${label}${max ? `<i style="font-style:normal;" data-em-len="${k}">${d[k].length}/${max}</i>` : ''}</span>${area ? `<textarea data-em="${k}">${esc(d[k])}</textarea>` : `<input data-em="${k}" value="${esc(d[k])}">`}</label>`;
-  body.innerHTML = `<div class="em-head"><button class="em-btn" id="emBack">Back</button><h2>${esc((EM_T.find(t => t[0] === EM.kind) || ['', 'New email'])[1])}</h2></div>
-<div class="em-grid"><div>
-<div class="em-card"><h3>1. Write it</h3>
-<label class="em-f"><span>Country in this email</span><select id="emCc">${opt([['', 'Each student\u2019s own country']].concat(EM_C.map(c => [c[0], c[0]])), EM.cc)}</select></label>
-${f('subject', 'Subject line', 60)}${f('pre', 'Small line after the subject', 100)}${f('headline', 'Headline', 60)}${f('sub', 'Line under the headline')}${f('body', 'Message', 0, true)}
-<div class="em-ins">Add <button data-em-ins="{{name}}">Student name</button><button data-em-ins="{{country}}">Their country</button><button data-em-ins="{{counsellor}}">Their counsellor</button><span>Start a line with - for a list. Put **two stars** around words to make them bold</span></div>
-<div class="em-two">${f('button', 'Button words')}${f('link', 'Button opens')}</div>
-<div class="em-f" style="margin-bottom:8px;"><span>Photo</span></div>
-<div class="em-photos">${EM_C.filter(c => c[2]).map(c => `<button data-em-photo="${c[2]}" class="${d.photo === c[2] ? 'on' : ''}" aria-label="${c[0]} photo" title="${c[0]}" style="background-image:url('${EM_PHOTOS}${c[2]}.jpg')"></button>`).join('')}<button data-em-photo="none" class="${d.photo === 'none' ? 'on' : ''}">None</button><button data-em-photo="own" class="${d.photo === 'own' ? 'on' : ''}">My link</button></div>
-${d.photo === 'own' ? f('photoUrl', 'Photo link (https)') : ''}
-<div class="em-f" style="margin-bottom:0;"><span>Colour</span><div class="em-seg">${[['red', 'Akbar red'], ['navy', 'Navy'], ['cream', 'Warm cream']].map(c => `<button data-em-col="${c[0]}" class="${d.colour === c[0] ? 'on' : ''}">${c[1]}</button>`).join('')}</div></div>
-</div>
-<div class="em-card"><h3>2. Who gets it</h3>
-<div class="em-two">
-<label class="em-f"><span>Branch</span><select data-em-aud="branch" ${h.branch ? 'disabled' : ''}>${opt((h.branch ? [] : [['', 'All branches']]).concat((h.branches || []).map(b => [b, b])), a.branch)}</select></label>
-<label class="em-f"><span>Lead status</span><select data-em-aud="status">${opt([['All', 'All except Junk'], ['New', 'New'], ['Hot', 'Hot'], ['Warm', 'Warm'], ['Cold', 'Cold']], a.status)}</select></label>
-<label class="em-f"><span>Interested in</span><select data-em-aud="country">${opt([['', 'Any country']].concat(EM_C.map(c => [c[0], c[0]])), a.country)}</select></label>
-<label class="em-f"><span>Enquired</span><select data-em-aud="fresh">${opt([[0, 'Any time'], [7, 'In the last 7 days'], [30, 'In the last 30 days'], [90, 'In the last 90 days'], [180, 'In the last 6 months']], a.fresh)}</select></label>
-<label class="em-f"><span>Last contact</span><select data-em-aud="quiet">${opt([[0, 'Any time'], [14, 'Quiet for 14 days'], [30, 'Quiet for 30 days'], [60, 'Quiet for 60 days'], [90, 'Quiet for 90 days']], a.quiet)}</select></label>
-<div style="align-self:end;"><label class="em-check"><input type="checkbox" data-em-aud="clicked" ${a.clicked ? 'checked' : ''}>Only if they clicked an earlier email</label><label class="em-check"><input type="checkbox" data-em-aud="lists" ${a.lists ? 'checked' : ''}>Include uploaded lists too</label></div>
-</div><div class="em-count" id="emCount" aria-live="polite"></div></div>
-<div class="em-card"><h3>3. Test and send</h3>
+  const a = EM.aud, body = $('s10Body');
+  body.innerHTML = `<div class="em-head em-top"><button class="em-btn" id="emBack">Back</button><h2>${esc((EM_T.find(t => t[0] === EM.kind) || ['', a.resendOf ? 'Send again' : EM.name || 'New email'])[1])}</h2><button class="em-btn" id="emSv">Save for later</button><button class="em-btn em-peek" id="emPeek">See the email</button></div>
+<div class="em-steps" role="tablist">${EM_STEPS.map((s, i) => `<button role="tab" data-em-step="${i}"><i>${i + 1}</i>${s}</button>`).join('')}</div>
+<div class="em-grid"><div id="emPanel"></div>
+<div class="em-prev"><div class="bar"><span>Click any part of the email to change it</span><div class="em-seg"><button data-em-ph="0" class="${EM.phone ? '' : 'on'}">Computer</button><button data-em-ph="1" class="${EM.phone ? 'on' : ''}">Phone</button></div></div>
+<div class="em-inbox" id="emInbox" role="button" tabindex="0" title="Change the subject line"></div><div class="em-frame"><iframe id="emFrame" title="Email preview" sandbox="allow-same-origin"></iframe></div></div></div>`;
+  $('emBack').onclick = () => { if (!confirm('Leave this email? Your changes are not saved.')) return; EM.d = null; renderEmails(tabCache.emails); };
+  $('emSv').onclick = emSave;
+  $('emPeek').onclick = e => { const on = body.querySelector('.em-grid').classList.toggle('peek'); e.target.textContent = on ? 'Back to editing' : 'See the email'; emPreview(); };
+  $('emInbox').onclick = () => emGo('subject');
+  $('emInbox').onkeydown = e => { if (e.key === 'Enter') emGo('subject'); };
+  body.querySelectorAll('[data-em-step]').forEach(b => b.onclick = () => emStep(+b.dataset.emStep));
+  body.querySelectorAll('[data-em-ph]').forEach(b => b.onclick = () => { EM.phone = b.dataset.emPh === '1'; body.querySelectorAll('[data-em-ph]').forEach(x => x.classList.toggle('on', x === b)); emPreview(); });
+  emPanel();
+}
+function emStep(n) {
+  EM.step = n;
+  document.querySelectorAll('#s10Body [data-em-step]').forEach((b, i) => { b.classList.toggle('on', i === n); b.setAttribute('aria-selected', i === n); });
+  document.querySelectorAll('#emPanel [data-em-pane]').forEach(p => { p.hidden = +p.dataset.emPane !== n; });
+  const g = document.querySelector('#s10Body .em-grid');
+  if (g && g.classList.contains('peek')) $('emPeek').click();
+  const s = document.querySelector('#s10Body .em-steps');
+  if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView();
+}
+
+function emGo(k) {
+  if (k === 'photo') return emStep(0);
+  emStep(1);
+  const el = k === 'ask' ? $('emAsk') : k === 'f' ? document.querySelector('#emPanel [data-em-f]') : document.querySelector('#emPanel [data-em="' + k + '"]');
+  if (!el) return;
+  el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const w = el.closest('label'); w.classList.add('em-ping'); setTimeout(() => w.classList.remove('em-ping'), 900);
+}
+function emPanel() {
+  const h = tabCache.emails || {}, d = EM.d, a = EM.aud, el = $('emPanel'), needs = emNeeds();
+  const f = (k, label, max, area) => `<label class="em-f"><span>${label}${max ? `<i style="font-style:normal;" data-em-len="${k}">${d[k].length}/${max}</i>` : ''}</span>${area ? `<textarea data-em="${k}" ${area > 1 ? '' : 'style="min-height:70px;"'}>${esc(d[k])}</textarea>` : `<input data-em="${k}" value="${esc(d[k])}">`}</label>`;
+  const next = n => `<button class="em-btn navy em-next" data-em-next="${n}">Next: ${EM_STEPS[n]}</button>`;
+  el.innerHTML = `<div data-em-pane="0"><div class="em-card"><h3>Design</h3>
+<div class="em-looks">${EM_LOOKS.map(l => `<button data-em-look="${l[0]}" class="${d.look === l[0] ? 'on' : ''}" aria-pressed="${d.look === l[0]}"><span style="background-image:url('${emThumb(l[0])}')"></span>${l[1]}</button>`).join('')}</div></div>
+<div class="em-card"><h3>Photo</h3><div class="em-photos">${EM_PH.map(p => `<button data-em-photo="${p[0]}" class="${d.photo === p[0] ? 'on' : ''}" aria-pressed="${d.photo === p[0]}"><span class="${p[0]}" ${p[0] === 'none' || p[0] === 'own' || p[0] === 'auto' ? '' : `style="background-image:url('${EM_PHOTOS}${p[0]}.jpg')"`}>${p[0] === 'auto' ? ['uk', 'canada', 'australia'].map(c => `<i style="background-image:url('${EM_PHOTOS}${c}.jpg')"></i>`).join('') : p[0] === 'none' ? emI('<path d="M5 19L19 5"/><circle cx="12" cy="12" r="9"/>') : p[0] === 'own' ? emI('<path d="M12 5v14M5 12h14"/>') : ''}</span>${p[1]}</button>`).join('')}</div>
+<p class="em-hint" id="emPhHint"></p>${d.photo === 'own' ? f('photoUrl', 'Link to your photo, starting with https') : ''}</div>
+<div class="em-card"><div class="em-two"><div class="em-f" style="margin:0;"><span>Colour</span><div class="em-cols">${[['red', 'Red', '#D9202E'], ['navy', 'Navy', '#12172B'], ['cream', 'Cream', '#EADFCB']].map(c => `<button data-em-col="${c[0]}" class="${d.colour === c[0] ? 'on' : ''}" aria-pressed="${d.colour === c[0]}"><i style="background:${c[2]}"></i>${c[1]}</button>`).join('')}</div></div>
+<label class="em-f" style="margin:0;"><span>This email is about</span><select id="emCc">${emOpt([['', 'Each student\u2019s own country']].concat(EM_C.map(c => [c[0], c[0]])), EM.cc)}</select></label></div></div>${next(1)}</div>
+<div data-em-pane="1">${needs.length ? `<div class="em-card em-need"><h3>Fill in these first</h3><div class="em-two">${needs.map(k => `<label class="em-f"><span>${k === 'date' && EM.kind === 'intake' ? 'Last date to apply' : EM_DET[k][0]}</span><input data-em-f="${k}" maxlength="80" value="${esc(d.f[k] || '')}" placeholder="For example, ${EM_DET[k][1]}"></label>`).join('')}</div><p class="em-hint">They go into the email everywhere they are needed.</p></div>` : ''}
+<div class="em-card"><h3>In the inbox</h3>${f('subject', 'Subject line', 60)}${f('pre', 'Small line after the subject', 100)}</div>
+<div class="em-card"><h3>In the email</h3>${f('headline', 'Headline', 60)}${f('sub', 'Line under the headline')}${f('body', 'Message', 0, 2)}
+<div class="em-ins"><button data-em-ins="{{name}}">+ Student name</button><button data-em-ins="{{country}}">+ Their country</button><button data-em-ins="{{counsellor}}">+ Their counsellor</button><button data-em-wrap="list">List</button><button data-em-wrap="bold"><b>Bold</b></button></div>
+${f('sign', 'Signed by', 0, 1)}</div>
+<div class="em-card"><h3>Buttons</h3><div class="em-two">${f('button', 'Button words')}${f('link', 'Button opens')}</div>
+<label class="em-check" style="margin:0;"><input type="checkbox" id="emAsk" ${d.ask ? 'checked' : ''}>Add a second button: I am interested, call me</label></div>${next(2)}</div>
+<div data-em-pane="2"><div class="em-card"><h3>Who gets it</h3>
+${a.resendOf ? '<p style="margin:0 0 12px;font-size:14px;line-height:1.5;">Only the students who got this email 3 or more days ago and have not opened it.</p>' : `<div class="em-two">
+<label class="em-f"><span>Branch</span><select data-em-aud="branch" ${h.branch ? 'disabled' : ''}>${emOpt((h.branch ? [] : [['', 'All branches']]).concat((h.branches || []).map(b => [b, b])), a.branch)}</select></label>
+<label class="em-f"><span>Lead status</span><select data-em-aud="status">${emOpt([['All', 'All except Junk'], ['New', 'New'], ['Hot', 'Hot'], ['Warm', 'Warm'], ['Cold', 'Cold']], a.status)}</select></label>
+<label class="em-f"><span>Interested in</span><select data-em-aud="country">${emOpt([['', 'Any country']].concat(EM_C.map(c => [c[0], c[0]])), a.country)}</select></label>
+<label class="em-f"><span>Enquired</span><select data-em-aud="fresh">${emOpt([[0, 'Any time'], [7, 'In the last 7 days'], [30, 'In the last 30 days'], [90, 'In the last 90 days'], [180, 'In the last 6 months']], a.fresh)}</select></label>
+<label class="em-f"><span>Last contact</span><select data-em-aud="quiet">${emOpt([[0, 'Any time'], [14, 'Quiet for 14 days'], [30, 'Quiet for 30 days'], [60, 'Quiet for 60 days'], [90, 'Quiet for 90 days']], a.quiet)}</select></label></div>
+<label class="em-check"><input type="checkbox" data-em-aud="clicked" ${a.clicked ? 'checked' : ''}>Only if they clicked an earlier email</label><label class="em-check"><input type="checkbox" data-em-aud="lists" ${a.lists ? 'checked' : ''}>Include uploaded lists too</label>`}<div class="em-count" id="emCount" aria-live="polite"></div></div>${next(3)}</div>
+<div data-em-pane="3"><div class="em-card"><h3>Test it, then send it</h3>
+<div class="em-try"><span>See it in your own inbox first.</span><button class="em-btn" id="emTest">Send a test to me</button></div>
 <div class="em-two"><label class="em-f"><span>Student replies go to</span><input id="emReply" type="email" value="${esc(EM.reply)}"></label>
 <label class="em-f"><span>Send at (leave empty for now)</span><input id="emWhen" type="datetime-local" value="${esc(EM.when)}"></label></div>
-<div class="em-acts" style="margin-top:0;"><button class="em-btn" id="emTest">Send a test to me</button><button class="em-btn red" id="emSend">Send</button></div><p class="em-warn" id="emWarn"></p></div>
-</div>
-<div class="em-prev"><div class="bar"><span>This is what the student sees</span><div class="em-seg"><button data-em-ph="0" class="${EM.phone ? '' : 'on'}">Computer</button><button data-em-ph="1" class="${EM.phone ? 'on' : ''}">Phone</button></div></div>
-<div class="em-inbox" id="emInbox"></div><div class="em-frame"><iframe id="emFrame" title="Email preview" sandbox="allow-same-origin"></iframe></div></div></div>`;
-  $('emBack').onclick = () => { if (!confirm('Leave this email? Your changes are not saved.')) return; EM.d = null; renderEmails(tabCache.emails); };
-  body.querySelectorAll('[data-em]').forEach(i => i.oninput = () => { d[i.dataset.em] = i.value; const n = body.querySelector('[data-em-len="' + i.dataset.em + '"]'); if (n) n.textContent = i.value.length + '/' + n.textContent.split('/')[1]; emPreview(); });
-  body.querySelectorAll('[data-em-ins]').forEach(b => b.onclick = () => { const t = body.querySelector('[data-em="body"]'), s = t.selectionStart; t.setRangeText(b.dataset.emIns, s, t.selectionEnd, 'end'); d.body = t.value; t.focus(); emPreview(); });
-  body.querySelectorAll('[data-em-photo]').forEach(b => b.onclick = () => { d.photo = b.dataset.emPhoto; emEditor(); });
-  body.querySelectorAll('[data-em-col]').forEach(b => b.onclick = () => { d.colour = b.dataset.emCol; emEditor(); });
-  body.querySelectorAll('[data-em-ph]').forEach(b => b.onclick = () => { EM.phone = b.dataset.emPh === '1'; body.querySelectorAll('[data-em-ph]').forEach(x => x.classList.toggle('on', x === b)); emPreview(); });
-  body.querySelectorAll('[data-em-aud]').forEach(i => i.onchange = () => { const k = i.dataset.emAud; a[k] = i.type === 'checkbox' ? i.checked : k === 'fresh' || k === 'quiet' ? Number(i.value) : i.value; emCount(); emPreview(); });
+<p class="em-warn" id="emWarn"></p><button class="em-btn red em-next" id="emSend">Send</button></div></div>`;
+  const all = (q, fn) => el.querySelectorAll(q).forEach(fn);
+  all('[data-em]', i => i.oninput = () => { d[i.dataset.em] = i.value; const n = el.querySelector('[data-em-len="' + i.dataset.em + '"]'); if (n) n.textContent = i.value.length + '/' + n.textContent.split('/')[1]; emPreview(); });
+  all('[data-em-f]', i => i.oninput = () => { d.f[i.dataset.emF] = i.value; emPreview(); });
+  const put = () => { const t = el.querySelector('[data-em="body"]'); d.body = t.value; t.focus(); emPreview(); };
+  all('[data-em-ins]', b => b.onclick = () => { const t = el.querySelector('[data-em="body"]'); t.setRangeText(b.dataset.emIns, t.selectionStart, t.selectionEnd, 'end'); put(); });
+  all('[data-em-wrap]', b => b.onclick = () => {
+    const t = el.querySelector('[data-em="body"]'), s = t.selectionStart, e = t.selectionEnd, pick = t.value.slice(s, e);
+    if (b.dataset.emWrap === 'bold') { if (!pick.trim()) { showToast('Select the words first, then press Bold.', 'info'); return; } t.setRangeText('**' + pick.trim() + '**', s, e, 'end'); }
+    else { const from = t.value.lastIndexOf('\n', s - 1) + 1, to = t.value.indexOf('\n', e) < 0 ? t.value.length : t.value.indexOf('\n', e), ls = t.value.slice(from, to).split('\n'), on = ls.filter(x => x.trim()).every(x => /^- /.test(x)) && ls.some(x => x.trim()); t.setRangeText(ls.map(x => on ? x.replace(/^- /, '') : x.trim() || ls.length === 1 ? '- ' + x.replace(/^- /, '') : x).join('\n'), from, to, 'end'); }
+    put();
+  });
+  all('[data-em-look]', b => b.onclick = () => { d.look = b.dataset.emLook; if (d.look === 'card' && d.photo === 'none') d.photo = 'lamps'; emPanel(); });
+  all('[data-em-photo]', b => b.onclick = () => { d.photo = b.dataset.emPhoto; emPanel(); });
+  all('[data-em-col]', b => b.onclick = () => { d.colour = b.dataset.emCol; emPanel(); });
+  all('[data-em-next]', b => b.onclick = () => emStep(+b.dataset.emNext));
+  all('[data-em-aud]', i => i.onchange = () => { const k = i.dataset.emAud; a[k] = i.type === 'checkbox' ? i.checked : k === 'fresh' || k === 'quiet' ? Number(i.value) : i.value; emCount(); emPreview(); });
   $('emCc').onchange = e => emCountry(e.target.value);
   $('emReply').oninput = e => { EM.reply = e.target.value; };
   $('emWhen').onchange = e => { EM.when = e.target.value; emPaintCount(); };
+  $('emAsk').onchange = e => { d.ask = e.target.checked; emPreview(); };
   $('emTest').onclick = emTest;
   $('emSend').onclick = emConfirm;
-  emPreview(); emPaintCount();
+  $('emPhHint').textContent = d.photo === 'auto' ? 'A student who asked about Canada sees Canada, and so on. Countries without a photo yet get the flight photo.' : '';
+  emStep(EM.step || 0); emPaintCount();
 }
 
 function emCountry(v) {
-  const d = EM.d, old = EM_C.find(c => c[0] === EM.cc), now = EM_C.find(c => c[0] === v);
+  const d = EM.d, old = EM_C.find(c => c[0] === EM.cc), now = EM_C.find(c => c[0] === v), place = d.photo === 'auto' || EM_C.some(c => c[2] && c[2] === d.photo) || EM.wing;
   ['subject', 'pre', 'headline', 'sub', 'body', 'button'].forEach(k => { if (old) d[k] = d[k].split(' in ' + old[1]).join(' in {{country}}').split(' for ' + old[1]).join(' for {{country}}').split(' to ' + old[1]).join(' to {{country}}'); if (now) d[k] = d[k].split('{{country}}').join(now[1]); });
-  EM.cc = v; EM.aud.country = v;
-  if (now) { if (now[2] && d.photo !== 'own' && d.photo !== 'none') d.photo = now[2]; if (d.link === EM_BOOK || d.link.indexOf(EM_WEB + 'study-in-') === 0) d.link = EM_WEB + 'study-in-' + v.toLowerCase().replace(/ /g, '-') + '/'; }
-  else if (d.link.indexOf(EM_WEB + 'study-in-') === 0) d.link = EM_BOOK;
-  emEditor(); emCount();
+  EM.cc = v; EM.wing = false; if (now) d.f.to = now[1]; else delete d.f.to;
+  if (!EM.aud.resendOf) EM.aud.country = v;
+  if (place) { d.photo = !now ? 'auto' : now[2] || 'wing'; EM.wing = !!now && !now[2]; }
+  if (d.link === EM_BOOK || d.link.indexOf(EM_WEB + 'study-in-') === 0) d.link = now && now[3] !== 0 ? EM_WEB + 'study-in-' + v.toLowerCase().replace(/ /g, '-') + '/' : EM_BOOK;
+  emPanel(); emCount();
 }
 function emPreview() {
   const fr = $('emFrame'); if (!fr) return;
   $('emInbox').innerHTML = '<b>' + esc(emFill(EM.d.subject)) + '</b> &nbsp;' + esc(emFill(EM.d.pre));
   fr.style.maxWidth = EM.phone ? '375px' : '';
-  fr.onload = () => { try { const b = fr.contentDocument.body; b.style.pointerEvents = 'none'; fr.style.height = b.scrollHeight + 'px'; [...b.querySelectorAll('img')].forEach(i => { i.onload = () => { fr.style.height = b.scrollHeight + 'px'; }; }); } catch (e) { fr.style.height = '900px'; } };
-  fr.srcdoc = mailHtml(EM.d, emVars());
-  const w = $('emWarn'), bad = emBad(); if (w) w.textContent = bad;
+  const html = mailHtml(EM.d, Object.assign(emVars(), { edit: true }));
+  const fit = () => { const b = fr.contentDocument && fr.contentDocument.body; if (!b) return; fr.style.height = Math.max(200, b.scrollHeight) + 'px'; };
+  const wire = () => {
+    const doc = fr.contentDocument; if (!doc || !doc.body) return;
+    [...doc.images].forEach(i => { i.onload = fit; }); fit(); setTimeout(fit, 260);
+  };
+  if (fr._ok && fr.contentDocument && fr.contentDocument.body) {
+    const n = new DOMParser().parseFromString(html, 'text/html'), doc = fr.contentDocument;
+    doc.body.replaceWith(doc.importNode(n.body, true)); wire();
+  } else {
+    fr.onload = () => {
+      const doc = fr.contentDocument, st = doc.createElement('style');
+      st.textContent = '[data-e]{cursor:pointer}[data-e]:hover{outline:2px solid #5B8DEF;outline-offset:3px}[data-e]:hover:has([data-e]:hover){outline:0}';
+      doc.head.appendChild(st);
+      doc.addEventListener('click', e => { e.preventDefault(); const t = e.target.closest('[data-e]'); if (t) emGo(t.dataset.e); });
+      fr._ok = true; wire();
+    };
+    fr.srcdoc = html;
+  }
+  const w = $('emWarn'), bad = emBad(); if (!w) return;
+  w.textContent = bad;
+  const st = document.querySelectorAll('#s10Body [data-em-step]');
+  if (st[1]) st[1].classList.toggle('todo', !!bad);
+  const nd = document.querySelector('#emPanel .em-need'); if (nd) nd.classList.toggle('done', emNeeds().every(k => (EM.d.f[k] || '').trim()));
   $('emTest').disabled = !!bad || EM.busy; $('emSend').disabled = !!bad || EM.busy || !EM.count || !EM.count.count || EM.count.count > EM.count.max;
 }
 function emCount() {
@@ -16585,14 +16849,17 @@ function emOpen(id) {
 }
 function emReport() {
   const body = $('s10Body'), c = EM.rep.c, r = EM.rep.r;
-  const stop = c.waiting && c.status === 'active';
+  const stop = c.waiting && c.status === 'active', g = r && r.again;
+  const agTxt = !g || !g.first || (!g.n && !g.wait) ? '' : g.done ? 'Already sent again to those who did not open it.' : g.n ? '' : 'You can send it again to those who did not open it from ' + fmtDate(g.from) + '.';
   body.innerHTML = `<div class="em-head"><button class="em-btn" id="emBack">Back</button><h2>${esc(emFill(c.subject).replace('Aisha', 'Student'))}</h2>${stop ? '<button class="em-btn" id="emStop">Stop sending</button>' : ''}${r ? '<button class="em-btn" id="emCopy">Use again</button>' : ''}</div>
-<div class="em-nums">${[[c.sent, 'Sent'], [c.opened, 'Opened'], [c.clicked, 'Clicked'], [c.waiting, 'Waiting'], [r ? r.unsub : '…', 'Asked to stop']].map(x => `<div><b>${typeof x[0] === 'number' ? fmtN(x[0]) : x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
-<div class="em-card" style="padding:6px 8px;">${!r ? '<div class="skeleton" style="height:180px;"></div>' : `<table class="em-tbl"><thead><tr><th>Student</th><th class="hm">Branch</th><th class="hm">Counsellor</th><th>What they did</th></tr></thead><tbody>${r.people.map(p => `<tr data-em-lead="${esc(p.leadId)}" tabindex="0"><td><b style="font-weight:600;">${esc(p.name)}</b></td><td class="hm">${esc(p.branch)}</td><td class="hm">${esc(p.counsellor || 'Not assigned')}</td><td>${p.unsub ? '<span class="em-st">Asked to stop</span>' : p.clicked ? '<span class="em-st hot">Clicked, call first</span>' : p.opened ? '<span class="em-st go">Opened</span>' : p.state === 'sent' ? 'Not opened yet' : p.state === 'queued' ? 'Waiting' : p.state === 'failed' ? 'Did not go out' : p.state === 'sending' ? 'Not confirmed' : 'Left out'}</td></tr>`).join('')}</tbody></table>${r.total > r.people.length ? '<div class="em-empty">Showing the first ' + r.people.length + ' of ' + fmtN(r.total) + '.</div>' : ''}`}</div>
+<div class="em-nums">${[[c.sent, 'Sent'], [c.opened, 'Opened'], [c.clicked, 'Clicked'], [c.wants || 0, 'Want a call'], [c.waiting, 'Waiting'], [r ? r.unsub : '…', 'Asked to stop']].map(x => `<div><b>${typeof x[0] === 'number' ? fmtN(x[0]) : x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+${g && g.first && !g.done && g.n ? `<div class="em-card em-again"><span><b>${fmtN(g.n)} student${g.n === 1 ? ' has' : 's have'} not opened it.</b> Try once more with a new subject line.</span><button class="em-btn" id="emAgain">Send again to them</button></div>` : agTxt ? `<p class="em-left" style="margin:0 0 14px;">${esc(agTxt)}</p>` : ''}
+<div class="em-card" style="padding:6px 8px;">${!r ? '<div class="skeleton" style="height:180px;"></div>' : `<table class="em-tbl"><thead><tr><th>Student</th><th class="hm">Branch</th><th class="hm">Counsellor</th><th>What they did</th></tr></thead><tbody>${r.people.map(p => `<tr data-em-lead="${esc(p.branch + '|' + p.leadId)}" tabindex="0"><td><b style="font-weight:600;">${esc(p.name)}</b></td><td class="hm">${esc(p.branch)}</td><td class="hm">${esc(p.counsellor || 'Not assigned')}</td><td>${p.unsub ? '<span class="em-st">Asked to stop</span>' : p.wants ? '<span class="em-st hot">Asked for a call</span>' : p.clicked ? '<span class="em-st hot">Clicked, call first</span>' : p.opened ? '<span class="em-st go">Opened</span>' : p.state === 'sent' ? 'Not opened yet' : p.state === 'queued' ? 'Waiting' : p.state === 'failed' ? 'Did not go out' : p.state === 'sending' ? 'Not confirmed' : 'Left out'}</td></tr>`).join('')}</tbody></table>${r.total > r.people.length ? '<div class="em-empty">Showing the first ' + r.people.length + ' of ' + fmtN(r.total) + '.</div>' : ''}`}</div>
 <p class="em-left">Opens are a guide only. Some email apps hide them, and some count one by themselves. Clicks are more reliable.</p>`;
   $('emBack').onclick = () => { EM.rep = null; renderEmails(tabCache.emails); };
   if (stop) $('emStop').onclick = e => { if (!confirm('Stop sending to the ' + c.waiting + ' students still waiting?')) return; e.target.disabled = true; run('stopMail', c.id).then(() => { EM.rep = null; showToast('Stopped', 'success'); reloadTab('emails'); }).catch(x => { e.target.disabled = false; showToast(errMsg(x), 'error'); }); };
-  if (r) $('emCopy').onclick = () => { const k = r.design; EM.rep = null; emStart('country'); EM.kind = ''; EM.d = Object.assign({ colour: 'red', photoUrl: '', link: EM_BOOK, sign: EM_SIGN, pre: '', sub: '', button: '' }, k); emEditor(); };
+  if (r) $('emCopy').onclick = () => { EM.rep = null; emLoad(r.design, ''); };
+  if ($('emAgain')) $('emAgain').onclick = () => { EM.rep = null; emLoad(r.design, '', { id: c.id }); };
   body.querySelectorAll('[data-em-lead]').forEach(t => t.onclick = () => { if (window.akOpenLeadCard) window.akOpenLeadCard(t.dataset.emLead); });
 }
 
@@ -26766,6 +27033,7 @@ function poll(force) {
   C.busy = true;
   return call('getChatState', force ? '' : C.ver).then(s => {
     C.busy = false;
+    if (window.akAssignPop) window.akAssignPop(s.ap);
     document.body.classList.add('ak-chat-on');
     if (s.same) {
 
