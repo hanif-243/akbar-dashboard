@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "b60ec2297879";</script>
+<script>window.AK_PAGE_ID = "167c777e08a0";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -72,7 +72,22 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
     var queue = [], timer = null, pre = {};
 
     var DB = 'akbar_leadops', ST = 'dash', dashServed = false;
-    function idb(cb) { try { if (!window.indexedDB) return cb(null); var rq = indexedDB.open(DB, 1); rq.onupgradeneeded = function () { rq.result.createObjectStore(ST); }; rq.onsuccess = function () { cb(rq.result); }; rq.onerror = function () { cb(null); }; } catch (e) { cb(null); } }
+    var dbP = null, boot = {};
+    function idb(cb) {
+      if (!dbP) dbP = new Promise(function (res) {
+        var no = function () { dbP = null; res(null); };
+        try { if (!window.indexedDB) { res(null); return; } var rq = indexedDB.open(DB, 1); rq.onupgradeneeded = function () { rq.result.createObjectStore(ST); }; rq.onerror = no;
+          rq.onsuccess = function () { var db = rq.result; db.onversionchange = function () { dbP = null; db.close(); }; db.onclose = function () { dbP = null; }; res(db); }; } catch (e) { no(); }
+      });
+      dbP.then(cb);
+    }
+    var bootP = new Promise(function (res) {
+      var idx = []; try { if (localStorage.getItem('lo_token')) idx = JSON.parse(localStorage.getItem('ak_mod_idx') || '[]'); } catch (e) { idx = []; }
+      idx = idx.filter(function (k) { return /^ak_mod:(getInsightCardsData|getCounselorActivity|getKPIs|getFocusHome|getPbTodo|getTempReassignments|getLeadCorrections|getAutomationBell|getBranchTargets|getMyHRProfile|getFinanceAccess|getFAQs|tdCanAccess)\|/.test(k); });
+      if (!idx.length) { res(); return; }
+      setTimeout(res, 3000);
+      idb(function (db) { if (!db) { res(); return; } try { var tx = db.transaction(ST, 'readonly'), os = tx.objectStore(ST), left = idx.length; idx.forEach(function (k) { var g3 = os.get(k); g3.onsuccess = function () { if (g3.result) boot[k] = g3.result; if (!--left) res(); }; g3.onerror = function () { if (!--left) res(); }; }); } catch (e) { res(); } });
+    });
     var dashCacheReady = new Promise(function (res) {
       var tok = ''; try { tok = localStorage.getItem('lo_token') || ''; } catch (e) {   }
       if (!tok) { res(null); return; }
@@ -84,7 +99,7 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
     });
     function dashSave(token, resp) { idb(function (db) { if (!db) return; try { db.transaction(ST, 'readwrite').objectStore(ST).put({ token: token, at: Date.now(), resp: resp }, 'last'); } catch (e) {   } }); }
     var memDash = {};
-    window.akClearDashCache = function () { memDash = {}; try { localStorage.removeItem('ak_dbs'); } catch (e) {   } try { indexedDB.deleteDatabase(DB); } catch (e) {   } };
+    window.akClearDashCache = function () { memDash = {}; try { localStorage.removeItem('ak_dbs'); } catch (e) {   } boot = {}; if (dbP) dbP.then(function (db) { if (db) db.close(); }); dbP = null; try { indexedDB.deleteDatabase(DB); } catch (e) {   } };
     function dashCall(st, args) {
       dashCacheReady.then(function (c) {
         var a = args.slice(), o = Object.assign({}, a[1] || {});
@@ -282,7 +297,7 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
       getAutomationBell: { m: 5, w: 1 }, getBranchTargets: { m: 60, w: 1 }, getMyHRProfile: { m: 60, w: 1 }, getFinanceAccess: { m: 60, w: 1 }, getFAQs: { m: 720, w: 1 }, tdCanAccess: { m: 60, w: 1 } }, frUsed = {};
     function freshGet(fn, args, cb) {
       var r = FRESH[fn], key = keepKey(fn, args); if (!r || frUsed[key]) { cb(null); return; }
-      frUsed[key] = 1; keepGet(key, function (rec) { cb(rec && Date.now() - rec.at < r.m * 60000 && (!r.w || rec.at > lastWrite) ? rec : null); });
+      frUsed[key] = 1; var t = window._authToken || ''; bootP.then(function () { var rec = boot[key]; delete boot[key]; cb(rec && rec.token === t && Date.now() - rec.at < r.m * 60000 && (!r.w || rec.at > lastWrite) ? rec : null); });
     }
     function freshPut(fn, args, v) { if (FRESH[fn] && window._authToken) try { keepPut(keepKey(fn, args), JSON.parse(JSON.stringify(v === undefined ? null : v))); } catch (e) {   } }
     function runner(st) {
