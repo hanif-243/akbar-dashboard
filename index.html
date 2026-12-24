@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "167c777e08a0";</script>
+<script>window.AK_PAGE_ID = "ef25fdc9708d";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -60,7 +60,7 @@ window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25
 </script>
 <script>
 
-window.AKBAR_BUILD = '24 Dec 2026 · v247';
+window.AKBAR_BUILD = '25 Dec 2026 · v248';
 
 (function () {
   try {
@@ -99,7 +99,7 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
     });
     function dashSave(token, resp) { idb(function (db) { if (!db) return; try { db.transaction(ST, 'readwrite').objectStore(ST).put({ token: token, at: Date.now(), resp: resp }, 'last'); } catch (e) {   } }); }
     var memDash = {};
-    window.akClearDashCache = function () { memDash = {}; try { localStorage.removeItem('ak_dbs'); } catch (e) {   } boot = {}; if (dbP) dbP.then(function (db) { if (db) db.close(); }); dbP = null; try { indexedDB.deleteDatabase(DB); } catch (e) {   } };
+    window.akClearDashCache = function () { memDash = {}; pgQ = {}; pgNew = {}; pgSent = {}; try { localStorage.removeItem('ak_dbs'); } catch (e) {   } boot = {}; if (dbP) dbP.then(function (db) { if (db) db.close(); }); dbP = null; try { indexedDB.deleteDatabase(DB); } catch (e) {   } };
     function dashCall(st, args) {
       dashCacheReady.then(function (c) {
         var a = args.slice(), o = Object.assign({}, a[1] || {});
@@ -152,18 +152,76 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
     function keepGet(key, cb) {
       var done = false, fin = function (v) { if (!done) { done = true; cb(v); } };
       setTimeout(function () { fin(null); }, 1500);
-      idb(function (db) { if (!db) { fin(null); return; } try { var g2 = db.transaction(ST, 'readonly').objectStore(ST).get(key); g2.onsuccess = function () { var v = g2.result; fin(v && v.token === (window._authToken || '') && Date.now() - v.at < 864e5 ? v : null); }; g2.onerror = function () { fin(null); }; } catch (e) { fin(null); } });
+      idb(function (db) { if (!db) { fin(null); return; } try { var g2 = db.transaction(ST, 'readonly').objectStore(ST).get(key); g2.onsuccess = function () { var v = g2.result; fin(v && v.token === (window._authToken || '') && Date.now() - v.at < (v.d ? 2592e5 : 864e5) ? v : null); }; g2.onerror = function () { fin(null); }; } catch (e) { fin(null); } });
     }
-    function keepPut(key, v) {
+    function keepPut(key, v, dbAt) {
       try { if (JSON.stringify(v).length > 1500000) return; } catch (e) { return; }
       var idx = []; try { idx = JSON.parse(localStorage.getItem('ak_mod_idx') || '[]'); } catch (e) { idx = []; }
-      idx = idx.filter(function (k) { return k !== key; }); idx.push(key); var drop = idx.length > 40 ? idx.splice(0, idx.length - 40) : [];
+      idx = idx.filter(function (k) { return k !== key; }); if (dbAt) idx.unshift(key); else idx.push(key);   var drop = idx.length > 40 ? idx.splice(0, idx.length - 40) : [];
       try { localStorage.setItem('ak_mod_idx', JSON.stringify(idx)); } catch (e) {   }
-      idb(function (db) { if (!db) return; try { var os = db.transaction(ST, 'readwrite').objectStore(ST); os.put({ token: window._authToken || '', at: Date.now(), v: v }, key); drop.forEach(function (k) { os.delete(k); }); } catch (e) {   } });
+      idb(function (db) { if (!db) return; try { var os = db.transaction(ST, 'readwrite').objectStore(ST); os.put({ token: window._authToken || '', at: dbAt || Date.now(), d: dbAt ? 1 : 0, v: v }, key); drop.forEach(function (k) { os.delete(k); }); } catch (e) {   } });
     }
-    var chipT = null;
+
+    var PGNO = /HR|Salar|Payroll|Payslip|UserManag|Security|Supabase|DbT|Audit|OwnerCost|FinanceAccess|Backup|Settings|Diag|Leave|PerformanceReview/, pgQ = {}, pgSent = {}, pgT = null, pgOff = false, pgWait = null, pgTok = '';
+    function pgOk(key) { return !pgOff && typeof CompressionStream === 'function' && key.length <= 700 && !PGNO.test(key.slice(KEEP.length).split('|')[0]); }
+    function pgSig(s) { var a = 5381, b = 52711; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36); }
+    function pgZip(s) { return new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function (buf) { var u = new Uint8Array(buf), o = ''; for (var i = 0; i < u.length; i += 8192) o += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(o); }); }
+    function pgUnzip(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+    function pgFail(e) { if (/ 40[04]$/.test(String(e && e.message))) pgOff = true; }
+    function pgPut(key, v) {
+      if (!pgOk(key)) return;
+      var js = JSON.stringify(v); if (js.length > 1500000) return;
+      var g = pgSig(js), was = pgSent[key];
+      if (was && Date.now() - was.at < (was.g === g ? 600000 : 120000)) return;
+      pgQ[key] = { js: js, g: g, at: Date.now(), t: window._authToken || '' };
+      if (!pgT) pgT = setTimeout(pgFlush, 8000);
+    }
+    function pgFlush() {
+      pgT = null;
+      if (!window.akDbPages || pgOff) { pgQ = {}; return; }
+      var t = window._authToken || '', ks = Object.keys(pgQ).slice(0, 10), q = ks.map(function (k) { var x = pgQ[k]; delete pgQ[k]; x.k = k; return x; }).filter(function (x) { return x.t === t; });
+      if (Object.keys(pgQ).length) pgT = setTimeout(pgFlush, 4000);
+      if (!t || !q.length) return;
+      Promise.all(q.map(function (x) {
+        var o = { k: x.k, g: x.g }, was = pgSent[x.k];
+        if (was && was.g === x.g) return o;
+        return pgZip(x.js).then(function (b) { if (b.length > 200000) return null; o.b = b; return o; });
+      })).then(function (list) {
+        list = list.filter(Boolean); if (!list.length || (window._authToken || '') !== t) return null;
+        list.forEach(function (o, i) { var x = q.filter(function (y) { return y.k === o.k; })[0]; o.a = Math.round((Date.now() - x.at) / 1000); });
+        return window.akDbPages('page_save', { p_items: list }).then(function (n) { if (n === null) return; list.forEach(function (o) { pgSent[o.k] = { g: o.g, at: Date.now() }; }); });
+      }).catch(pgFail);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden && pgT) { clearTimeout(pgT); pgFlush(); } });
+
+    function pgLoad() {
+      var t = window._authToken || '';
+      if (!t || pgOff || !window.akDbPages || typeof DecompressionStream !== 'function') return null;
+      if (pgTok === t) return pgWait;
+      pgTok = t;
+      var idx = []; try { idx = JSON.parse(localStorage.getItem('ak_mod_idx') || '[]'); } catch (e) { idx = []; }
+      var have = {};
+      pgWait = Promise.all(idx.map(function (k) { return new Promise(function (res) { keepGet(k, function (r) { if (r) have[k] = Math.round((Date.now() - r.at) / 1000); res(); }); }); }))
+        .then(function () { return window.akDbPages('page_fetch', { p_have: have }); })
+        .then(function (list) {
+          return Promise.all((list || []).map(function (r) {
+            return pgUnzip(r.body).then(function (s) {
+              if ((window._authToken || '') !== t || !pgOk(r.key)) return;
+              var at = Date.now() - r.age * 1000, v = JSON.parse(s);
+              pgSent[r.key] = { g: r.sig, at: at }; pgNew[r.key] = { token: t, at: at, d: 1, v: v }; keepPut(r.key, v, at);
+            }).catch(function () { return null; });
+          }));
+        }).catch(pgFail).then(function () { pgWait = null; });
+      return pgWait;
+    }
+    var pgNew = {};
+    window.akPagesNow = pgLoad;
+    window.akPagesState = function () { return { off: pgOff, loading: !!pgWait, got: Object.keys(pgNew).length, waiting: Object.keys(pgQ).length, sent: Object.keys(pgSent).length }; };
+    var chipT = null, chipAct = 0;
     function chip(text, kind, ms, onTap) {
       var el = document.getElementById('akSavedChip');
+      if (!kind && chipAct && chipAct === navAt && el && el.style.display !== 'none') return;
+      chipAct = kind === 'act' ? navAt : 0;
       if (!el) { el = document.createElement('button'); el.id = 'akSavedChip'; el.type = 'button'; el.setAttribute('aria-live', 'polite'); el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:21000;border:1px solid var(--border,#ddd);border-radius:999px;padding:7px 14px;font:600 12.5px/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:default;max-width:calc(100vw - 32px);'; document.body.appendChild(el); }
       el.textContent = text; el.style.display = '';
       el.style.background = kind === 'act' ? 'var(--navy,#302D40)' : kind === 'bad' ? 'var(--red,#F22F3D)' : 'var(--card,#fff)';
@@ -174,13 +232,23 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
     }
     function ago(at) { var m = Math.round((Date.now() - at) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
     var reopenT = null, reopenedAt = {};
-    function alive(el) { return !!el && (typeof el === 'function' || document.body.contains(el)); }
-    function reopen(el) { clearTimeout(reopenT); reopenT = setTimeout(function () { if (alive(el)) { navAt = Date.now(); lastNavEl = el; if (typeof el === 'function') el(); else el.click(); } }, 250); }
+
+    function twin(el) {
+      if (!el || typeof el === 'function' || document.body.contains(el)) return el || null;
+      var at = Array.prototype.filter.call(el.attributes || [], function (a) { return /^data-/.test(a.name) && a.name !== 'data-busy' && a.name !== 'data-nx'; });
+      if (!at.length && !el.id) return null;
+      var q = el.id ? '#' + CSS.escape(el.id) : el.tagName.toLowerCase() + at.map(function (a) { return '[' + a.name + '="' + CSS.escape(a.value) + '"]'; }).join(''), l = [];
+      try { l = Array.prototype.slice.call(document.querySelectorAll(q)); } catch (e) { return null; }
+      var w = String(el.textContent || '').trim();
+      return l.filter(function (x) { return String(x.textContent || '').trim() === w; })[0] || (l.length === 1 ? l[0] : null);
+    }
+    function alive(el) { return !!twin(el); }
+    function reopen(el) { clearTimeout(reopenT); reopenT = setTimeout(function () { el = twin(el); if (el) { navAt = Date.now(); lastNavEl = el; if (typeof el === 'function') el(); else el.click(); } }, 250); }
     window.akNavNow = function (re) { navAt = Date.now(); if (re) lastNavEl = re; };
     function memPut(key, v, at) { mem[key] = { at: at || Date.now(), v: v }; memOrder = memOrder.filter(function (k) { return k !== key; }); memOrder.push(key); while (memOrder.length > 40) delete mem[memOrder.shift()]; }
     function memCall(st, k, args) {
       var key = keyOf(k, args), hit = mem[key], nav = Date.now() - navAt < 2500, keepable = !NOKEEP.test(k);
-      var store = function (v) { try { var c = JSON.parse(JSON.stringify(v)); memPut(key, c); if (keepable) keepPut(keepKey(k, args), c); } catch (e) {   } };
+      var store = function (v) { try { var c = JSON.parse(JSON.stringify(v)); memPut(key, c); if (keepable) { keepPut(keepKey(k, args), c); if (nav) pgPut(keepKey(k, args), c); } } catch (e) {   } };
       if (hit && Date.now() - hit.at < 180000 && nav) {
         var copy = JSON.parse(JSON.stringify(hit.v));
         if (st.s) setTimeout(function () { st.s(copy, st.u); }, 0);
@@ -192,24 +260,36 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
       if (!nav || !keepable) { plain(); return; }
       pfNote(k, args);
       keepGet(keepKey(k, args), function (rec) {
-        if (!rec) { plain(); return; }
+        var quick = rec || pgNew[keepKey(k, args)];
+        if (quick && quick.token === (window._authToken || '')) { serve(quick, true); return; }
+        var coming = pgOk(keepKey(k, args)) ? pgLoad() : null;
+        if (!coming) { plain(); return; }
+
+        var ended = false, on = null, tk = window._authToken || '';
+        callReal({ s: function (v, u) { ended = true; if (on) { on.s(v); return; } store(v); if (st.s) st.s(v, st.u); }, f: function (e) { ended = true; if (on) { on.f(e); return; } if (st.f) st.f(e, st.u); } }, k, args);
+        coming.then(function () { var r = pgNew[keepKey(k, args)]; if (!ended && r && r.token === tk && tk === (window._authToken || '') && Date.now() - r.at < 2592e5) on = serve(r, false); });
+      });
+      function serve(rec, ask) {
         var servedAt = Date.now(), el = lastNavEl, old = '', age = Date.now() - rec.at;
-        try { old = JSON.stringify(rec.v); } catch (e) { plain(); return; }
+        try { old = JSON.stringify(rec.v); } catch (e) { if (ask) plain(); return null; }
         if (st.s) st.s(JSON.parse(old), st.u);
-        if (age < 120000 && rec.at > lastWrite) { memPut(key, JSON.parse(old)); return; }
+        if (ask && !rec.d && age < 120000 && rec.at > lastWrite) { memPut(key, JSON.parse(old)); return null; }
         var noisy = age > 15 * 60000;
         if (noisy) chip('⚡ Saved copy from ' + ago(rec.at) + ' · updating…', '', 0);
-        callReal({ s: function (v) {
+        var hs = { s: function (v) {
           store(v);
           var same = false; try { same = JSON.stringify(v) === old; } catch (e) {   }
           if (same) { if (noisy) chip('✓ Up to date', '', 1200); return; }
+          if (lastNavEl !== el) return;
           var idle = userAt <= servedAt + 60 && !document.querySelector('.cmdk-backdrop.open') && alive(el);
           var again = Date.now() - (reopenedAt[key] || 0) < 120000;
           if (idle && !again) { reopenedAt[key] = Date.now(); chip('✓ Updated', '', 1500); reopen(el); }
           else if (again) {   }
           else chip('↻ New data ready — tap to show', 'act', 0, function () { reopen(el); });
-        }, f: function () { if (noisy) chip('Couldn’t refresh — showing the saved copy', 'bad', 5000); } }, k, args);
-      });
+        }, f: function () { if (noisy) chip('Couldn’t refresh — showing the saved copy', 'bad', 5000); } };
+        if (ask) callReal(hs, k, args);
+        return hs;
+      }
     }
     window.akClearModuleMemory = function () { mem = {}; memOrder = []; };
 
@@ -242,7 +322,7 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
       list.forEach(function (e, n) {
         var args = e.a.map(function (x) { return x === '#' ? t : x; });
         keepGet(keepKey(e.k, args), function (rec) {
-          if (rec && Date.now() - rec.at < 600000 && rec.at > lastWrite) memPut(keyOf(e.k, args), rec.v, rec.at); else need[n] = e;
+          if (rec && !rec.d && Date.now() - rec.at < 600000 && rec.at > lastWrite) memPut(keyOf(e.k, args), rec.v, rec.at); else need[n] = e;
           if (--left) return;
           need = need.filter(Boolean); for (var i = 0; i < need.length; i += 5) chunks.push(need.slice(i, i + 5));
           next();
@@ -256,7 +336,7 @@ window.AKBAR_BUILD = '24 Dec 2026 · v247';
         real.withSuccessHandler(function (out) {
           if (lastWrite === wrote && (window._authToken || '') === t) (Array.isArray(out) ? out : []).forEach(function (r, j) {
             if (!r || !('v' in r)) return;
-            try { var cl = calls[j], v = JSON.parse(JSON.stringify(r.v)); memPut(keyOf(cl.fn, cl.args), v); keepPut(keepKey(cl.fn, cl.args), v); } catch (e) {   }
+            try { var cl = calls[j], v = JSON.parse(JSON.stringify(r.v)); memPut(keyOf(cl.fn, cl.args), v); keepPut(keepKey(cl.fn, cl.args), v); pgPut(keepKey(cl.fn, cl.args), v); } catch (e) {   }
           });
           if (Date.now() - started > 25000) { pfBusy = false; return; }
           setTimeout(next, 1500);
@@ -25993,7 +26073,7 @@ function load(force) {
   if (v === 'security') { run('getSecurityStatus').then(d => { if (V.view === v) drawSecurity(d); }).catch(fail); }
   else if (v === 'productivity') { if (!force && V.data.prod) drawProd(V.data.prod); run('getTeamProductivity', { days: V.prod.days, branch: V.prod.branch, source: V.prod.source || 'main' }).then(d => { V.data.prod = d; if (V.view === v) drawProd(d); }).catch(e => { if (!V.data.prod) fail(e); else toast(errMsg(e), 'error'); }); }
   else if (v === 'health') run('getBusinessHealth').then(d => { if (V.view === v) drawHealth(d); }).catch(fail);
-  else if (v === 'leaderboard') run('getLeaderboard', V.month || '').then(d => { if (V.view === v) drawBoard(d); }).catch(fail);
+  else if (v === 'leaderboard') run('getLeaderboard', V.month || '').then(d => { if (!V.month) V.monthNow = d.month; if (V.view === v) drawBoard(d); }).catch(fail);
   else if (v === 'cps') run('getCostPerStudent', V.cps.from || '', V.cps.to || '').then(d => { if (V.view === v) drawCps(d); }).catch(fail);
   else if (v === 'audit') run('getAuditLog', Object.assign({ page: V.audit.page }, V.audit.f)).then(d => { if (V.view === v) drawAudit(d); }).catch(fail);
   else if (v === 'backup') run('getBackupStatus').then(d => { if (V.view === v) drawBackup(d); }).catch(fail);
@@ -26167,7 +26247,7 @@ ${d.applications.stuckList.map(r => `<tr><td><b>${esc(r.student)}</b><div class=
 }
 
 function drawBoard(d) {
-  V.month = d.month;
+  V.month = d.month === V.monthNow ? '' : d.month;
   const months = []; const t = new Date(); for (let i = 0; i < 12; i++) { const m = new Date(t.getFullYear(), t.getMonth() - i, 1); months.push([ymdL(m).slice(0, 7), MON[m.getMonth()] + ' ' + m.getFullYear()]); }
   const medal = i => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1);
   body().innerHTML = `<div class="sx-filters" style="margin:0 0 10px;"><select id="lbMonth" aria-label="Month">${months.map(m => `<option value="${m[0]}" ${m[0] === d.month ? 'selected' : ''}>${m[1]}</option>`).join('')}</select><span class="sx-sub">${esc(d.scoring)}</span></div>
@@ -26175,7 +26255,7 @@ function drawBoard(d) {
 ${d.counsellors.map((p, i) => `<tr><td class="ow-medal">${medal(i)}</td><td><b>${esc(p.name)}</b><div class="sx-sub">${esc(p.branch)}</div></td><td class="num"><b>${p.score}</b></td><td class="num">${p.assigned}</td><td class="num">${p.contactRate == null ? '—' : p.contactRate + '%'}</td><td class="num">${p.hot}</td><td class="num">${p.apps}</td><td class="num">${p.offers}</td><td class="num">${p.visas}</td><td class="num"><b>${p.enrolled}</b></td><td class="num">${p.calls}${p.talkMin ? `<div class="sx-sub">${p.talkMin} min</div>` : ''}</td><td class="num ${p.missed ? 'sx-bad' : ''}">${p.missed}</td></tr>`).join('') || '<tr><td colspan="12" class="sx-empty">No counsellor activity this month.</td></tr>'}</tbody></table></div></div>
 <div class="sx-card"><h3>Branches &amp; branch managers</h3><div class="sx-table-wrap"><table class="sx-table"><thead><tr><th></th><th>Branch</th><th>Manager</th><th class="num">Score</th><th class="num">Leads</th><th class="num">Contacted</th><th class="num">Applications</th><th class="num">Visas</th><th class="num">Enrolled</th><th class="num">Missed FU</th></tr></thead><tbody>
 ${d.branches.map((b, i) => `<tr><td class="ow-medal">${medal(i)}</td><td><b>${esc(b.branch)}</b><div class="sx-sub">${b.counsellors} counsellors</div></td><td>${esc(b.manager)}</td><td class="num"><b>${b.score}</b></td><td class="num">${b.assigned}</td><td class="num">${b.contactRate == null ? '—' : b.contactRate + '%'}</td><td class="num">${b.apps}</td><td class="num">${b.visas}</td><td class="num"><b>${b.enrolled}</b></td><td class="num ${b.missed ? 'sx-bad' : ''}">${b.missed}</td></tr>`).join('')}</tbody></table></div></div>`;
-  $('lbMonth').onchange = e => { V.month = e.target.value; body().innerHTML = '<div class="sx-card"><div class="skeleton" style="height:200px;"></div></div>'; load(true); };
+  $('lbMonth').onchange = e => { V.month = e.target.value === V.monthNow ? '' : e.target.value; body().innerHTML = '<div class="sx-card"><div class="skeleton" style="height:200px;"></div></div>'; load(true); };
 }
 
 function drawCps(d) {
@@ -26696,7 +26776,7 @@ setInterval(() => { const br = branchNow(); paint(); if (br !== lastBr) { lastBr
       return fetch(r.url + '/auth/v1/verify', { method: 'POST', headers: { apikey: r.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'magiclink', token_hash: r.tokenHash }) })
         .then(function (x) { return x.json(); }).then(function (j) {
           if (!j || !j.access_token) throw new Error('Database sign-in failed');
-          S = { url: r.url, key: r.key, at: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000, branches: r.branches || [] };
+          S = { url: r.url, key: r.key, at: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000, branches: r.branches || [], who: r.who || '', scope: r.scope || '' };
           try { localStorage.setItem(DBS, JSON.stringify({ t: mark(), s: S })); } catch (e) { }
           return S;
         });
@@ -26835,6 +26915,17 @@ setInterval(() => { const br = branchNow(); paint(); if (br !== lastBr) { lastBr
       });
     }).catch(function () { return null; });
   };
+
+  window.akDbPages = function (fn, body) {
+    var t = window._authToken || ''; if (!t) return Promise.resolve(null);
+    return open().then(function () {
+      if (!live() || !S.who || t !== (window._authToken || '')) return null;
+      return fetch(S.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H(), body: JSON.stringify(Object.assign({ p_user: S.who, p_scope: S.scope }, body)) })
+        .then(function (x) { if (!x.ok) throw new Error('pages ' + x.status); return x.json(); });
+    }).catch(function (e) { refused(e); throw e; });
+  };
+
+  (function wait(n) { if (window._authToken && window.akPagesNow) { window.akPagesNow(); return; } setTimeout(function () { wait(n + 1); }, n < 600 ? 500 : 5000); })(0);
   window.akDbTiming = timing;
   window.akDbState = function () { return { on: live(), branches: S && S.branches, error: S && S.error, tracked: Object.keys(rows).length, since: since, listRows: Object.keys(dash).length, listSince: dashSince, serverAt: window._akSrvAt || 0 }; };
   setInterval(function () { if (window._authToken && (live() || !S || S.exp < Date.now())) open().then(pull); }, 60000);
