@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "ef25fdc9708d";</script>
+<script>window.AK_PAGE_ID = "89421fcd35c8";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -60,7 +60,7 @@ window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25
 </script>
 <script>
 
-window.AKBAR_BUILD = '25 Dec 2026 · v248';
+window.AKBAR_BUILD = '25 Dec 2026 · v249';
 
 (function () {
   try {
@@ -7234,7 +7234,7 @@ updateStatsRow({ total, notified, awaiting, overdue });
 const dupCount = filtered.filter(r => getDupInfo(r)).length;
 const dupNote = document.getElementById('statDupNote');
 if (dupNote) dupNote.textContent = dupCount > 0 ? `(${dupCount} duplicate${dupCount === 1 ? '' : 's'})` : '';
-try { updateInsightsRow((window.akOvFilter ? window.akOvFilter(allRows) : allRows)); } catch (e) { console.error('insight cards skipped', e); }
+try { updateInsightsRow((window.akOvFilter ? window.akOvFilter(allRows) : allRows)); } catch (e) { console.error('insight cards skipped', e); } if (window.akQualRender) window.akQualRender();
 try { updateOverdueAlert(overdueAll); } catch (e) { console.error('overdue alert skipped', e); }
 renderLastSynced(lastKnownAutomationRun);
 
@@ -27883,6 +27883,102 @@ document.addEventListener('click', e => {
 </script>
 
 <style>
+#akQual{display:none}html.nx[data-nx-sec="overview"] #akQual.show{display:block}html.nx #dashContent>#akQual#akQual#akQual{order:1;scroll-margin-top:84px}html.nx #dashContent>#akQual#akQual#akQual.low{order:2}#akQual .aq-r:disabled{cursor:default;background:none}#akQual .nx-seg{display:flex}
+#akQual{padding:18px 20px 20px}#akQual .aq-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}#akQual .aq-h>div:first-child{margin-right:auto}#akQual .aq-h h2{font-size:16px;font-weight:600;margin:0}
+#akQual .aq-g{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(0,1.15fr);gap:32px}#akQual .aq-g.two{grid-template-columns:minmax(240px,340px) minmax(0,1fr)}
+#akQual .aq-n{font-size:56px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#akQual .aq-n span{font-size:30px;font-weight:500;letter-spacing:0;margin-left:2px}
+#akQual .aq-w{font-size:14px;font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:10px;min-height:24px}#akQual .aq-w button{border:0;background:none;padding:0;color:var(--redt);font-size:13px;font-weight:500;cursor:pointer}#akQual .aq-w button:hover{text-decoration:underline}
+#akQual p{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}#akQual p.m{font-size:13px;color:var(--muted);margin-top:4px}
+#akQual .aq-b{display:flex;gap:2px;height:10px;margin:16px 0 12px}#akQual .aq-b i{display:block;border-radius:2px;min-width:3px}
+#akQual dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px}#akQual dt{display:flex;align-items:center;gap:8px;color:var(--ink)}#akQual dt i{width:8px;height:8px;border-radius:2px;flex:none}#akQual dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}#akQual dd b{color:var(--ink);font-weight:600;margin-right:6px}
+#akQual .c-Hot{background:var(--red)}#akQual .c-Warm{background:#E8A33A}#akQual .c-Cold{background:#8FA3C7}#akQual .c-Junk{background:#B9C0CE}#akQual .c-New{background:#E1E5EC}html[data-theme="dark"] #akQual .c-Junk{background:#5C667E}html[data-theme="dark"] #akQual .c-New{background:#343C52}
+#akQual h3{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 4px;display:flex;justify-content:space-between}
+#akQual .aq-r{display:grid;grid-template-columns:minmax(96px,1fr) minmax(48px,1.1fr) 48px 92px;align-items:center;gap:12px;width:100%;min-height:40px;padding:0 8px;margin:0 -8px;box-sizing:content-box;border:0;border-bottom:1px solid var(--ln2);background:none;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}#akQual .aq-r:last-child{border-bottom:0}
+#akQual .aq-l{max-height:390px;overflow:auto;padding:0 8px;margin:0 -8px;scrollbar-width:thin}
+#akQual .aq-r:hover{background:var(--sel)}#akQual .aq-r.on{background:var(--sel);box-shadow:inset 3px 0 var(--red)}#akQual .aq-r:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+#akQual .aq-r>span:first-child{min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#akQual .aq-r small{display:block;font-size:12px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+#akQual .aq-r b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}#akQual .aq-r em{font-style:normal;font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#akQual .aq-r.few b{color:var(--muted);font-weight:500}#akQual .aq-r.few .nx-br i{background:var(--soft)}
+#akQual .aq-f{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--ln2);font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:1240px){#akQual .aq-g{grid-template-columns:minmax(220px,260px) minmax(0,1fr);gap:28px}#akQual .aq-g>.aq-c3{grid-column:1/-1}}
+@media(max-width:760px){#akQual{padding:16px}#akQual .aq-g,#akQual .aq-g.two{grid-template-columns:minmax(0,1fr);gap:22px}#akQual .aq-h .nx-seg{width:100%;box-sizing:border-box}#akQual .aq-h .nx-seg button{flex:1;justify-content:center;padding:0 4px;font-size:13px;height:38px;white-space:nowrap}#akQual .aq-r{min-height:44px;grid-template-columns:minmax(92px,1.2fr) minmax(32px,.7fr) 44px 84px;gap:8px}}
+</style>
+<script>
+(function () {
+  var at = document.getElementById('todayBoard'); if (!at) return;
+  var box = document.createElement('section'); box.id = 'akQual'; box.className = 'nx-card'; box.setAttribute('data-dash-section', 'overview'); box.setAttribute('aria-label', 'Qualified leads'); at.after(box);
+  var DAY = 864e5, FEW = 10, S = { p: '30', b: '', c: '', sig: '', top: null };
+  var PER = [['7', '7 days'], ['30', '30 days'], ['m', 'This month'], ['all', 'All leads']], ST = ['Hot', 'Warm', 'Cold', 'Junk', 'New'];
+  var fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }), DM = {};
+  function esc(v) { return String(v == null ? '' : v).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;'); }
+  function ist(t) { if (DM[t]) return DM[t]; var d = new Date(t); return DM[t] = isNaN(d) ? '-' : fmt.format(d); }
+  function st(r) { var l = statusPill(r.status).label; return ST.indexOf(l) > -1 ? l : 'New'; }
+  function name(r) { return String(r.counselor || '').trim().split(' ').filter(Boolean).join(' '); }
+  function key(r) { return name(r).toLowerCase(); }
+
+  function unspoken(r) { var t = leadTries(r); return !!t && !t.spoke && !t.cb; }
+  function range(p) {
+    var now = Date.now(), to = fmt.format(now);
+    if (p === 'all') return { a: '', b: '9999', pa: null };
+    if (p === 'm') { var y = +to.slice(0, 4), m = +to.slice(5, 7), pm = m === 1 ? (y - 1) + '-12' : y + '-' + ('0' + (m - 1)).slice(-2); return { a: to.slice(0, 8) + '01', b: to, pa: pm + '-01', pb: pm + to.slice(7), w: 'the same days last month' }; }
+    var n = +p; return { a: fmt.format(now - (n - 1) * DAY), b: to, pa: fmt.format(now - (2 * n - 1) * DAY), pb: fmt.format(now - n * DAY), w: 'the ' + n + ' days before' };
+  }
+  function sum(rows) { var o = { n: rows.length, q: 0, no: 0, Hot: 0, Warm: 0, Cold: 0, Junk: 0, New: 0 }; rows.forEach(function (r) { var s = st(r); o[s]++; if (s === 'Hot' || s === 'Warm') { o.q++; if (s === 'Warm' && unspoken(r)) o.no++; } }); return o; }
+  function pct(a, b) { return b ? Math.round(a * 100 / b) : 0; }
+  function group(rows, kf, lf) {
+    var m = {}; rows.forEach(function (r) { var k = kf(r), o = m[k] || (m[k] = { k: k, l: lf(r), n: 0, q: 0, br: {} }), s = st(r); o.n++; o.br[r.branch || ''] = 1; if (s === 'Hot' || s === 'Warm') o.q++; });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (x, y) { return (!x.k) - (!y.k) || (x.n < FEW) - (y.n < FEW) || y.q / y.n - x.q / x.n || y.n - x.n; });
+  }
+  function list(rows, attr, on, showBr) {
+    if (!rows.length) return '<p class="m">No leads in this period.</p>';
+    return '<div class="aq-l">' + rows.map(function (o) {
+      var br = Object.keys(o.br).filter(Boolean).join(', ');
+      return '<button type="button"' + (attr === 'none' ? ' disabled' : '') + ' class="aq-r' + (o.n < FEW ? ' few' : '') + (on === (o.k || '-') ? ' on' : '') + '" data-aq-' + attr + '="' + esc(o.k || '-') + '" aria-pressed="' + (on === (o.k || '-')) + '"><span title="' + esc(o.l) + '">' + esc(o.l) + (showBr && br ? '<small>' + esc(br) + '</small>' : '') + '</span><span class="nx-br"><i style="width:' + pct(o.q, o.n) + '%"></i></span><b>' + pct(o.q, o.n) + '%</b><em>' + o.q + ' of ' + o.n + '</em></button>';
+    }).join('') + '</div>';
+  }
+  function draw(force) {
+    if (typeof allRows === 'undefined' || !Array.isArray(allRows) || !allRows.length || document.body.classList.contains('tc-staff')) { box.classList.remove('show'); return; }
+    var top = effectiveChartBranch() || '', mine = typeof viewerCounselor !== 'undefined' && !!viewerCounselor;
+    if (S.top !== top) { S.top = top; S.b = ''; S.c = ''; }
+    var R = range(S.p), base = allRows.filter(function (r) { return !top || r.branch === top; });
+    var inn = base.filter(function (r) { if (S.p === 'all') return true; var d = ist(r.createdAt); return d >= R.a && d <= R.b; });
+    var old = R.pa ? base.filter(function (r) { var d = ist(r.createdAt); return d >= R.pa && d <= R.pb; }) : [];
+    var sig = [S.p, S.b, S.c, top, R.b, base.length, old.length].join('|') + inn.map(function (r) { return r.leadId + st(r) + key(r) + String(r.remark || '').length; }).join();
+    if (sig === S.sig && !force) return; S.sig = sig;
+    var pick = function (r) { return (!S.b || (r.branch || '-') === S.b) && (!S.c || (key(r) || '-') === S.c); };
+    var x = sum(inn.filter(pick)), y = sum(old.filter(pick)), marked = x.n - x.New, d = pct(x.q, x.n) - pct(y.q, y.n);
+    var brs = group(inn, function (r) { return r.branch || ''; }, function (r) { return r.branch || 'No branch'; });
+    var cos = group(inn.filter(function (r) { return !S.b || (r.branch || '-') === S.b; }), key, function (r) { return name(r) || 'Not assigned'; });
+    var cn = S.c && cos.filter(function (o) { return (o.k || '-') === S.c; })[0], who = S.c ? (cn ? cn.l : 'This counsellor') + (S.b ? ', ' + S.b : '') : S.b || top || (mine ? 'My leads' : 'All branches');
+    if (mine) who = 'My leads';
+    var showB = !top && brs.length > 1, src = function (r) { return String(r.campaign || r.source || r.platform || '').trim(); };
+    var keep = box.querySelectorAll('.aq-l'), ys = [].map.call(keep, function (e) { return e.scrollTop; });
+    box.innerHTML = '<div class="aq-h"><div><h2>Qualified leads</h2><small>Hot and Warm leads out of all leads received</small></div><div class="nx-seg" role="group" aria-label="Period">' + PER.map(function (p) { return '<button type="button" data-aq-p="' + p[0] + '" class="' + (S.p === p[0] ? 'on' : '') + '" aria-pressed="' + (S.p === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div></div>'
+      + '<div class="aq-g' + (showB && !mine ? '' : ' two') + '"><div><div class="aq-w"><span>' + esc(who) + '</span>' + (S.b || S.c ? '<button type="button" data-aq-x>Show ' + (top ? 'whole branch' : 'all branches') + '</button>' : '') + '</div>'
+      + (x.n ? '<div class="aq-n">' + pct(x.q, x.n) + '<span>%</span></div><p>' + x.q + ' of ' + x.n + ' leads are qualified</p>'
+        + (S.p === 'all' ? '' : '<p class="m">' + (y.n >= FEW ? (d ? Math.abs(d) + ' point' + (Math.abs(d) === 1 ? '' : 's') + (d > 0 ? ' higher' : ' lower') + ' than ' : 'Same as ') + R.w + ' (' + pct(y.q, y.n) + '%)' : 'Too few leads in ' + R.w + ' to compare') + '</p>')
+        + '<div class="aq-b" aria-hidden="true">' + ST.map(function (s) { return x[s] ? '<i class="c-' + s + '" style="flex:' + x[s] + '"></i>' : ''; }).join('') + '</div><dl>' + ST.map(function (s) { return '<dt><i class="c-' + s + '"></i>' + (s === 'New' ? 'Not marked yet' : s) + '</dt><dd><b>' + x[s] + '</b>' + pct(x[s], x.n) + '%</dd>'; }).join('') + '</dl>'
+        : '<p class="m">No leads in this period.</p>') + '</div>'
+      + (mine ? '<div><h3><span>By source</span><span>Qualified</span></h3>' + list(group(inn, src, function (r) { return src(r) || 'No source'; }), 'none', '', false) + '</div>'
+        : (showB ? '<div><h3><span>By branch</span><span>Qualified</span></h3>' + list(brs, 'b', S.b, false) + '</div>' : '') + '<div class="aq-c3"><h3><span>By counsellor' + (S.b ? ', ' + esc(S.b) : '') + '</span><span>Qualified</span></h3>' + list(cos, 'c', S.c, showB && !S.b) + '</div>') + '</div>'
+      ; var note = (x.n ? '<p class="aq-f">' + (marked ? 'Counting only the ' + marked + ' leads already marked, ' + pct(x.q, marked) + '% are qualified. ' : '') + (x.no ? x.no + ' of the Warm leads ' + (x.no === 1 ? 'is' : 'are') + ' Warm only because the call was not answered. Without them it is ' + pct(x.q - x.no, x.n) + '%. ' : '') + (box.querySelector('.few') ? 'Grey rows have fewer than ' + FEW + ' leads, so their share can swing a lot.' : '') + '</p>' : ''); if (note !== '<p class="aq-f"></p>') box.insertAdjacentHTML('beforeend', note);
+    [].forEach.call(box.querySelectorAll('.aq-l'), function (e, i) { if (ys[i]) e.scrollTop = ys[i]; });
+    box.classList.toggle('low', mine); box.classList.add('show');
+  }
+  box.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return; var D = t.dataset, f = '';
+    if (D.aqP) { S.p = D.aqP; f = '[data-aq-p="' + S.p + '"]'; }
+    else if (D.aqB) { S.b = S.b === D.aqB ? '' : D.aqB; S.c = ''; f = '[data-aq-b="' + D.aqB + '"]'; }
+    else if (D.aqC) { S.c = S.c === D.aqC ? '' : D.aqC; f = '[data-aq-c="' + CSS.escape(D.aqC) + '"]'; }
+    else if ('aqX' in D) { S.b = ''; S.c = ''; } else return;
+    draw(true); var again = f && box.querySelector(f); if (again) again.focus({ preventScroll: true });
+  });
+  window.akQualRender = function () { try { draw(false); } catch (er) { console.error('qualified leads card skipped', er); } };
+  window.akQualShow = function () { window.akQualRender(); setTimeout(function () { box.scrollIntoView({ block: 'start' }); }, 60); };
+  window.akQualRender();
+})();
+</script>
+
+<style>
 #akUpd { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100000; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 12px; background: #1E1B24; color: #fff; font: 500 13.5px/1.4 'IBM Plex Sans', system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.3); max-width: calc(100vw - 32px); }
 #akUpd button { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 8px; background: #fff; color: #1E1B24; font-weight: 600; white-space: nowrap; }
 #akUpd button:focus-visible { outline: 2px solid #E3262F; outline-offset: 2px; }
@@ -33241,14 +33337,14 @@ var DESK = { 'fin-view': 'finView', 'hr-view': 'hrView', 'ma-view': 'maView', 'o
 function I(l, s, o) { o = o || {}; o.l = l; o.s = s; if (s) { var m = /data-([a-z0-9-]+?)(?:=|$|\])/.exec(s), v = /="?([^"\]]+)/.exec(s); o.d = m && m[1] === 'view' ? (/^app-/.test(v[1]) ? 'appTeamView' : /^student-/.test(v[1]) ? 'studentExpView' : 's10View') : (m && DESK[m[1]]) || ''; } return o; }
 var q = function (a, v) { return 'data-' + a + (v ? '="' + v + '"' : ''); };
 var MENU = [
-  { n: 'Today', i: 'home', it: [I('Overview', '', { dash: 'overview' }), I('Last 7 days', '', { dash: 'week' }), I('Follow-ups', '', { dash: 'leads', st: 'FollowUps' })] },
+  { n: 'Today', i: 'home', it: [I('Overview', '', { dash: 'overview' }), I('Qualified leads', '', { dash: 'overview', ql: 1 }), I('Last 7 days', '', { dash: 'week' }), I('Follow-ups', '', { dash: 'leads', st: 'FollowUps' })] },
   { n: 'Leads', i: 'users', it: 'leads' },
   { n: 'Students', i: 'cap', it: [I('Applications', q('view', 'app-dashboard'), { t: 'Dashboard' }), I('Application list', q('view', 'app-dashboard'), { t: 'Applications', tab: 1 }), I('My queue', q('view', 'app-dashboard'), { t: 'My queue', tab: 1 }), I('Documents', q('view', 'app-docs'), { t: 'Student Docs' }), I('Deadlines', q('own-view', 'deadlines')), I('Visa cases', q('visa-view', 'cases'), { t: 'Cases' }), I('Appointments', q('visa-view', 'appointments')), I('Visa documents', q('visa-view', 'documents'), { t: 'Documents' }), I('Google reviews', '', { hub: 'reviews' }), I('Course finder', q('cf-view')), I('Scholarships', q('fin-view', 'scholarships')), I('Accommodation', q('fin-view', 'accommodation')), I('IELTS classes', q('td-view', 'ielts'), { h: 'IELTS' }), I('Travel desk', q('td-view', 'travel'), { h: 'Travel' }), I('Student portals', q('view', 'student-portals'), { t: 'Student Portals' }), I('Questions', q('sq-view', 'questions'))] },
   { n: 'Partners', i: 'hand', it: [I('B2B desk', q('b2b-view', 'desk'), { t: 'Students' }), I('Agents and dues', q('b2b-view', 'desk'), { t: 'Agents & dues', tab: 1 }), I('Performance', q('b2b-view', 'desk'), { t: 'Performance', tab: 1 }), I('Referrals', q('b2b-view', 'desk'), { t: 'Referrals', tab: 1 }), I('Marketing kit', q('b2b-view', 'desk'), { t: 'Marketing kit', tab: 1 }), I('Agreements', q('fin-view', 'mous'), { t: 'MOUs' })] },
   { n: 'Marketing', i: 'mega', it: [I('Meta ads', q('ma-view', 'meta-ads')), I('Campaigns', q('ma-view', 'meta-campaigns'), { t: 'Campaign Manager' }), I('Ad performance', q('ma-view', 'meta-ad-performance'), { t: 'Ad Performance' }), I('Meta report', q('ma-view', 'meta-report'), { t: 'Report' }), I('Landing pages', q('lp-open')), I('Events and QR', q('ev-view', 'events')), I('Content calendar', q('cc-open')), I('Emails', q('view', 'emails')), I('WhatsApp campaigns', q('view', 'campaigns')), I('WhatsApp templates', q('view', 'wa-templates'))] },
   { n: 'Money', i: 'coin', it: [I('Overview', q('fin-view', 'financials')), I('Payments', q('fin-view', 'payments')), I('Commissions', q('fin-view', 'commissions')), I('Invoices', q('fin-view', 'invoices')), I('Enrolments', q('fin-view', 'enrollments'), { t: 'Enrollments' }), I('Refunds', q('fin-view', 'refunds')), I('Services', q('fin-view', 'services')), I('Pipeline', q('fin-view', 'revenue-pipeline')), I('Budget', q('fin-view', 'budget')), I('Profit and loss', q('fin-view', 'pnl'), { t: 'P&L' }), I('Branch profit', q('own-view', 'bpnl')), I('Cost per student', q('own-view', 'cps')), I('Money reminders', q('own-view', 'reminders')), I('University fees', q('fin-view', 'university-fees'), { t: 'Uni Fees' }), I('Exchange rates', q('fin-view', 'fx-rates'), { t: 'Exchange Rates' })] },
   { n: 'Team', i: 'team', it: [I('Today', q('hr-view', 'team-hub'), { t: 'Team' }), I('Workload', '', { dash: 'team' }), I('Attendance', q('hr-view', 'attendance')), I('Leave', q('hr-view', 'leave')), I('Shifts', q('hr-view', 'shifts')), I('Sessions', q('hr-view', 'counselling-sessions')), I('Session analytics', q('hr-view', 'session-analytics'), { t: 'Session Analytics' }), I('Lead allocation', q('hr-view', 'team-hub'), { t: 'Lead allocation', tab: 1 }), I('Availability', q('hr-view', 'team-hub'), { t: 'Availability', tab: 1 }), I('Performance', q('hr-view', 'performance')), I('Training', q('hr-view', 'training')), I('Playbook', q('pb-view', 'home'))] },
-  { n: 'Reports', i: 'chart', it: [I('All reports', '', { hub: 'reports' }), I('Daily report', q('dr-view'), { g: 'leads' }), I('Telecaller report', 'data-tr-nav', { g: 'leads', tr: 1 }), I('Last 7 days', '', { dash: 'week', dup: 1, g: 'leads' }), I('Why leads are lost', '', { dash: 'insights', g: 'leads' }), I('Best hours', '', { dash: 'timing', g: 'leads' }), I('Countries', '', { dash: 'markets', g: 'leads' }),
+  { n: 'Reports', i: 'chart', it: [I('All reports', '', { hub: 'reports' }), I('Daily report', q('dr-view'), { g: 'leads' }), I('Telecaller report', 'data-tr-nav', { g: 'leads', tr: 1 }), I('Last 7 days', '', { dash: 'week', dup: 1, g: 'leads' }), I('Qualified leads', '', { dash: 'overview', ql: 1, dup: 1, g: 'leads' }), I('Why leads are lost', '', { dash: 'insights', g: 'leads' }), I('Best hours', '', { dash: 'timing', g: 'leads' }), I('Countries', '', { dash: 'markets', g: 'leads' }),
     I('Leaderboard', q('own-view', 'leaderboard'), { g: 'team' }), I('Team productivity', q('own-view', 'productivity'), { g: 'team' }), I('Remark quality', q('own-view', 'quality'), { g: 'team' }), I('Student journey', q('own-view', 'journey'), { g: 'students' }), I('Application performance', q('view', 'app-performance'), { t: 'Performance', g: 'students' }), I('Application forecast', q('view', 'app-insights'), { t: 'Insights', g: 'students' }), I('Visa results', q('visa-view', 'analytics'), { t: 'Analytics', g: 'students' }), I('Student feedback', q('view', 'student-nps'), { t: 'Student NPS', g: 'students' }), I('Business health', q('own-view', 'health'), { g: 'biz' })] },
   { n: 'Settings', i: 'gear', it: [I('All settings', '', { hub: 'settings' }), I('Users', '', { btn: 'userMgmtTopBtn' }), I('Security', q('own-view', 'security')), I('Audit log', q('own-view', 'audit')), I('Backups', q('own-view', 'backup')), I('Phone alerts', q('own-view', 'alerts')), I('Automation', q('view', 'automation')), I('Meta connection', q('ma-view', 'meta-settings'), { t: 'Meta Settings' }), I('Student app content', q('ac-view'))] }
 ];
@@ -33295,7 +33391,7 @@ function where() {
       else if (d) { if (it.d === d) { var t = tabText(d), h = $(d).querySelector('.sx-title,.at-title'), hx = h ? h.dataset.nx0 || h.textContent : ''; ok = d === 'ownView' ? (cur && cur.d === d ? cur.l === it.l && cur.m === m.n : false) : it.h ? hx.indexOf(it.h) > -1 : !t || t === String(it.t || it.l).toLowerCase(); } }
       else if (it.dash) ok = it.dash === dash() && !it.dup && (it.dash !== 'leads' || activeStatusFilter === 'FollowUps' && !!it.st);
       else if (it.el) ok = dash() === 'leads' && activeStatusFilter !== 'FollowUps' && (it.only ? set() === it.set : (!it.set || set() === 'main') && (it.br === activeBranch || !it.br && !it.rg && !!viewerBranch));
-      if (ok && (!found || (cur && cur.l === it.l && cur.m === m.n))) { found = it; menu = m.n; }
+      if (ok && (!found || (cur && cur.l === it.l && (cur.m === m.n || cur.dup)))) { found = it; menu = m.n; }
     });
   });
   if (!found && d && cur && cur.d === d) { found = cur; menu = cur.m; }
@@ -33316,7 +33412,7 @@ function go(it, m) {
     vis().forEach(function (d) { $(d).style.display = 'none'; }); var app = document.querySelector('.app'); if (app) app.style.display = '';
     var k = it.dash || (it.el ? 'leads' : ''); if (k !== 'leads') closeLeadPop(); if (k && dashTab(k)) dashTab(k).click(); if (k && window.setDashSection) window.setDashSection(k);
     var f = it.st || ''; if (k === 'leads' && activeStatusFilter !== f && (f || activeStatusFilter === 'FollowUps')) { var c = document.querySelector('#statusFilterBar .sf-btn[onclick*="\'' + f + '\'"]'); if (c) c.click(); }
-    if (it.hub) drawHub(); window.scrollTo(0, 0); return paint();
+    if (it.hub) drawHub(); window.scrollTo(0, 0); if (it.ql && window.akQualShow) window.akQualShow(); return paint();
   }
   var e = node(it); if (!e) return; var ch = $('akChat'), co = ch && ch.classList.contains('open'); if (it.tr) { hub = was; e.click(); return paint(); } closeLeadPop(); hold = Date.now() + 1500; e.click(); if (ch && !co && ch.classList.contains('open')) $('akChatBtn').click();
   setTimeout(function () { var now = vis(); if (now.length > 1) before.forEach(function (d) { if (d !== it.d && now.indexOf(d) > -1) $(d).style.display = 'none'; }); if (it.tab) pickTab(it.d, it.t); paint(); }, 30);
