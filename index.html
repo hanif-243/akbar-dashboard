@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "d8ca29797808";</script>
+<script>window.AK_PAGE_ID = "5e851103784e";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -60,7 +60,7 @@ window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25
 </script>
 <script>
 
-window.AKBAR_BUILD = '25 Dec 2026 · v250';
+window.AKBAR_BUILD = '31 Dec 2026 · v253';
 
 (function () {
   try {
@@ -140,7 +140,7 @@ window.AKBAR_BUILD = '25 Dec 2026 · v250';
     }
     var keyOf = function (fn, args) { return fn + '|' + JSON.stringify(args || []); };
 
-    var mem = {}, memOrder = [], navAt = 0, NOMEM = { getParentLink: 1, getReviewList: 1, getUniDirectory: 1, getFocusPushes: 1, getFocusHome: 1, getMyHandedOver: 1, getAuthState: 1, getAssignPopups: 1, searchCourses: 1, getCourseLeadProfile: 1, getCourseFinderSettings: 1, getDashboardData: 1, getStudentQuestionCount: 1, getMetaAdsToday: 1, getFollowUpBoard: 1, getNextCallLead: 1, getChatState: 1, getChatMessages: 1, getServerBuild: 1, getLandingPages: 1, getStudentReviews: 1, getBranchSources: 1, getViewTabLeads: 1, getCounsellorAvailability: 1, getSecurityStatus: 1 };
+    var mem = {}, memOrder = [], navAt = 0, NOMEM = { getParentLink: 1, getReviewList: 1, getUniDirectory: 1, getFocusPushes: 1, getFocusHome: 1, getMyHandedOver: 1, getMyKeptLeads: 1, getHandedOverLead: 1, getAuthState: 1, getAssignPopups: 1, searchCourses: 1, getCourseLeadProfile: 1, getCourseFinderSettings: 1, getDashboardData: 1, getStudentQuestionCount: 1, getMetaAdsToday: 1, getFollowUpBoard: 1, getNextCallLead: 1, getChatState: 1, getChatMessages: 1, getServerBuild: 1, getLandingPages: 1, getStudentReviews: 1, getBranchSources: 1, getViewTabLeads: 1, getCounsellorAvailability: 1, getSecurityStatus: 1 };
     var lastNavEl = null, userAt = 0, NAVSEL = '#sidebar .nav-item, .s10-tab, .sx-tab, .um-tab, .dash-tab, [data-fin-go], [data-dash-tab], [data-fin-view], [data-fin-tab], [data-hr-view], [data-hr-tab], [data-hr-go], [data-ma-go], [data-ma-view], [data-ma-tab], [data-visa-view], [data-vd-tab], [data-mr-tab], [data-um-tab], [data-sx-tab], [data-sq-tab], [data-sq-view], [data-s10-tab], [data-s10-go], [data-mu-view], [data-mou-view], [data-inv-view], [data-en-view], [data-go-tab], [data-b2b-view], [data-b2b-tab], [data-view], [data-own-view], #appTeamBtn, #ceoViewBtn';
     var lastWrite = 0; try { lastWrite = Number(localStorage.getItem('ak_lastwrite')) || 0; } catch (e) {   }
     function markWrite() { lastWrite = Date.now(); try { localStorage.setItem('ak_lastwrite', String(lastWrite)); } catch (e) {   } }
@@ -14669,6 +14669,29 @@ body.ak-keep-side .app[style*="display: none"] > .main { display: none !importan
 .cf-empty { text-align: center; color: var(--muted); padding: 34px 16px; }
 .cf-cmpwrap { overflow-x: auto; }
 .cq-find { margin: 0 0 14px; position: relative; }
+.cq-kept { margin: 0 0 14px; }
+.cq-kept summary { cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; }
+.cq-kept summary::-webkit-details-marker { display: none; }
+.cq-kept summary::after { content: 'Show'; margin-left: auto; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.cq-kept[open] summary::after { content: 'Hide'; }
+.cq-kept .n { background: var(--canvas); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; font-size: 12.5px; }
+.cq-kept input { width: 100%; max-width: 460px; box-sizing: border-box; margin-top: 12px; }
+.cq-kept .cq-findlist { max-width: none; max-height: 340px; overflow: auto; }
+.cq-kept .cq-findlist button { grid-template-columns: 1.1fr 1fr 2.4fr auto; }
+@media (max-width: 700px) { .cq-kept .cq-findlist button { grid-template-columns: 1fr; } }
+.tdb-wa, .tdb-send { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); }
+.tdb-wa > div:last-child { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tdb-wa button { border: 1px solid var(--border); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.tdb-wa button.sug { border-color: var(--navy); font-weight: 600; }
+.tdb-send { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tdb-send b { font-size: 13px; font-weight: 600; }
+.tdb-send button:disabled { opacity: .45; cursor: default; }
+.ho-edit { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+.ho-edit label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.ho-edit select, .ho-edit input, .ho-edit textarea { width: 100%; box-sizing: border-box; }
+.ho-edit .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ho-edit summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+@media (max-width: 560px) { .ho-edit .two { grid-template-columns: 1fr; } }
 .cq-find input { width: 100%; max-width: 460px; box-sizing: border-box; }
 .cq-findlist { display: grid; gap: 6px; margin-top: 8px; max-width: 640px; }
 .cq-findlist button { display: grid; grid-template-columns: 1.4fr 1fr 1.6fr; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; font: inherit; font-size: 13px; }
@@ -15690,7 +15713,7 @@ function open() {
   if (typeof closeMobileDrawer === 'function') closeMobileDrawer();
   let root = $('hoView'); if (!root) { root = document.createElement('div'); root.id = 'hoView'; document.body.appendChild(root); }
   root.style.display = 'block';
-  root.innerHTML = `<div class="sx-wrap"><div class="sx-top"><div><div class="at-eyebrow">Lead source</div><h1 class="sx-title">Handed over</h1><div class="sx-sub">${isTc() ? 'Leads you passed to a counsellor, with where they are now' : 'Leads telecallers passed to a counsellor, with where they are now'}</div></div>
+  root.innerHTML = `<div class="sx-wrap"><div class="sx-top"><div><div class="at-eyebrow">Lead source</div><h1 class="sx-title">Handed over</h1><div class="sx-sub">${isTc() ? 'Leads you passed to a counsellor. Open one to add a remark, correct it or change the counsellor' : 'Leads telecallers passed to a counsellor, with where they are now'}</div></div>
 <button class="um-btn" id="hoBack" type="button">Back to dashboard</button></div><div id="hoBody"><div class="sx-card sx-empty">Loading…</div></div></div>`;
   $('hoBack').onclick = close;
   document.querySelectorAll('#sidebar .nav-item').forEach(n => n.classList.toggle('active', n.hasAttribute('data-ho-view')));
@@ -24994,15 +25017,20 @@ function cqWaKey(r) {
   return r ? 'none' : '';
 }
 function cqTitle(s) { return String(s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); }
-function cqFill(t) {
-  const l = C.lead || {}, fd = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }); };
-  const first = String(l.name || '').trim().split(/\s+/)[0] || 'there', me = (C.setup && C.setup.me) || 'Team';
+function cqFill(t, X) {
+  const C0 = X || C, l = C0.lead || {}, fd = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }); };
+  const first = String(l.name || '').trim().split(/\s+/)[0] || 'there', me = (X ? X.me : C.setup && C.setup.me) || 'Team';
   const ctry0 = String(l.country || '').replace(/_/g, ' ').trim(), CQ_C = { uk: 'the UK', usa: 'the USA', us: 'the USA', uae: 'the UAE', nz: 'New Zealand' }, ctry = CQ_C[ctry0.toLowerCase()] || (ctry0.length <= 3 ? ctry0.toUpperCase() : cqTitle(ctry0));
   const t12 = h => { const m = /^(\d{1,2}):(\d{2})/.exec(String(h || '')); if (!m) return h || ''; const H = +m[1]; return ((H % 12) || 12) + ':' + m[2] + (H < 12 ? ' AM' : ' PM'); };
-  const v = { name: cqTitle(first), me: me, me1: cqTitle(me.split(/\s+/)[0]), branch: C.branch || '', country: ctry || 'abroad', countryBit: ctry && !/not.?sure|other/i.test(ctry) ? ' in ' + ctry : '',
-    counsellor: C.mC || 'our counsellor', mdate: fd(C.mDate || today()), mtime: t12(C.mTime), cbdate: fd(C.cbDate) || 'the agreed day', cbtime: C.cbTime ? ' at ' + t12(C.cbTime) : '' };
+  const v = { name: cqTitle(first), me: me, me1: cqTitle(me.split(/\s+/)[0]), branch: C0.branch || '', country: ctry || 'abroad', countryBit: ctry && !/not.?sure|other/i.test(ctry) ? ' in ' + ctry : '',
+    counsellor: C0.mC || 'our counsellor', mdate: fd(C0.mDate || today()), mtime: t12(C0.mTime), cbdate: fd(C0.cbDate) || 'the agreed day', cbtime: C0.cbTime ? ' at ' + t12(C0.cbTime) : '' };
   return String(t || '').replace(/\{\{(\w+)\}\}/g, (m, k) => v[k] !== undefined ? v[k] : m);
 }
+window.akCallMsgs = (result, X) => {
+  const key = cqWaKey(result || ''), n = Number(X.tries) || 0, sug = key === 'noanswer' || !key ? (n <= 0 ? 'try1' : n === 1 ? 'try2' : 'try3') : '';
+  return Object.keys(CQ_MSG).filter(id => CQ_MSG[id][2] !== 'meeting' && (key === 'none' || !(CQ_BY_RESULT[key] || []).length || CQ_BY_RESULT[key].indexOf(id) !== -1 || id === sug))
+    .map(id => ({ label: CQ_MSG[id][0].replace(/^\S+\s/, ''), text: cqFill(CQ_MSG[id][1] + CQ_SIGN, X), suggested: id === sug })).sort((a, b) => (b.suggested ? 1 : 0) - (a.suggested ? 1 : 0));
+};
 function cqSuggested(key) { if (key !== 'noanswer') return ''; const n = Number((C.lead || {}).tries) || 0; return n <= 0 ? 'try1' : n === 1 ? 'try2' : 'try3'; }
 function cqWaBox() {
   const ph = digits((C.lead || {}).phone); if (ph.length < 10) return '';
@@ -25044,7 +25072,7 @@ function openCalling() {
   root.style.display = 'block';
   root.innerHTML = `<div class="sx-wrap"><div class="sx-top"><div><h1 class="sx-title">📞 Calling queue</h1><div class="sx-sub" id="cqSub">Loading…</div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select id="cqSet" aria-label="Calling list"><option value="">All calling lists</option><option value="bulk">Bulk uploads</option><option value="sulekha">Sulekha</option><option value="b2b">B2B</option></select><select id="cqBranch" style="display:none;" aria-label="Branch"></select><button class="um-btn" id="cqBack">← Back to dashboard</button></div></div>
-<div class="cq-find"><input type="search" id="cqFind" placeholder="Find a lead you called: name or phone" aria-label="Find a lead by name or phone"><div id="cqFindRes"></div></div>
+<div class="cq-find"><input type="search" id="cqFind" placeholder="Find a lead you called: name or phone" aria-label="Find a lead by name or phone"><div id="cqFindRes"></div></div><div id="cqKept"></div>
 <div id="cqPend"></div><div id="cqStats"></div><div id="cqBody"><div class="sx-card"><div class="skeleton" style="height:220px;"></div></div></div></div>`;
   $('cqBack').onclick = closeCalling;
   wireFind();
@@ -25095,9 +25123,27 @@ function loadSetup() {
     const ss = $('cqSet'); if (ss) { ss.value = C.set; ss.onchange = () => { C.set = ss.value; C.lead = null; C.skip = []; C.pre = null; stopTimer(); $('cqSub').textContent = C.branch + ' · ' + ({ bulk: 'bulk uploads', sulekha: 'Sulekha leads', b2b: 'B2B leads' }[C.set] || 'all calling lists') + ', one by one · signed in as ' + C.setup.me; next(); }; }
     const sel = $('cqBranch');
     if (s.branches.length > 1) { sel.style.display = ''; sel.innerHTML = s.branches.map(b => `<option ${b === s.branch ? 'selected' : ''}>${esc(b)}</option>`).join(''); sel.onchange = () => { C.branch = sel.value; C.lead = null; C.skip = []; loadSetup(); }; }
-    drawStats(s.stats);
+    drawStats(s.stats); loadKept();
     if (C.want && C.want.branch === s.branch) { stopTimer(); resetLead(); C.lead = C.want; C.want = null; C.pre = null; draw(); window.scrollTo(0, 0); } else { C.want = null; draw(); }
   }).catch(e => { $('cqBody').innerHTML = `<div class="sx-card sx-empty">${esc(errMsg(e))}</div>`; });
+}
+const K = { rows: [], q: '', open: false, showBy: false };
+function loadKept() {
+  const b = C.branch;
+  run('getMyKeptLeads', b).then(r => { if (b !== C.branch) return; K.rows = r.rows || []; K.showBy = !!r.showBy; drawKept(); }).catch(() => {});
+}
+function keptRows() {
+  const q = K.q.trim().toLowerCase(), L = K.rows.filter(x => !q || [x.name, x.phone, x.country, x.note, x.by].join(' ').toLowerCase().indexOf(q) !== -1);
+  return L.length ? L.slice(0, 200).map(x => `<button type="button" data-cq-kept="${esc(x.leadId)}"><b>${esc(x.name || 'No name')}</b><span>${esc(x.phone)}</span><span>${esc(x.note || 'No remark')}</span><span>${esc(x.at ? fmtDay(String(x.at).slice(0, 10)) : '')}${K.showBy && x.by ? ' · ' + esc(x.by) : ''}</span></button>`).join('') : '<div class="sx-sub">No kept lead matches this search.</div>';
+}
+function drawKept() {
+  const el = $('cqKept'); if (!el) return;
+  if (!K.rows.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<details class="sx-card cq-kept" ${K.open ? 'open' : ''}><summary>${K.showBy ? 'Kept by telecallers' : 'Kept with me'} <span class="n">${K.rows.length}</span></summary><input type="search" id="cqKeptQ" placeholder="Search name, phone or remark, for example 2027" aria-label="Search kept leads" value="${esc(K.q)}"><div class="cq-findlist" id="cqKeptList">${keptRows()}</div></details>`;
+  const wire = () => el.querySelectorAll('[data-cq-kept]').forEach(b => b.onclick = () => openOne(b.dataset.cqKept));
+  el.querySelector('details').ontoggle = e => { K.open = e.target.open; };
+  $('cqKeptQ').oninput = e => { K.q = e.target.value; $('cqKeptList').innerHTML = keptRows(); wire(); };
+  wire();
 }
 function drawStats(st) {
   if (!st || !$('cqStats')) return;
@@ -25138,7 +25184,7 @@ ${(l.history || []).length ? `<div class="cq-prev"><b>Earlier calls</b>${l.histo
 ${C.result === 'Call back later' ? `<div class="cq-box"><div class="cq-two"><div><label for="cqCbD">Call back on</label><input type="date" id="cqCbD" min="${today()}" value="${esc(C.cbDate || '')}"></div><div><label for="cqCbT">At</label><input type="time" id="cqCbT" value="${esc(C.cbTime || '')}"></div></div></div>` : ''}
 ${C.result === 'Interested' ? `<div class="cq-box"><div class="cq-two"><div><label for="cqHo">Send to</label><select id="cqHo"><option value="pick" ${C.ho === 'pick' ? 'selected' : ''} disabled>Choose a counsellor…</option>${C.setup.counsellors.length ? '<optgroup label="Counsellors">' + C.setup.counsellors.map(n => `<option ${n === C.ho ? 'selected' : ''}>${esc(n)}</option>`).join('') + '</optgroup>' : ''}<optgroup label="Other"><option value="mgr" ${C.ho === 'mgr' ? 'selected' : ''}>Branch manager — assigns a counsellor</option><option value="" ${C.ho === '' ? 'selected' : ''}>Keep with me for now</option></optgroup></select></div><div><label for="cqHoNote">Note for the ${C.ho === 'mgr' ? 'manager' : 'counsellor'}</label><input type="text" id="cqHoNote" value="${esc(C.hoNote || '')}" placeholder="e.g. wants UK, Sept intake, call after 6 pm"></div></div>
 ${C.ho === 'mgr' || (C.ho && C.ho !== 'pick') ? `<div class="cq-mtg"><div class="cq-two"><div><label for="cqMD">📅 Book a meeting (optional) — who is free on</label><input type="date" id="cqMD" min="${today()}" value="${esc(C.mDate || today())}"></div><div class="cq-two"><div><label for="cqMC">Counsellor</label><select id="cqMC"><option value="">No meeting</option>${(C.ho === 'mgr' ? C.setup.counsellors : [C.ho]).map(n => `<option ${n === C.mC ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div><label for="cqMT">Time</label><input type="time" id="cqMT" value="${esc(C.mTime || '')}"></div></div></div><div id="cqAv" class="cq-av"><span class="sx-sub">Checking who is free…</span></div></div>` : ''}
-<div class="sx-sub" style="margin-top:6px;">${C.ho === 'pick' ? 'Choose who gets this lead.' : C.ho === 'mgr' ? 'The branch manager gets a notification and an email to assign a counsellor.' + (C.mC ? ' The meeting goes on ' + esc(C.mC) + '’s calendar.' : '') : C.ho ? 'The lead moves to ' + esc(C.ho) + '’s list and they get a notification and an email from you.' + (C.mC && C.mTime ? ' The meeting goes on their calendar.' : '') : 'The lead stays in the calling queue with you.'}</div></div>` : ''}
+<div class="sx-sub" style="margin-top:6px;">${C.ho === 'pick' ? 'Choose who gets this lead.' : C.ho === 'mgr' ? 'The branch manager gets a notification and an email to assign a counsellor.' + (C.mC ? ' The meeting goes on ' + esc(C.mC) + '’s calendar.' : '') : C.ho ? 'The lead moves to ' + esc(C.ho) + '’s list and they get a notification and an email from you.' + (C.mC && C.mTime ? ' The meeting goes on their calendar.' : '') : 'The lead leaves the queue and waits for you in “Kept with me” at the top of this screen.'}</div></div>` : ''}
 ${cqWaBox()}
 <label class="f" for="cqNotes" style="font-size:12px;font-weight:700;color:var(--muted);">Remark (required)</label><textarea id="cqNotes" required placeholder="What did they say?">${esc(C.notes || '')}</textarea>
 <div class="cq-actions"><button class="um-btn primary" id="cqSave" ${C.result ? '' : 'disabled'}>${res && res.result === 'Interested' && C.ho === 'mgr' ? '📞 Send to manager & next' : res && res.result === 'Interested' && C.ho && C.ho !== 'pick' ? 'Hand over & next' : '✓ Save & next'}</button><button class="um-btn" id="cqSkip" title="Skip this lead for now — it stays in the queue">Skip</button><button class="um-btn" id="cqStop">Save & stop</button></div>
@@ -25231,7 +25277,7 @@ function send(p) {
   run('saveCallResult', p).then(r => {
     C.saving--; drawPend();
     toast(r.handedOverTo ? 'Handed over to ' + r.handedOverTo + ' — they have been notified' + (r.meeting ? ' · meeting with ' + r.meeting.counsellor + ' ' + r.meeting.date + ' ' + r.meeting.time : '') : 'Saved: ' + (p.leadName || '') + ' · ' + p.result);
-    if (!C.saving) run('getCallStats', C.branch).then(drawStats).catch(() => {});
+    if (!C.saving) { run('getCallStats', C.branch).then(drawStats).catch(() => {}); if (p.result === 'Interested' || K.rows.some(x => x.leadId === p.leadId)) loadKept(); }
   }).catch(e => { C.saving--; C.failed.push(p); drawPend(); toast('Not saved: ' + (p.leadName || '') + ' — ' + errMsg(e), 'error'); });
 }
 function save(goNext) {
@@ -25301,6 +25347,27 @@ function drawPanel() {
     : '<div class="sx-sub" style="padding:6px 0 10px;">No open follow-ups. 🎉</div>';
   p.querySelectorAll('[data-fu-lead]').forEach(x => { x.style.cursor = 'pointer'; x.title = 'Open this lead'; x.onclick = () => openFuLead(x.dataset.fuLead); });
 }
+
+const HO_F = [['name', 'Name'], ['phone', 'Phone'], ['email', 'Email'], ['country', 'Country'], ['qualification', 'Qualification'], ['englishTest', 'English test'], ['budget', 'Budget']];
+function hoForm(l) {
+  const cur = String(l.counselor || ''), L = (l.counsellors || []).filter(n => n.toLowerCase() !== cur.toLowerCase());
+  return `<div class="ho-edit"><div><label for="hoTo">Counsellor</label><select id="hoTo" ${l.canMove && L.length ? '' : 'disabled'}><option value="">${esc(cur || 'Not assigned')}</option>${L.map(n => `<option>${esc(n)}</option>`).join('')}</select>${l.canMove ? '' : `<div class="sx-sub" style="margin-top:4px;">${esc(l.moveWhy)}</div>`}</div>
+<div><label for="hoRemark">Add a remark</label><textarea id="hoRemark" rows="3" placeholder="What should the counsellor know?"></textarea></div>
+<details><summary>Correct the details</summary><div class="two" style="margin-top:10px;">${HO_F.map(f => `<div><label for="hoF_${f[0]}">${f[1]}</label><input type="text" id="hoF_${f[0]}" value="${esc(l[f[0]] || '')}"></div>`).join('')}</div></details>
+<div><button type="button" class="um-btn primary" id="hoSave">Save changes</button></div></div>`;
+}
+function hoWire(bg, l, shut) {
+  const g = id => bg.querySelector('#' + id), btn = g('hoSave');
+  btn.onclick = () => {
+    const p = { counsellor: g('hoTo').value, remark: g('hoRemark').value.trim() }, d = {};
+    HO_F.forEach(f => { const v = g('hoF_' + f[0]).value.trim(); if (v !== String(l[f[0]] || '').trim()) d[f[0]] = v; });
+    if (Object.keys(d).length) p.details = d;
+    if (!p.counsellor && !p.remark && !p.details) { toast('Change something first', 'error'); return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    run('updateHandedOverLead', l.branch, l.leadId, p).then(r => { shut(); toast(p.counsellor ? 'Now with ' + r.counsellor + '. They have been told.' : 'Saved. The counsellor has been told.'); const v = $('hoView'); if (v && v.style.display === 'block' && window.akOpenHandedOver) window.akOpenHandedOver(); })
+      .catch(e => { btn.disabled = false; btn.textContent = 'Save changes'; toast(errMsg(e), 'error'); });
+  };
+}
 function openFuCard(key) {
   const i = key.indexOf('|'), branch = key.slice(0, i), leadId = key.slice(i + 1);
   toast('Opening the lead…');
@@ -25311,9 +25378,10 @@ function openFuCard(key) {
 <div class="s10-body" style="padding:14px 18px;max-height:70vh;overflow:auto;">
 <div style="font-size:13px;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:var(--canvas);">${l.counselor ? 'With <b>' + esc(l.counselor) + '</b> now. The counsellor works this lead, so it is not in your calling lists.' : 'Not assigned to a counsellor yet.'}</div>
 <div class="cq-facts">${[l.phone ? '<a href="tel:' + esc(l.phone) + '">' + esc(l.phone) + '</a>' : '', esc(l.status), esc(l.country), esc(l.qualification), esc(l.branch), when ? 'Added ' + esc(when) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('')}</div>
-<div style="font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;">Remarks</div><div style="white-space:pre-wrap;font-size:13px;line-height:1.5;">${esc(l.remark || 'No remarks yet')}</div></div></div>`;
+<div style="font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;">Remarks</div><div style="white-space:pre-wrap;font-size:13px;line-height:1.5;">${esc(l.remark || 'No remarks yet')}</div>${l.canEdit ? hoForm(l) : ''}</div></div>`;
     document.body.appendChild(bg);
     const shut = () => bg.remove();
+    if (l.canEdit) hoWire(bg, l, shut);
     bg.querySelector('[data-x]').onclick = shut; bg.addEventListener('click', e => { if (e.target === bg) shut(); });
   }).catch(e => toast(e && e.message ? e.message.replace(/^Error:\s*/, '') : 'Could not open the lead', 'error'));
 }
@@ -25574,13 +25642,26 @@ function card(r, today) {
   const p = S.pick[r.id] || {}, wa = waNum(r.phone), res = (S.data.results || []).filter(x => x !== 'New' && x !== 'Converted');
   return `<div class="tdb-card" data-tdb="${esc(r.id)}"><div class="tdb-top"><div class="grow"><div class="tdb-name">${esc(r.name)}</div>
 <div class="sx-sub">${esc([r.company, r.city, r.country].filter(Boolean).join(' · '))}${r.email ? ' · ' + esc(r.email) : ''}</div>${r.extra ? `<div class="sx-sub">${esc(r.extra)}</div>` : ''}<div class="sx-sub">📇 ${esc(r.dbName)}</div></div>
-<div style="text-align:right;"><div style="font-weight:700;">${esc(r.phone)}</div><div class="sx-actions" style="justify-content:flex-end;margin-top:4px;"><a class="um-btn primary" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">📞 Call</a>${wa ? `<a class="um-btn sx-wa" href="https:\x2F\x2Fwa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+<div style="text-align:right;"><div style="font-weight:700;">${esc(r.phone)}</div><div class="sx-actions" style="justify-content:flex-end;margin-top:4px;"><a class="um-btn primary" href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">📞 Call</a>${wa ? `<button type="button" class="um-btn sx-wa" data-tdb-wa aria-expanded="${p.wa ? 'true' : 'false'}">WhatsApp</button>` : ''}</div>
 <div style="margin-top:4px;">${r.status && r.status !== 'New' ? `<span class="b2b-pill ${r.status === 'Interested' || r.status === 'Converted' ? 'ok' : r.status === 'Call back' ? 'warm' : 'muted'}">${esc(r.status)}${r.status === 'Call back' && r.followUp ? ' · ' + esc(fmtDate(r.followUp)) + (r.followUp <= today ? ' (due)' : '') : ''}</span>` : ''}${r.calls ? ` <span class="sx-sub">${r.calls} call${r.calls === 1 ? '' : 's'}</span>` : ''}</div></div></div>
 <div class="tdb-res">${res.map(x => `<button type="button" class="${p.status === x ? 'on' : ''}" data-tdb-res="${esc(x)}">${esc(x)}</button>`).join('')}</div>
 <div class="tdb-row2"><input type="text" data-tdb-note placeholder="Remark — what did they say?" value="${esc(p.remark || '')}" aria-label="Remark for ${esc(r.name)}">
 <input type="date" data-tdb-date value="${esc(p.followUp || '')}" style="display:${p.status === 'Call back' ? '' : 'none'};" aria-label="Call back on">
 <button class="um-btn primary" data-tdb-save ${p.status && !S.busy[r.id] ? '' : 'disabled'}>${S.busy[r.id] ? 'Saving…' : 'Save'}</button></div>
+<div data-tdb-wabox>${p.wa && wa ? waBox(r, p) : ''}</div><div data-tdb-sendbox>${sendBox(r, p)}</div>
 ${r.remark ? `<div class="tdb-hist">${esc(r.remark)}</div>` : ''}</div>`;
+}
+
+const waCtx = (r, p) => ({ lead: { name: r.name, country: r.country }, me: S.data.me, branch: S.data.branch || '', tries: r.calls || 0, cbDate: p.followUp || r.followUp || '' });
+function waBox(r, p) {
+  const res = p.status || (r.status && r.status !== 'New' ? r.status : ''), L = typeof window.akCallMsgs === 'function' ? window.akCallMsgs(res, waCtx(r, p)) : [];
+  return `<div class="tdb-wa"><div class="sx-sub">Choose a message. WhatsApp opens with it filled in, then you press send.</div><div>${L.map((m, i) => `<button type="button" class="${m.suggested ? 'sug' : ''}" data-tdb-msg="${i}" title="${esc(m.text)}">${esc(m.label)}</button>`).join('')}<button type="button" data-tdb-msg="-1">Empty chat</button></div></div>`;
+}
+function sendBox(r, p) {
+  if (r.sentTo) return `<div class="tdb-send"><b>With ${esc(r.sentTo)}</b><span class="sx-sub">Sent as a lead. It is in your Handed over list.</span></div>`;
+  if ((p.status || r.status) !== 'Interested') return '';
+  const L = S.data.counsellors || []; if (!L.length) return '';
+  return `<div class="tdb-send"><b>Send to counsellor</b><select data-tdb-to aria-label="Counsellor for ${esc(r.name)}"><option value="">Choose…</option>${L.map(n => `<option ${p.to === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><button type="button" class="um-btn primary" data-tdb-go ${p.to && !S.busy[r.id] ? '' : 'disabled'}>${S.busy[r.id] ? 'Sending…' : 'Send'}</button><span class="sx-sub">Becomes a Warm lead in their list, with your remark.</span></div>`;
 }
 function wire(body) {
   body.querySelectorAll('[data-tdb]').forEach(c => {
@@ -25589,12 +25670,34 @@ function wire(body) {
       c.querySelectorAll('[data-tdb-res]').forEach(x => x.classList.toggle('on', x === b));
       c.querySelector('[data-tdb-date]').style.display = p.status === 'Call back' ? '' : 'none';
       if (p.status === 'Call back' && !p.followUp) { const t = new Date(Date.now() + 864e5 + 330 * 60000).toISOString().slice(0, 10); p.followUp = t; c.querySelector('[data-tdb-date]').value = t; }
-      c.querySelector('[data-tdb-save]').disabled = false; });
+      c.querySelector('[data-tdb-save]').disabled = false; extra(); });
+    const row = S.data.rows.find(x => x.id === id);
+    const extra = () => { c.querySelector('[data-tdb-wabox]').innerHTML = p.wa ? waBox(row, p) : ''; c.querySelector('[data-tdb-sendbox]').innerHTML = sendBox(row, p); wireExtra(); };
+    const wireExtra = () => {
+      c.querySelectorAll('[data-tdb-msg]').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.tdbMsg), res = p.status || (row.status && row.status !== 'New' ? row.status : ''), m = i < 0 ? null : window.akCallMsgs(res, waCtx(row, p))[i];
+        window.open('https:\x2F\x2Fwa.me\x2F' + waNum(row.phone) + (m ? '?text=' + encodeURIComponent(m.text) : ''), '_blank', 'noopener');
+      });
+      const to = c.querySelector('[data-tdb-to]'), go = c.querySelector('[data-tdb-go]');
+      if (to) to.onchange = () => { p.to = to.value; go.disabled = !p.to; };
+      if (go) go.onclick = () => sendTo(id);
+    };
+    const wb = c.querySelector('[data-tdb-wa]'); if (wb) wb.onclick = () => { p.wa = !p.wa; wb.setAttribute('aria-expanded', p.wa ? 'true' : 'false'); extra(); };
+    wireExtra();
     c.querySelector('[data-tdb-note]').oninput = e => { p.remark = e.target.value; };
     c.querySelector('[data-tdb-note]').onkeydown = e => { if (e.key === 'Enter' && p.status) save(id); };
     c.querySelector('[data-tdb-date]').onchange = e => { p.followUp = e.target.value; };
     c.querySelector('[data-tdb-save]').onclick = () => save(id);
   });
+}
+function sendTo(id) {
+  const p = S.pick[id] || {}, row = S.data.rows.find(x => x.id === id); if (!row || !p.to || S.busy[id]) return;
+  const note = p.remark || '';
+  S.busy[id] = true; draw();
+  (p.status === 'Interested' ? run('saveB2BContactResult', id, { status: 'Interested', remark: note, followUp: '' }).then(r => { Object.assign(row, r.contact); p.status = ''; p.remark = ''; }) : Promise.resolve())
+    .then(() => run('sendB2BContactToCounsellor', id, { counsellor: p.to, note: note })).then(r => {
+      S.busy[id] = false; delete S.pick[id]; Object.assign(row, r.contact); draw(); toast(row.name + ' is now with ' + r.counsellor);
+    }).catch(e => { S.busy[id] = false; draw(); toast(errMsg(e), 'error'); });
 }
 function save(id) {
   const p = S.pick[id]; if (!p || !p.status || S.busy[id]) return;
