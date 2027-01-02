@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script>window.AK_PAGE_ID = "192a1bcc8e07";</script>
+<script>window.AK_PAGE_ID = "6325267f81f8";</script>
 <link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#201E2C"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lead Ops"><link rel="apple-touch-icon" href="portal/apple-touch-icon.png"><link rel="icon" href="portal/icon-192.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead Ops — Akbar Study Abroad</title>
 <script>
 window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25HLBhuI36dn-uUgdTUoXiiTXABMBNDuaBMGjC_SUUU9eueVPn35lFowwBIqb1XNTw\x2Fexec';
@@ -60,7 +60,7 @@ window.AKBAR_API = 'https:\x2F\x2Fscript.google.com\x2Fmacros\x2Fs\x2FAKfycbzM25
 </script>
 <script>
 
-window.AKBAR_BUILD = '2 Jan 2027 · v254';
+window.AKBAR_BUILD = '2 Jan 2027 · v255';
 
 (function () {
   try {
@@ -16259,8 +16259,8 @@ ${N ? (S.open['L' + k] ? '<h4 style="margin-top:24px;">Leads this day</h4>' + le
   }).join('');
   const T = r.telecallers || [];
   const tcq = T.length ? `<div class="dr-card"><div class="dr-head"><h3>Telecallers · ${esc(dayTxt(r.date))}</h3><span class="dr-sub">From the calls they logged in Lead Ops · <button class="dr-link" data-dr-tcr="1" style="margin:0;">Full telecaller report</button></span></div>
-<div class="dr-scroll"><table class="dr-t"><tr><th>Telecaller</th><th>Branch</th><th class="n">Calls</th><th class="n">7-day avg</th><th class="n">Reached</th><th class="n">Interested</th><th class="n">Call back</th><th class="n">Not interested</th><th class="n">No answer</th><th class="n">Handed over</th><th class="n">Meetings booked</th><th>Calling hours</th></tr>
-${T.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.branch)}</td><td class="n">${t.calls}</td><td class="n">${t.weekAvg}</td><td class="n">${t.reached}${t.calls ? ' <small>' + Math.round(t.reached / t.calls * 100) + '%</small>' : ''}</td><td class="n">${t.interested}</td><td class="n">${t.callBack}</td><td class="n">${t.notInterested}</td><td class="n">${t.noAnswer}</td><td class="n">${t.handovers}</td><td class="n">${t.booked}</td><td>${t.from ? esc(t.from) + ' – ' + esc(t.to) : '<span class="late">No calls logged</span>'}</td></tr>`).join('')}</table></div>
+<div class="dr-scroll"><table class="dr-t dr-tc"><tr><th>Telecaller</th><th>Branch</th><th class="n">Lead calls</th><th class="n">B2B calls</th><th class="n">Total</th><th class="n">7-day avg</th><th class="n">Reached</th><th class="n">Interested</th><th class="n">Call back</th><th class="n">Not interested</th><th class="n">No answer</th><th class="n">Handed over</th><th class="n">Meetings</th><th>Calling hours</th></tr>
+${T.map(t => `<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.branch)}</td><td class="n">${t.leadCalls}</td><td class="n">${t.b2bCalls}</td><td class="n"><b>${t.calls}</b></td><td class="n">${t.weekAvg}</td><td class="n">${t.reached}${t.calls ? ' <small>' + Math.round(t.reached / t.calls * 100) + '%</small>' : ''}</td><td class="n">${t.interested}</td><td class="n">${t.callBack}</td><td class="n">${t.notInterested}</td><td class="n">${t.noAnswer}</td><td class="n">${t.handovers}</td><td class="n">${t.booked}</td><td>${t.from ? esc(t.from) + ' – ' + esc(t.to) : '<span class="late">No calls logged</span>'}</td></tr>`).join('')}</table></div>
 ${T.some(t => t.due) ? `<h4 style="margin-top:20px;">Meetings they booked for this day</h4><div class="dr-scroll"><table class="dr-t"><tr><th>Student</th><th>Time</th><th>Counsellor</th><th>Booked by</th><th>Result</th></tr>
 ${T.map(t => t.dueList.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.time || '')}</td><td>${esc(m.counsellor || '')}</td><td>${esc(t.name)}</td><td>${esc(m.result)}</td></tr>`).join('')).join('')}</table></div>` : ''}</div>` : '';
   body.innerHTML = (r.date === r.today ? attentionHtml() : '') + grid + summary + tcq + cards;
@@ -31550,7 +31550,9 @@ window.akQrModal = function (title, url, key, status) {
 .tcq-rng button { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 500; color: var(--muted); }
 .tcq-rng button.on { background: #302D40; border-color: #302D40; color: #fff; }
 .tcq-note { font-size: 12.5px; color: var(--muted); background: var(--canvas); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.5; }
-.tcq-sum { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+.tcq-t thead th:nth-child(4), .tcq-t tbody td:nth-child(4), .dr-t th:nth-child(4), .dr-t td:nth-child(4) { display: table-cell !important; }
+.dr-t.dr-tc th, .dr-t.dr-tc td { padding-left: 6px !important; padding-right: 6px !important; }
+.tcq-sum { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
 .tcq-sum div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
 .tcq-sum b { display: block; font: 600 26px/1.1 'Fraunces', Georgia, serif; font-variant-numeric: tabular-nums; color: var(--ink); }
 .tcq-sum span { font-size: 12px; color: var(--muted); }
@@ -31698,16 +31700,16 @@ function draw() {
   const d = R.data, b = $('tcqB'); if (!d || !b) return;
   $('tcqBr').innerHTML = d.branches.length > 1 ? `<select id="tcqBs" aria-label="Branch">${d.branches.map(x => `<option ${x === d.branch ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` : `<span style="color:rgba(255,255,255,.8);font-size:13px;">${esc(d.branch)}</span>`;
   const bs = $('tcqBs'); if (bs) bs.onchange = () => { R.branch = bs.value; R.sel = ''; load(); };
-  const T = d.team.reduce((a, p) => { ['worked', 'talked', 'dialled', 'claimed', 'noCall', 'rapid', 'talkSec'].forEach(k => { a[k] = (a[k] || 0) + (p[k] || 0); }); return a; }, {});
+  const T = d.team.reduce((a, p) => { ['worked', 'talked', 'dialled', 'claimed', 'noCall', 'rapid', 'talkSec', 'b2bCalls', 'b2bReached'].forEach(k => { a[k] = (a[k] || 0) + (p[k] || 0); }); return a; }, {});
   const pct = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
   const rng = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'Last 30 days']];
   let h = `<div class="tcq-rng">${rng.map(r => `<button data-rg="${r[0]}" class="${R.range === r[0] ? 'on' : ''}">${r[1]}</button>`).join('')}</div>
 <div class="tcq-note">A call counts only when it is started from Lead Ops: tapping the phone number in the dashboard or on the Start calling screen. Lead Ops then measures how long the telecaller was away on the phone. A number typed into a separate phone cannot be seen, so it shows as <b>no call from Lead Ops</b>; ask telecallers to always call by tapping the number. "Too fast" means a lead was updated less than ${d.rapidSecs} seconds after the previous lead, which leaves no time for a call.${d.trackingSince ? ' Tracking started ' + esc(day(d.trackingSince)) + '.' : ' Tracking starts now: The numbers fill in as telecallers work.'} Each branch manager also gets this report by email at 8 PM every day.</div>
-<div class="tcq-sum"><div><b>${T.worked || 0}</b><span>Leads worked</span></div><div class="good"><b>${T.talked || 0}</b><span>Called and talked ${d.talkSecs} s or more · ${pct(T.talked, T.worked)}</span></div><div><b>${(T.dialled || 0) + (T.claimed || 0)}</b><span>Dialled, short or no answer</span></div><div class="${T.noCall ? 'bad' : ''}"><b>${T.noCall || 0}</b><span>Remark only, no call · ${pct(T.noCall, T.worked)}</span></div><div class="${T.rapid ? 'bad' : ''}"><b>${T.rapid || 0}</b><span>Updated too fast</span></div></div>`;
+<div class="tcq-sum"><div><b>${T.worked || 0}</b><span>Leads worked</span></div><div><b>${T.b2bCalls || 0}</b><span>B2B database calls · ${T.b2bReached || 0} reached</span></div><div class="good"><b>${T.talked || 0}</b><span>Called and talked ${d.talkSecs} s or more · ${pct(T.talked, T.worked)}</span></div><div><b>${(T.dialled || 0) + (T.claimed || 0)}</b><span>Dialled, short or no answer</span></div><div class="${T.noCall ? 'bad' : ''}"><b>${T.noCall || 0}</b><span>Remark only, no call · ${pct(T.noCall, T.worked)}</span></div><div class="${T.rapid ? 'bad' : ''}"><b>${T.rapid || 0}</b><span>Updated too fast</span></div></div>`;
   if (!d.team.length) { b.innerHTML = h + '<div class="tcq-empty">No telecallers in this branch. Telecaller logins are added under Users.</div>'; bind(); return; }
-  h += `<div class="tcq-wrap"><table class="tcq-t"><thead><tr><th>Telecaller</th><th class="n">Leads worked</th><th class="n">Talked</th><th class="n">Dialled</th><th class="n">Said spoke, under ${d.talkSecs} s</th><th class="n">Remark only</th><th class="n">Too fast</th><th class="n">Time on calls</th><th>Mix</th><th>Active</th></tr></thead><tbody>
+  h += `<div class="tcq-wrap"><table class="tcq-t"><thead><tr><th>Telecaller</th><th class="n">Leads worked</th><th class="n">B2B calls</th><th class="n">Talked</th><th class="n">Dialled</th><th class="n">Said spoke, under ${d.talkSecs} s</th><th class="n">Remark only</th><th class="n">Too fast</th><th class="n">Time on calls</th><th>Mix</th><th>Active</th></tr></thead><tbody>
 ${d.team.map(p => { const w = p.worked || 1, seg = (n, c) => n ? `<i class="${c}" style="width:${n / w * 100}%"></i>` : '';
-  return `<tr data-tp="${esc(p.username)}" class="${p.username === R.sel ? 'on' : ''}"><td><b>${esc(p.name)}</b></td><td class="n">${p.worked}</td><td class="n ${p.talked ? 'good' : ''}">${p.talked}</td><td class="n">${p.dialled}</td><td class="n ${p.claimed ? 'bad' : ''}">${p.claimed}</td><td class="n ${p.noCall ? 'bad' : ''}">${p.noCall}${p.worked ? ' <small style="color:var(--muted);font-weight:400;">' + pct(p.noCall, p.worked) + '</small>' : ''}</td><td class="n ${p.rapid ? 'bad' : ''}">${p.rapid}</td><td class="n">${dur(p.talkSec)}</td>
+  return `<tr data-tp="${esc(p.username)}" class="${p.username === R.sel ? 'on' : ''}"><td><b>${esc(p.name)}</b></td><td class="n">${p.worked}</td><td class="n">${p.b2bCalls || 0}</td><td class="n ${p.talked ? 'good' : ''}">${p.talked}</td><td class="n">${p.dialled}</td><td class="n ${p.claimed ? 'bad' : ''}">${p.claimed}</td><td class="n ${p.noCall ? 'bad' : ''}">${p.noCall}${p.worked ? ' <small style="color:var(--muted);font-weight:400;">' + pct(p.noCall, p.worked) + '</small>' : ''}</td><td class="n ${p.rapid ? 'bad' : ''}">${p.rapid}</td><td class="n">${dur(p.talkSec)}</td>
 <td><div class="tcq-bar" title="green talked · blue dialled · amber said spoke under ${d.talkSecs} s · red remark only">${seg(p.talked, 'g')}${seg(p.dialled, 'd')}${seg(p.claimed, 'c')}${seg(p.noCall, 'r')}</div></td><td style="white-space:nowrap;color:var(--muted);">${p.first ? esc(hm(p.first)) + ' – ' + esc(hm(p.last)) : 'No activity'}</td></tr>`; }).join('')}</tbody></table></div>`;
   const p = d.team.find(x => x.username === R.sel);
   if (p) {
@@ -31756,10 +31758,10 @@ function drawReport() {
   const p = d.team.find(x => x.username === R.rsel) || d.team[0], m = p.meetings, pc = (n, of) => of ? Math.round(n / of * 100) + '%' : '–';
   const ok = m.attended, wt = m.waiting != null ? m.waiting : m.likely + m.unproven + m.overdue, conf = ok + m.noshow;
   h += `<div class="tcr-sum">
-<div><b>${num(p.calls)}</b><span>Calls logged · ${num(p.leads)} leads · ${p.days} days</span></div>
+<div><b>${num(p.calls)}</b><span>Calls saved in ${p.days} days · ${num(p.leadCalls)} lead · ${num(p.b2bCalls)} B2B</span></div>
 <div><b>${num(p.perDay)}</b><span>Calls a day (days she called)</span></div>
-<div><b>${pc(p.connected, p.calls)}</b><span>Reached the student · ${num(p.connected)} calls</span></div>
-<div><b>${num(p.interested)}</b><span>Said interested · ${num(p.handovers)} handed to counsellors</span></div>
+<div><b>${pc(p.connected, p.calls)}</b><span>Reached · ${num(p.connected)} calls</span></div>
+<div><b>${num(p.interested)}</b><span>Said interested${p.b2bInterested ? ' · ' + num(p.b2bInterested) + ' B2B' : ''} · ${num(p.handovers)} leads handed over</span></div>
 <div><b>${m.booked}</b><span>Meetings booked</span></div>
 <div class="good"><b>${ok}</b><span>Done, confirmed by the counsellor · ${pc(ok, conf)} of confirmed</span></div>
 <div class="${wt ? 'warn' : ''}"><b>${wt}</b><span>Waiting for the counsellor to confirm · not counted</span></div>
@@ -31770,8 +31772,8 @@ function drawReport() {
 <div class="tcr-card"><h3>What happened on the calls</h3>${p.results.map(r => `<div class="tcr-res ${/^(Interested|Very interested)$/.test(r.result) ? 'k' : ''}"><span>${esc(r.result)}</span><span><i style="width:${Math.max(2, r.n / maxR * 100)}%"></i></span><em>${num(r.n)}</em></div>`).join('') || '<div class="tcq-empty" style="padding:12px;">No calls.</div>'}</div></div>`;
   if (p.byPeriod.length) {
     const nm = k => p.periodKind === 'month' ? new Date(k + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-    h += `<div class="tcr-card" style="margin-bottom:16px;"><h3>${p.periodKind === 'month' ? 'Month by month' : 'Day by day'}</h3><div class="tcq-wrap"><table class="tcq-t"><thead><tr><th>${p.periodKind === 'month' ? 'Month' : 'Day'}</th><th class="n">Calls</th>${p.periodKind === 'month' ? '<th class="n">Days she called</th><th class="n">Calls a day</th>' : ''}<th class="n">Reached</th><th class="n">Reached %</th></tr></thead><tbody>
-${p.byPeriod.slice().reverse().map(x => `<tr><td>${esc(nm(x.key))}</td><td class="n">${num(x.calls)}</td>${p.periodKind === 'month' ? `<td class="n">${x.days}</td><td class="n">${Math.round(x.calls / x.days)}</td>` : ''}<td class="n">${num(x.connected)}</td><td class="n">${pc(x.connected, x.calls)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    h += `<div class="tcr-card" style="margin-bottom:16px;"><h3>${p.periodKind === 'month' ? 'Month by month' : 'Day by day'}</h3><div class="tcq-wrap"><table class="tcq-t"><thead><tr><th>${p.periodKind === 'month' ? 'Month' : 'Day'}</th><th class="n">Lead calls</th><th class="n">B2B calls</th><th class="n">Total</th>${p.periodKind === 'month' ? '<th class="n">Days she called</th><th class="n">Calls a day</th>' : ''}<th class="n">Reached</th><th class="n">Reached %</th></tr></thead><tbody>
+${p.byPeriod.slice().reverse().map(x => `<tr><td>${esc(nm(x.key))}</td><td class="n">${num(x.lead)}</td><td class="n">${num(x.b2b)}</td><td class="n"><b>${num(x.calls)}</b></td>${p.periodKind === 'month' ? `<td class="n">${x.days}</td><td class="n">${Math.round(x.calls / x.days)}</td>` : ''}<td class="n">${num(x.connected)}</td><td class="n">${pc(x.connected, x.calls)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   const ms = d.meetings.filter(x => x.telecaller === p.name), cnt = v => ms.filter(x => VG(x.verdict) === v).length;
   const F = [['', 'All'], ['waiting', VL.waiting], ['attended', VL.attended], ['noshow', 'No-show'], ['missed', VL.missed], ['upcoming', 'Upcoming'], ['cancelled', 'Cancelled']].filter(f => !f[0] || cnt(f[0]));
@@ -31782,7 +31784,7 @@ ${list.length ? `<div class="tcq-wrap"><table class="tcq-t tcr-m"><thead><tr><th
 ${list.map(x => `<tr><td><b>${esc(x.name || x.leadId)}</b>${x.note ? `<div class="why">${esc(x.note)}</div>` : ''}</td><td>${esc(fd(x.booked))}</td><td style="white-space:nowrap;">${esc(fd(x.date))} ${esc(x.time || '')}</td><td>${esc(x.counsellor || '')}</td>
 <td>${esc(x.closedBy || '')}${x.closedAt && x.closedBy ? `<div class="why">${esc(fd(x.closedAt))}</div>` : ''}</td><td><span class="tcr-v ${esc(VG(x.verdict) === 'waiting' ? 'unproven' : x.verdict)}">${esc(x.outcome && x.verdict === 'attended' ? x.outcome : VL[x.verdict] || x.verdict)}</span>${(x.verdict === 'likely' ? ['Counsellor wrote a remark after the meeting'] : x.verdict === 'overdue' ? ['Still open after the meeting time'] : x.reasons).length ? `<div class="why">${(x.verdict === 'likely' ? ['Counsellor wrote a remark after the meeting'] : x.verdict === 'overdue' ? ['Still open after the meeting time'] : x.reasons).map(esc).join('<br>')}</div>` : ''}</td>
 <td>${esc(x.leadStatus)}</td><td class="nx">${esc(x.next)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="tcq-empty">No meetings in this group.</div>'}</div>
-<div class="tcq-note" style="margin-top:14px;">How the result is worked out: a meeting counts as <b>Done</b> only when the counsellor or manager confirms it with Attended or Telephonic (or marks No-show). Every past meeting without that click is <b>Waiting for counsellor</b> and is not counted, even if it was marked done earlier; the note under it shows what the system can see (a remark after the meeting, closed by the telecaller, closed before the meeting time). Counsellors see these under <b>Meetings to confirm</b> when they sign in. Calls are what the telecaller logged; calls dialled on her own phone cannot be checked.</div>`;
+<div class="tcq-note" style="margin-top:14px;">How the result is worked out: a meeting counts as <b>Done</b> only when the counsellor or manager confirms it with Attended or Telephonic (or marks No-show). Every past meeting without that click is <b>Waiting for counsellor</b> and is not counted, even if it was marked done earlier; the note under it shows what the system can see (a remark after the meeting, closed by the telecaller, closed before the meeting time). Counsellors see these under <b>Meetings to confirm</b> when they sign in. A call is counted when its result is saved in Lead Ops: <b>Lead calls</b> on a student lead, <b>B2B calls</b> in the B2B Database. Calls dialled on a phone without saving a result cannot be counted, so the phone can show more.</div>`;
   b.innerHTML = h; bindR();
 }
 function bindR() {
